@@ -1,0 +1,50 @@
+# A local Supabase for this repo. `supabase start` (it needs Docker) gives a database on this computer with every
+# migration applied; the database tests (supabase/tests) run on it in CI and can on yours:
+#   supabase start
+#   supabase status -o env        its address and keys, for .env
+# A hosted project doesn't read this file: its sign-in settings are set by tools/auth-config.ts.
+project_id = "saxi"
+
+[api]
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[studio]
+port = 54323
+
+# Catches the emails Auth sends, so none leaves the computer.
+[inbucket]
+port = 54324
+
+[storage]
+file_size_limit = "50MiB"
+
+[auth]
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["http://localhost:3000/**"]
+enable_signup = true
+
+# The tests make and sign in dozens of throwaway accounts within a minute.
+[auth.rate_limit]
+sign_in_sign_ups = 1000
+token_verifications = 1000
+
+[auth.email]
+enable_signup = true
+enable_confirmations = false
+otp_length = 6
+otp_expiry = 600
+
+# Puts "consent" and "tz" into each login token: the app can't tell who has agreed without it.
+[auth.hook.custom_access_token]
+enabled = true
+uri = "pg-functions://postgres/public/custom_access_token_hook"

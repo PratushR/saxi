@@ -35,7 +35,11 @@ npx vitest run --exclude "supabase/tests/**"     # the unit tests: no database, 
 ```
 
 - `supabase/tests/` are database tests. They sign in to the project in your `.env` and make throwaway accounts there,
-  so run them against a project of your own, never one with real people in it: `npx vitest run supabase/tests`.
+  so run them against a database of your own, never one with real people in it: `npx vitest run supabase/tests`.
+  CI runs them on a local Supabase, and so can you if you have Docker: `supabase start` builds one from
+  `supabase/migrations`, and `supabase status -o env` prints its address and keys for `.env`
+  (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`; add `ALLOWED_EMAIL`,
+  `SITE_URL` and a `CRON_SECRET`). The exact steps are the `database` job in `.github/workflows/ci.yml`.
 - `npm run evals`, `npm run evals:answers` and `npm run evals:tasks` run the prompts against the cases in `evals/`.
   They call the AI with your own key (cents per run).
 

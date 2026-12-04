@@ -1,6 +1,6 @@
-# Every push and pull request: lint, types and the unit tests, and a scan for anything shaped like a secret.
+# Every push and pull request: lint, types and the unit tests, the database tests on a local Supabase made for the
+# run (every migration from zero, supabase/config.toml), and a scan for anything shaped like a secret.
 # No secrets are used here, so pull requests from forks run the same checks safely.
-# The database tests (supabase/tests) need a database and are not run here.
 name: CI
 on:
   push:
@@ -25,6 +25,32 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npx vitest run --exclude "supabase/tests/**"
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.106.0
+      - name: A local Supabase with every migration applied
+        run: supabase start -x studio,imgproxy,edge-runtime,analytics,vector,meta
+      - name: Its address and keys, for the tests
+        run: |
+          supabase status -o env \
+            --override-name api.url=NEXT_PUBLIC_SUPABASE_URL \
+            --override-name auth.anon_key=NEXT_PUBLIC_SUPABASE_ANON_KEY \
+            --override-name auth.service_role_key=SUPABASE_SERVICE_ROLE_KEY \
+            | grep -E '^(NEXT_PUBLIC_SUPABASE_URL|NEXT_PUBLIC_SUPABASE_ANON_KEY|SUPABASE_SERVICE_ROLE_KEY)=' > .env
+          echo 'ALLOWED_EMAIL=owner@example.com' >> .env
+          echo 'SITE_URL=http://localhost:3000' >> .env
+          echo "CRON_SECRET=$(openssl rand -hex 32)" >> .env
+      - run: npx vitest run supabase/tests
   secrets:
     runs-on: ubuntu-latest
     timeout-minutes: 10

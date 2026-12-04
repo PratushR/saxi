@@ -40,7 +40,9 @@ describe.skipIf(!hasDb)("two users", () => {
 
   beforeAll(async () => {
     ownerId = await getOwnerId(admin);
-    const spec = await fetch(`${URL}/rest/v1/`, { headers: { apikey: process.env.SUPABASE_SERVICE_ROLE_KEY! } }).then((r) => r.json());
+    // Both headers: a local Supabase reads the role from Authorization alone and would list a signed-out visitor's tables.
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY!;
+    const spec = await fetch(`${URL}/rest/v1/`, { headers: { apikey: key, Authorization: `Bearer ${key}` } }).then((r) => r.json());
     tables = Object.keys(spec.definitions ?? {});
     [ny, london] = await Promise.all([person("America/New_York", "Alex Test"), person("Europe/London", "Sam Test")]);
   });
@@ -120,7 +122,10 @@ describe.skipIf(!hasDb)("two users", () => {
     expect(start.state).toBe("trial");
     expect(days(start.until)).toBeGreaterThan(13.9);
     expect(days(start.until)).toBeLessThan(14.1);
-    expect(await access(ownerId)).toEqual({ until: null, state: "open" });     // no trial clock: no end, no claim
+    // An account without a trial clock (those made before launch, like the owner's on Saxi's own database): no end, no claim.
+    const early = await person("UTC", "Early Test");
+    expect((await admin.from("accounts").update({ trial_ends_at: null }).eq("user_id", early.id)).error).toBeNull();
+    expect(await access(early.id)).toEqual({ until: null, state: "open" });
 
     const c = ny.client;                                                       // nothing here is theirs to write or ask
     expect((await c.rpc("access_for", { p_user: ny.id })).error).not.toBeNull();
@@ -202,7 +207,10 @@ describe.skipIf(!hasDb)("two users", () => {
   });
 
   it("can't change the owner's rows", async () => {
-    const { data: note } = await admin.from("notes").select("id, title").eq("user_id", ownerId).limit(1).single();
+    // A new database's owner has no note yet: one is made for this test and removed after it.
+    let { data: note } = await admin.from("notes").select("id, title").eq("user_id", ownerId).limit(1).maybeSingle();
+    const made = note ? null : crypto.randomUUID();
+    if (made) note = (await admin.from("notes").insert({ id: made, user_id: ownerId, title: "zz-iso the owner's note" }).select("id, title").single()).data;
     const { data: setting } = await admin.from("settings").select("timezone").eq("user_id", ownerId).single();
     expect((await ny.client.from("notes").update({ title: "hijacked" }).eq("id", note!.id).select()).data ?? []).toHaveLength(0);
     expect((await ny.client.from("settings").update({ timezone: "UTC" }).eq("user_id", ownerId).select()).data ?? []).toHaveLength(0);
@@ -210,6 +218,7 @@ describe.skipIf(!hasDb)("two users", () => {
     const after = await admin.from("notes").select("title").eq("id", note!.id).single();
     expect(after.data?.title).toBe(note!.title);
     expect((await admin.from("settings").select("timezone").eq("user_id", ownerId).single()).data?.timezone).toBe(setting!.timezone);
+    if (made) await admin.from("notes").delete().eq("id", made);
   });
 
   it("dates things in their own zone: SQL, a new task's event and the login token", { timeout: 30_000 }, async () => {
