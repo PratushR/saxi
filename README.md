@@ -2,11 +2,13 @@
 
 **Effortless accountability, a self-organizing second brain and automatic time tracking.**
 
+[![Watch the film (96 seconds): a night, witnessed](docs/film.jpg)](https://www.saxi.me)
+
 Saxi is a productivity app you talk to. You record a short debrief of your day, and Saxi turns it into tasks, notes,
 a timeline and a weekly review. It tracks your time, keeps your notes in order at night, and answers questions about
 your own work. It is built for people who lose more time organising than doing.
 
-- **Use it:** [app.saxi.me](https://app.saxi.me), the hosted service, with a free trial.
+- **Use it:** [saxi.me](https://www.saxi.me), the hosted service, with a free trial.
 - **Run your own:** this repository is the whole app. [docs/self-hosting.md](docs/self-hosting.md) takes about an hour.
 
 ## What is in it
@@ -35,7 +37,7 @@ watcher.
 
 ## Hosted or your own
 
-| | app.saxi.me | Your own copy |
+| | [saxi.me](https://www.saxi.me) | Your own copy |
 |---|---|---|
 | Setup | None | About an hour; see the guide |
 | Cost | A subscription after the trial | Your own Supabase, hosting and AI usage |
