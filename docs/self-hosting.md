@@ -5,7 +5,12 @@ with your own database and your own AI key. Nothing reaches app.saxi.me.
 
 Steps 1 to 6 were run as written on 2026-12-04, on a new Supabase project on the free plan and a computer running the
 app (`next dev`): sign-in, the first screens, every main page, a typed task read by the AI, and the 15-minute job.
-Not tried that day: hosting on Vercel from a fork (step 7), reminders, voice recording, and the watcher against a copy.
+The same day steps 1 to 5, 7 and 9 were run from this repository's code against a copy hosted on Vercel (deployed with
+Vercel's command line): the first screens and every main page, a voice recording through to its review screen, turning
+reminders on and "Send a test" in a desktop Chrome, the 15-minute job calling the hosted address, and the watcher file
+linking to the copy and sending to it.
+Not tried: a phone (the home-screen app, a reminder arriving on it), a host other than Vercel, and the watcher left
+running for days against a copy.
 
 ## What you need
 
@@ -108,8 +113,11 @@ request may run for up to 5 minutes (the 15-minute job and the night run do thei
    On an iPhone, set up codes by email first (step 8): the installed app can't use the emailed link, which opens in
    Safari instead.
 
-For reminders on the phone, make a key pair with `npx web-push generate-vapid-keys`, fill in the three `VAPID` lines
-(the subject is your `SITE_URL`), and deploy again.
+For reminders on the phone, make a key pair with `npx web-push generate-vapid-keys`, fill in the three `VAPID` lines,
+and deploy again. `VAPID_SUBJECT` is your deployed `SITE_URL` and must start with `https://` (or be
+`mailto:you@example.com`): with `http://localhost:3000` in it, turning reminders on works but nothing is ever sent.
+
+On Vercel, `vercel.json` runs the app's functions in Frankfurt (`fra1`). Change it to the region nearest your database.
 
 ## 8. Optional
 
@@ -165,5 +173,7 @@ Then build and deploy again. Each release here is one commit; its message carrie
 - **Reminders, reviews and the night run never happen.** The 15-minute job has no address. Run step 5 again, and
   check Settings → System: it says when the job last ran.
 - **The AI doesn't answer.** Check `GEMINI_API_KEY` and the three model names in the "Needed" block.
+- **"Send a test" says it didn't go through.** `VAPID_SUBJECT` where the app runs isn't an `https://` address or a
+  `mailto:` one (step 7). Your host's log has the line: "Vapid subject is not an https: or mailto: URL".
 
 Questions and problems: open an issue.
