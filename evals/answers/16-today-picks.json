@@ -1,0 +1,15 @@
+{
+  "name": "Asked on Sunday morning: today's picks, each said once, and nothing of Monday",
+  "now": "2026-10-11T09:00:00+05:30",
+  "transcript": "What's on my plate today?",
+  "must": [
+    "(scoring step|deploy)",
+    "launch post"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "accountant",
+    "eleven",
+    "demo video"
+  ]
+}

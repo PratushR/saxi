@@ -1,0 +1,15 @@
+{
+  "name": "Asked on Tuesday night: Wednesday is free, and Tuesday's meeting and Thursday's task stay out",
+  "now": "2026-10-13T21:40:00+05:30",
+  "transcript": "What's on my plate tomorrow?",
+  "must": [
+    "(nothing|don't see|do not see|free|no )"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "Baner",
+    "office visit",
+    "domain",
+    "launch post"
+  ]
+}

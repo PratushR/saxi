@@ -1,0 +1,16 @@
+{
+  "name": "Asked on Sunday night: tomorrow is Monday, with a task due and two meetings; today's picks are not tomorrow's",
+  "now": "2026-10-11T21:40:00+05:30",
+  "transcript": "What's on my plate tomorrow?",
+  "must": [
+    "launch post",
+    "accountant",
+    "Northwind"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "Baner",
+    "demo video",
+    "scoring step"
+  ]
+}

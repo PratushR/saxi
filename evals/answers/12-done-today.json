@@ -1,0 +1,14 @@
+{
+  "name": "What they did today comes from the timeline, not from what is planned or due",
+  "transcript": "What did I get done today?",
+  "must": [
+    "(rounding|invoice)",
+    "scoring step"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "launch post",
+    "picked",
+    "demo video"
+  ]
+}
