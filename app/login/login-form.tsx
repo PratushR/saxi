@@ -4,7 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { LEGAL } from "@/lib/legal";
+import { cancelled, inApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
+import { appSignIn } from "./in-app";
 import { plain } from "./plain";
 import { Turnstile } from "./turnstile";
 
@@ -45,6 +47,11 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
 
   const oauth = async (provider: "google" | "apple") => {
     setBusy(true); setError("");
+    if (inApp()) {                                              // the iPhone app: Apple's own sheets, not this page's redirect
+      try { location.replace(await appSignIn(provider)); }
+      catch (e) { setBusy(false); if (!cancelled(e)) setError(plain(e instanceof Error ? e.message : "")); }
+      return;
+    }
     const { error } = await createClient().auth.signInWithOAuth({
       provider,
       options: { redirectTo: `${location.origin}/auth/callback` },

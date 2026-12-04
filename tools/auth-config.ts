@@ -31,7 +31,9 @@ function wanted(): Record<string, unknown> {
     site_url: app,
     // Where a sign-in may send people back to: the app's one address. To try Google or Apple sign-in on localhost,
     // add it by hand for that hour (Saxi's own list lost localhost on 2026-11-28, W5 D4).
-    uri_allow_list: `${app}/**`,
+    // The second entry is the iPhone app's own return address (app/login/in-app.ts): Google sign-in there runs in
+    // Apple's sign-in browser sheet and comes back to the app, not to a web page.
+    uri_allow_list: `${app}/**,me.saxi.app://auth`,
     external_email_enabled: true,
     mailer_otp_length: 6,
     mailer_otp_exp: 600,
