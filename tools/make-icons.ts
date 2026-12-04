@@ -4,6 +4,7 @@
 // only the alpha channel).
 // usage: npx tsx tools/make-icons.ts             writes the icons
 //        npx tsx tools/make-icons.ts --preview   a sheet of every mark, both themes → .tmp/icons/preview.png
+//        npx tsx tools/make-icons.ts --ios       the iPhone app's icon and launch image only (mobile/ios)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -22,6 +23,14 @@ const ICONS = [
   { file: "public/icons/icon-maskable-512.png", px: 512, radius: 0, scale: 0.82 },
   { file: "public/icons/apple-touch-icon.png", px: 180, radius: 0, scale: 0.86 },
   { file: "app/icon.png", px: 48, radius: 0.22, scale: 0.96 },
+];
+
+// The iPhone app (mobile/): iOS rounds the icon itself and refuses one with an alpha channel; the launch image is the
+// mark, small, on the app's background (the storyboard fills the screen with it, cropping the sides).
+const IOS_ASSETS = "mobile/ios/App/App/Assets.xcassets";
+const IOS_ICONS = [
+  { file: `${IOS_ASSETS}/AppIcon.appiconset/AppIcon-512@2x.png`, px: 1024, radius: 0, scale: 0.86 },
+  ...["", "-1", "-2"].map((n) => ({ file: `${IOS_ASSETS}/Splash.imageset/splash-2732x2732${n}.png`, px: 2732, radius: 0, scale: 0.12 })),
 ];
 
 const svg = (kind: MarkKind, px: number, cls = "mk mk-dark", style = "") =>
@@ -46,6 +55,7 @@ function previewSheet(): string {
 
 async function main() {
   const preview = process.argv.includes("--preview");
+  const ios = process.argv.includes("--ios");
   const dir = resolve(".tmp", "icons");
   mkdirSync(dir, { recursive: true });
   const profile = join(dir, "profile");
@@ -84,11 +94,13 @@ async function main() {
     if (preview) {
       await shoot(page(previewSheet()), 1204, 520, join(dir, "preview.png"), 2);   // phones draw at 2-3x
     } else {
-      for (const icon of ICONS) {
+      for (const icon of ios ? IOS_ICONS : ICONS) {
         const body = `<div style="width:${icon.px}px;height:${icon.px}px;border-radius:${icon.px * icon.radius}px;background:${BG};display:grid;place-items:center">${svg("sakshi", Math.round(icon.px * icon.scale))}</div>`;
         await shoot(page(body), icon.px, icon.px, icon.file);
+        // ponytail: sharp comes in with Next, not from package.json; if it is ever gone, strip the alpha another way.
+        if (ios) writeFileSync(icon.file, await (await import("sharp")).default(readFileSync(icon.file)).removeAlpha().png().toBuffer());
       }
-      await shoot(page(`<div style="width:96px;height:96px;display:grid;place-items:center;color:#fff">${svg("line", 84, "mk")}</div>`), 96, 96, "public/icons/badge-96.png");
+      if (!ios) await shoot(page(`<div style="width:96px;height:96px;display:grid;place-items:center;color:#fff">${svg("line", 84, "mk")}</div>`), 96, 96, "public/icons/badge-96.png");
     }
     ws.close();
   } finally {

@@ -16,6 +16,8 @@ const eslintConfig = defineConfig([
     ".tmp/**",
     // Finished outputs kept on one PC only (not in git): films' own scripts, copies of audited code.
     "deliverables/**",
+    // The iPhone app's shell: its own package, a bundled offline page and the generated Xcode project.
+    "mobile/**",
   ]),
 ]);
 
