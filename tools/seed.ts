@@ -4,6 +4,8 @@
 // Safe to run again: what is already there is left alone, and the two Vault values are set to what .env says.
 // Run: npx tsx --env-file=.env tools/seed.ts            the account and the two Vault values
 //      npx tsx --env-file=.env tools/seed.ts --demo     also a few made-up projects to try things with
+//      npx tsx --env-file=.env tools/seed.ts --local    a local Supabase (`supabase start`): the account only. Vault is
+//                                                       left alone: nothing calls a local database's 15-minute job
 import { createAdminClient, getOwnerId } from "../lib/supabase/admin";
 
 const DEMO: { name: string; kind: "client" | "internal" | "personal"; aliases: string[] }[] = [
@@ -33,9 +35,10 @@ const vault = (name: "cron_secret" | "app_url", value: string) => sql(`do $$ dec
 end $$;`);
 
 async function main() {
-  const app = new URL(need("SITE_URL")).origin;                  // throws on anything that isn't an address
-  const secret = need("CRON_SECRET");
-  if (!/^[A-Za-z0-9_-]{32,}$/.test(secret)) throw new Error("CRON_SECRET must be 32 or more letters, digits, - or _ (32 random bytes as hex)");
+  const local = process.argv.includes("--local");
+  const app = local ? "" : new URL(need("SITE_URL")).origin;     // throws on anything that isn't an address
+  const secret = local ? "" : need("CRON_SECRET");
+  if (!local && !/^[A-Za-z0-9_-]{32,}$/.test(secret)) throw new Error("CRON_SECRET must be 32 or more letters, digits, - or _ (32 random bytes as hex)");
 
   const admin = createAdminClient();
   const userId = await getOwnerId(admin);
@@ -51,8 +54,10 @@ async function main() {
     if (role.error) throw role.error;
   }
 
-  await vault("cron_secret", secret);
-  await vault("app_url", app);
+  if (!local) {
+    await vault("cron_secret", secret);
+    await vault("app_url", app);
+  }
 
   let added = 0;
   if (process.argv.includes("--demo")) {
@@ -66,7 +71,7 @@ async function main() {
     }
     added = missing.length;
   }
-  console.log(`owner ${userId}: account, settings and admin role ok · the tick calls ${app}/api/cron/tick${added ? ` · ${added} demo projects added` : ""}`);
+  console.log(`owner ${userId}: account, settings and admin role ok · ${local ? "Vault left alone (--local)" : `the tick calls ${app}/api/cron/tick`}${added ? ` · ${added} demo projects added` : ""}`);
 }
 
 main().catch((e) => {

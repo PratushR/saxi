@@ -50,6 +50,10 @@ jobs:
           echo 'ALLOWED_EMAIL=owner@example.com' >> .env
           echo 'SITE_URL=http://localhost:3000' >> .env
           echo "CRON_SECRET=$(openssl rand -hex 32)" >> .env
+      # As on any real copy: the owner exists and is the admin before anything else runs. Without it the test files,
+      # which start side by side, each look for an owner that isn't there yet.
+      - name: The owner's account
+        run: npx tsx --env-file=.env tools/seed.ts --local
       - run: npx vitest run supabase/tests
   secrets:
     runs-on: ubuntu-latest
