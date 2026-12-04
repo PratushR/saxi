@@ -14,7 +14,7 @@ export async function answer(
   transcript: string,
   opts: { provider?: Provider; model?: string } = {},
 ): Promise<{ reply: Reply; usage: Usage; promptId: string }> {
-  const prompt = await personalPrompt("answer.v6");
+  const prompt = await personalPrompt("answer.v7");
   const r = await generateJsonWithFallback(
     { system: prompt.body, user: buildAnswerMessage(data, transcript), schema: loadJson<object>("answer.v5.schema.json") },
     (text) => Reply.parse(JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""))),

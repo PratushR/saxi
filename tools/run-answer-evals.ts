@@ -3,12 +3,18 @@
 // banned words) found, `empty` answers really empty, and the only_questions flag right. Patterns are
 // case-insensitive regular expressions.
 // Run: npm run evals:answers   ·   npm run evals:answers -- --provider auto (with the fallback chain)   ·   -- --only 03
+//      -- --runs 10            every question 10 times: a small model's answers vary, so judge a change by many runs
+//      -- --client Acme        the made-up client "Northwind" under another name, in the data and the checks: an answer
+//                              must not lean on what a project happens to be called (found 2026-12-04)
+//      -- --model <id>         that model only (the owner's account answers on OWNER_MODEL)
 // Exits 1 below 90% of checks. Results land in .tmp/evals/ for diffing between runs.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { answer } from "@/lib/answer/answer";
 import type { AnswerData } from "@/lib/answer/context";
 
 type Fixture = { name: string; transcript: string; must?: string[]; must_not?: string[]; empty?: boolean; only_questions: boolean };
+type Answered = Awaited<ReturnType<typeof answer>>;
+type Try = { failed: string[]; reply: Answered["reply"]; usage: Answered["usage"] } | { error: string };
 const BANNED = "\\b(overdue|missed|failed|streak)\\b";
 
 const arg = (flag: string) => {
@@ -17,10 +23,14 @@ const arg = (flag: string) => {
 };
 const provider = (arg("--provider") ?? "first") as "first" | "auto";
 const only = arg("--only");
+const model = arg("--model");
+const client = arg("--client");
+const runs = Math.max(1, Number(arg("--runs") ?? 1));
+const load = (path: string) => JSON.parse(client ? readFileSync(path, "utf8").replaceAll("Northwind", client) : readFileSync(path, "utf8"));
 
 async function main() {
   const dir = "evals/answers";
-  const shared = JSON.parse(readFileSync(`${dir}/_data.json`, "utf8"));
+  const shared = load(`${dir}/_data.json`);
   const data: AnswerData = { ...shared, now: new Date(shared.now) };
   const files = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_") && (!only || f.startsWith(only)));
 
@@ -28,33 +38,44 @@ async function main() {
   let total = 0;
   const results = [];
   for (const file of files.sort()) {
-    const fx = JSON.parse(readFileSync(`${dir}/${file}`, "utf8")) as Fixture;
+    const fx = load(`${dir}/${file}`) as Fixture;
     const checks: [string, (a: string, q: boolean) => boolean][] = [
       ...(fx.must ?? []).map((p): [string, (a: string) => boolean] => [`has /${p}/`, (a) => new RegExp(p, "i").test(a)]),
       ...[...(fx.must_not ?? []), BANNED].map((p): [string, (a: string) => boolean] => [`lacks /${p}/`, (a) => !new RegExp(p, "i").test(a)]),
       ...(fx.empty ? [["is empty", (a: string) => a === ""] as [string, (a: string) => boolean]] : []),
       [`only_questions ${fx.only_questions}`, (_a, q) => q === fx.only_questions],
     ];
-    total += checks.length;
-    try {
-      const r = await answer(data, fx.transcript, { provider });
-      const failed = checks.filter(([, ok]) => !ok(r.reply.answer, r.reply.only_questions)).map(([label]) => label);
-      passed += checks.length - failed.length;
-      console.log(`\n${failed.length ? "MISS" : "PASS"} ${file}  ${checks.length - failed.length}/${checks.length}  ${r.usage.provider}/${r.usage.model} ${r.usage.ms}ms`);
-      console.log(`   answer    ${JSON.stringify(r.reply.answer)}  (only_questions: ${r.reply.only_questions})`);
-      for (const f of failed) console.log(`   failed    ${f}`);
-      results.push({ file, failed, reply: r.reply, usage: r.usage });
-    } catch (e) {
-      console.log(`\nERROR ${file}: ${e instanceof Error ? e.message : e}`);
-      results.push({ file, error: String(e) });
+    // The repeats of one question go out together; the questions stay in order.
+    const tries = await Promise.all(Array.from({ length: runs }, async (): Promise<Try> => {
+      try {
+        const r = await answer(data, fx.transcript, { provider, model });
+        return { failed: checks.filter(([, ok]) => !ok(r.reply.answer, r.reply.only_questions)).map(([label]) => label), reply: r.reply, usage: r.usage };
+      } catch (e) {
+        return { error: e instanceof Error ? e.message : String(e) };
+      }
+    }));
+    total += checks.length * runs;
+    const clean = tries.filter((t) => "failed" in t && !t.failed.length).length;
+    for (const t of tries) if ("failed" in t) passed += checks.length - t.failed.length;
+    const first = tries.find((t) => "failed" in t && (runs === 1 || t.failed.length)) ?? tries[0];   // with repeats: show a miss, if any
+    if (runs > 1) console.log(`\n${clean === runs ? "PASS" : "MISS"} ${file}  ${clean}/${runs} runs clean`);
+    if ("error" in first) console.log(`\nERROR ${file}: ${first.error}`);
+    else {
+      if (runs === 1) console.log(`\n${first.failed.length ? "MISS" : "PASS"} ${file}  ${checks.length - first.failed.length}/${checks.length}  ${first.usage.provider}/${first.usage.model} ${first.usage.ms}ms`);
+      if (runs === 1 || first.failed.length) {
+        console.log(`   answer    ${JSON.stringify(first.reply.answer)}  (only_questions: ${first.reply.only_questions})`);
+        for (const f of first.failed) console.log(`   failed    ${f}`);
+      }
     }
+    results.push({ file, clean, runs, tries });
   }
 
   const rate = total ? passed / total : 0;
-  console.log(`\n${passed}/${total} = ${(rate * 100).toFixed(0)}% (${provider}) — target 90%`);
+  const how = [provider, model, client && `client ${client}`, runs > 1 && `${runs} runs`].filter(Boolean).join(", ");
+  console.log(`\n${passed}/${total} = ${(rate * 100).toFixed(0)}% (${how}) — target 90%`);
   mkdirSync(".tmp/evals", { recursive: true });
   const out = `.tmp/evals/${new Date().toISOString().replace(/[:.]/g, "-")}-answers-${provider}.json`;
-  writeFileSync(out, JSON.stringify({ provider, rate, results }, null, 2));
+  writeFileSync(out, JSON.stringify({ provider, model, client, runs, rate, results }, null, 2));
   console.log(`details: ${out}`);
   process.exitCode = rate >= 0.9 ? 0 : 1;
 }

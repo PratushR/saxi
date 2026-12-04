@@ -45,20 +45,30 @@ describe("buildAnswerMessage", () => {
   });
 
   it("names today's and tomorrow's picks, and says when none are set", () => {
-    expect(msg).toContain("FOCUS PICKS: today (2026-10-10): none set · tomorrow (2026-10-11): 1. Deploy scoring step");
+    expect(msg).toContain([
+      "2026-10-09 Fri (yesterday)",
+      "2026-10-10 Sat (today)",
+      "2026-10-11 Sun (tomorrow): picked to work on: Deploy scoring step",
+      "2026-10-12 Mon: meetings: 11 am to 11:30 am Call with Northwind client",
+      "2026-10-13 Tue",
+      "2026-10-14 Wed",
+      "2026-10-15 Thu",
+      "2026-10-16 Fri: tasks due: Send demo video (promised to client)",
+      "2026-10-17 Sat",
+    ].join("\n"));
   });
 
   it("carries the timeline, time per day, notes and the transcript", () => {
     expect(msg).toContain("2026-10-09 done: Fixed rounding bug · RDC invoicing");
     expect(msg).toContain("2026-10-06 Tue: 2h 00m (Northwind 1h 30m, Sakshi 30m)");
     expect(msg).toContain('"text":"- [x] milk\\n- [ ] eggs"');
-    expect(msg).toContain('TOPIC SUMMARIES (written by his librarian from his notes): [{"name":"Office search","notes":3,"summary":"**Open**\\n- Who signs the lease"}]');
+    expect(msg).toContain('TOPIC SUMMARIES (written by their librarian from their notes): [{"name":"Office search","notes":3,"summary":"**Open**\\n- Who signs the lease"}]');
     expect(msg).toMatch(/TRANSCRIPT:\n"""\nWhat's due Friday\?\n"""$/);
   });
 
   it("lists the calendar's meetings by day and time, and says when there are none", () => {
-    expect(msg).toContain("MEETINGS FROM HIS CALENDAR, TODAY AND THE NEXT 14 DAYS:\n2026-10-12 Mon 11:00-11:30: Call with Northwind client (Google Meet)\n2026-10-20 Tue all day: Family trip\n");
-    expect(buildAnswerMessage({ ...data, meetings: [] }, "hi")).toContain("(none, or his calendar isn't connected)");
+    expect(msg).toContain("MEETINGS FROM THEIR CALENDAR, TODAY AND THE NEXT 14 DAYS:\n2026-10-12 Mon 11 am to 11:30 am: Call with Northwind client (Google Meet)\n2026-10-20 Tue all day: Family trip\n");
+    expect(buildAnswerMessage({ ...data, meetings: [] }, "hi")).toContain("(none, or their calendar isn't connected)");
   });
 });
 
