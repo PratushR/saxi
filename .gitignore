@@ -47,6 +47,7 @@ next-env.d.ts
 
 .vercel
 .env*
+!.env.example
 /supabase/.temp/
 
 # outputs for Pratush (voice samples etc.), never committed
