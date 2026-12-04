@@ -46,11 +46,17 @@ export async function getOwnerId(admin = createAdminClient()): Promise<string> {
     if (user.data.user?.email?.toLowerCase() === email) return user_id;
   }
   if (admins.data.length) throw new Error("No admin has the email in ALLOWED_EMAIL");
-  const { data, error } = await everyUser(admin);
-  if (error) throw error;
-  const existing = data.users.find((u) => u.email?.toLowerCase() === email);
-  if (existing) return existing.id;
+  const find = async () => {
+    const { data, error } = await everyUser(admin);
+    if (error) throw error;
+    return data.users.find((u) => u.email?.toLowerCase() === email)?.id;
+  };
+  const existing = await find();
+  if (existing) return existing;
   const created = await admin.auth.admin.createUser({ email, email_confirm: true });
-  if (created.error) throw created.error;
-  return created.data.user.id;
+  if (!created.error) return created.data.user.id;
+  // Two callers at once on a new database (test files run side by side): the other one's account is the owner.
+  const theirs = await find();
+  if (theirs) return theirs;
+  throw created.error;
 }
