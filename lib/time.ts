@@ -231,14 +231,6 @@ export function timeOfDay(at: Date | string): string {
   return clockFormat().format(new Date(at));
 }
 
-/** A clock time the way it is said: "16:00" → "4 pm", "11:30" → "11:30 am". Anything else comes back as it was. */
-export function clock12(hhmm: string): string {
-  const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
-  if (!m) return hhmm;
-  const h = Number(m[1]);
-  return `${h % 12 || 12}${m[2] === "00" ? "" : `:${m[2]}`} ${h < 12 ? "am" : "pm"}`;
-}
-
 /** "14:32" in the user's zone: what <input type="time"> shows. */
 export function toTimeInput(at: Date | string): string {
   return inputFormat().format(new Date(at));

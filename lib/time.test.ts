@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addDays, ago, calendarBlock, clock12, dayLabel, dayStart, dayWindow, daysBetween, formatClock, formatDuration, localDay, nowLine,
+  addDays, ago, calendarBlock, dayLabel, dayStart, dayWindow, daysBetween, formatClock, formatDuration, localDay, nowLine,
   inDays, longDay, quickDates, resolveEndTime, resolveStartTime, secondsInDay, timeOfDay, toTimeInput,
   weekStart, zonedTime,
 } from "./time";
@@ -173,15 +173,6 @@ describe("zonedTime in other zones", () => {
   });
   it("treats an unknown zone as the app's zone", () => {
     expect(zonedTime("2026-10-14", 9, 0, "Mars/Olympus").toISOString()).toBe(zonedTime("2026-10-14", 9, 0).toISOString());
-  });
-});
-
-describe("clock12", () => {
-  it("says a 24-hour time the 12-hour way, and leaves anything else alone", () => {
-    expect(["00:00", "00:05", "09:30", "11:00", "12:00", "12:45", "16:00", "23:59"].map(clock12))
-      .toEqual(["12 am", "12:05 am", "9:30 am", "11 am", "12 pm", "12:45 pm", "4 pm", "11:59 pm"]);
-    expect(clock12("")).toBe("");
-    expect(clock12("soon")).toBe("soon");
   });
 });
 
