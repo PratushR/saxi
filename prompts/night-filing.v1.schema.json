@@ -1,0 +1,60 @@
+{
+  "type": "object",
+  "properties": {
+    "projects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string" },
+          "from": { "type": "string" },
+          "description": { "type": "string" },
+          "aliases": { "type": "array", "items": { "type": "string" } },
+          "kind": { "type": "string", "enum": ["client", "internal", "personal"] },
+          "why": { "type": "string" }
+        },
+        "required": ["name"]
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "project": { "type": "string" }, "title": { "type": "string" }, "why": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    "sessions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "project": { "type": "string" }, "title": { "type": "string" }, "why": { "type": "string" } },
+        "required": ["id"]
+      }
+    },
+    "ledger": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "id": { "type": "string" }, "project": { "type": "string" }, "why": { "type": "string" } },
+        "required": ["id", "project"]
+      }
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["merge_project", "archive_project"] },
+          "from": { "type": "string" },
+          "into": { "type": "string" },
+          "project": { "type": "string" },
+          "question": { "type": "string" },
+          "why": { "type": "string" }
+        },
+        "required": ["kind", "question"]
+      }
+    }
+  },
+  "required": ["projects", "tasks", "sessions", "ledger", "asks"]
+}

@@ -1,0 +1,14 @@
+{
+  "name": "\"Add to the grocery list\" adds to the checklist note, with no task and no new note",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [],
+  "transcript": "Add eggs, oat milk and coffee beans to the grocery list.",
+  "expect": [
+    { "op": "append_to_note", "note_id": "00000000-0000-4000-a000-000000000002" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "create_item" }
+  ]
+}

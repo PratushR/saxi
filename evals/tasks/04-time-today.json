@@ -1,0 +1,12 @@
+{
+  "name": "A bare hour in the evening, today",
+  "text": "prep the CEL weekly call at 6 today",
+  "expect": [
+    {
+      "title": "^Prep the CEL weekly call$",
+      "due_date": "2026-10-12",
+      "due_time": "18:00",
+      "project": "p-cel"
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "properties": {
+    "keep": { "type": "array", "items": { "type": "string" } }
+  },
+  "required": ["keep"],
+  "additionalProperties": false
+}

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .back { position: absolute; left: 10px; top: 16px; white-space: nowrap; display: flex; align-items: center; gap: 2px; font-size: 15px; color: var(--mfg); }
+    .back .ico { width: 18px; height: 18px; }
+    #title { position: absolute; left: 16px; top: 50px; font-size: 26px; font-weight: 700; white-space: nowrap; display: flex; align-items: center; }
+    #date { color: var(--fg); border-radius: 4px; overflow: hidden; white-space: pre; }
+    .para { position: absolute; left: 16px; width: 328px; font-size: 16px; line-height: 1.55; white-space: nowrap; }
+    .caret { width: 2px; height: 22px; background: var(--primary); display: inline-block; vertical-align: middle; margin-left: 1px; }
+    #c2 { height: 28px; }
+    .tools { position: absolute; left: 0; top: 214px; width: 360px; height: 50px; border-top: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; gap: 16px; padding: 0 16px; color: var(--mfg); }
+    .tools .ico { width: 22px; height: 22px; }
+    .tools .sp { flex: 1; }
+    .kbd { position: absolute; left: 0; top: 264px; width: 360px; height: 200px; background: var(--muted); padding: 12px 6px; }
+    .kbd div { display: flex; justify-content: center; gap: 6px; margin-bottom: 10px; }
+    .kbd i { display: block; width: 29px; height: 38px; border-radius: 6px; background: var(--bg); box-shadow: 0 1px 0 var(--border); }
+    .kbd i.w { width: 160px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="note-holds" data-start="0" data-duration="8" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="back"><span data-icon="chevron-left"></span>Saxi Launch</div>
+        <div id="title"><span id="date">2026-11-14 </span><i class="caret" id="c2"></i><span>Launch week</span></div>
+        <div class="para" style="top: 98px">Pricing is down to one plan<i class="caret" id="c1"></i></div>
+        <div class="tools"><span data-icon="a-large-small"></span><span id="lists" data-icon="list"></span><span data-icon="link-2"></span><i class="sp"></i><span data-icon="play"></span><i class="sp"></i><span id="undo" data-icon="undo-2"></span></div>
+        <div class="kbd">
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <div><i></i><i></i><i class="w"></i><i></i><i></i></div>
+        </div>
+        <div id="finger"><div class="hold"></div><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const lists = kit.at("#lists"), undo = kit.at("#undo");
+    const W = document.getElementById("date").getBoundingClientRect().width;
+
+    gsap.set("#date", { width: 0 });
+    gsap.set("#c2", { opacity: 0 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 225, 2, 0, 0);
+    const blink = (c, from, to) => { for (let t = from; t < to - 0.3; t += 0.6) { tl.to(c, { opacity: 1, duration: 0.01 }, t); tl.to(c, { opacity: 0, duration: 0.01 }, t + 0.35); } };
+    const dateIn = (t) => { tl.to("#date", { width: W, duration: 0.25, ease: "power3.out" }, t); tl.fromTo("#date", { backgroundColor: "rgba(124,58,237,0.28)" }, { backgroundColor: "rgba(124,58,237,0)", duration: 0.9 }, t + 0.1); };
+
+    // Hold Lists: today's date goes at the start of the title, the cursor after it.
+    blink("#c1", 0.3, 1.9);
+    kit.fingerIn(tl, { x: 200, y: 380 }, 0.4);
+    kit.hold(tl, lists, 1.45, { move: 0.6, hold: 0.45 });
+    tl.to("#c1", { opacity: 0, duration: 0.01 }, 1.9);
+    dateIn(1.9);
+    blink("#c2", 2.0, 3.6);
+    tl.to("#finger", { x: 250, y: 330, duration: 0.5, ease: "power2.inOut" }, 2.4);
+
+    // Tap Undo: it's gone. Hold Undo: back again (redo).
+    kit.tap(tl, undo, 3.75, { move: 0.55 });
+    tl.to("#date", { width: 0, duration: 0.2, ease: "power2.in" }, 3.8);
+    blink("#c2", 3.9, 5.3);
+    tl.to("#finger", { x: 300, y: 340, duration: 0.4, ease: "power2.inOut" }, 4.0);
+    kit.hold(tl, undo, 5.05, { move: 0.4, hold: 0.45 });
+    dateIn(5.5);
+    kit.fingerOut(tl, 5.9);
+    blink("#c2", 5.7, 7.6);
+
+    window.__timelines["note-holds"] = tl;
+  </script>
+</body>
+</html>

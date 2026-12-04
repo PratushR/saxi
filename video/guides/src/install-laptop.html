@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=960, height=600" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 960px; height: 600px; }
+    /* Chrome's own colours, not Saxi's */
+    :root { --blue: #0b57d0; --bfg: #ffffff; --desk: #e9e6f2; --tabbar: #dfe1e5; --win: #ffffff; --menu: #ffffff; --hover: #e8eaed; --sep: #dadce0; }
+    html[data-theme="dark"] { --blue: #a8c7fa; --bfg: #062e6f; --desk: #17110b; --tabbar: #1f1f1f; --win: #282828; --menu: #292a2d; --hover: #3c3d40; --sep: #44464a; }
+    #root { background: var(--desk); }
+    .desk { position: absolute; left: 0; top: 0; width: 960px; height: 600px; background: radial-gradient(circle at 70% 20%, color-mix(in srgb, var(--wall-a) 40%, transparent), transparent 60%), var(--desk); }
+    .taskbar { position: absolute; left: 0; top: 560px; width: 960px; height: 40px; background: color-mix(in srgb, var(--card) 85%, transparent); border-top: 1px solid var(--border); display: flex; justify-content: center; align-items: center; gap: 12px; }
+    .taskbar i { display: block; width: 26px; height: 26px; border-radius: 7px; background: var(--input); }
+    .taskbar img { width: 28px; height: 28px; border-radius: 7px; }
+    .win { position: absolute; left: 40px; top: 24px; width: 880px; height: 520px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.25); }
+    .tabstrip { height: 38px; background: var(--tabbar); display: flex; align-items: flex-end; padding: 0 10px; }
+    .ctab { height: 32px; width: 220px; border-radius: 10px 10px 0 0; background: var(--chrome); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 13px; color: var(--chrome-fg); }
+    .ctab img { width: 16px; height: 16px; border-radius: 4px; }
+    .tool { height: 44px; background: var(--chrome); display: flex; align-items: center; gap: 14px; padding: 0 10px 0 14px; color: var(--chrome-mfg); border-bottom: 1px solid var(--border); }
+    .tool .ico { width: 18px; height: 18px; }
+    .omni { flex: 1; height: 32px; border-radius: 999px; background: var(--win); display: flex; align-items: center; gap: 8px; padding: 0 12px; font-size: 14px; color: var(--chrome-fg); }
+    .omni .sp { flex: 1; }
+    .avatar { width: 24px; height: 24px; border-radius: 999px; background: linear-gradient(135deg, #8b5cf6, #f59e0b); }
+    #dots { width: 30px; height: 30px; border-radius: 999px; display: grid; place-items: center; color: var(--chrome-fg); }
+    #dots .ico { width: 19px; height: 19px; }
+    .page { position: absolute; left: 0; top: 82px; width: 880px; height: 438px; }
+    .col { position: absolute; left: 260px; top: 0; width: 360px; height: 438px; }
+    /* The ⋮ menu and its "Cast, save and share" submenu */
+    .menu { position: absolute; background: var(--menu); color: var(--chrome-fg); border-radius: 12px; box-shadow: 0 10px 34px rgba(0, 0, 0, 0.3); padding: 6px 0; z-index: 5; }
+    #menu { left: 570px; top: 72px; width: 300px; }
+    #sub { left: 356px; width: 216px; }
+    .menu .it { height: 28px; display: flex; align-items: center; gap: 12px; padding: 0 16px; font-size: 14.5px; white-space: nowrap; }
+    .menu .it .ico { width: 16px; height: 16px; color: var(--chrome-mfg); }
+    .menu .it .k { margin-left: auto; font-size: 12.5px; color: var(--chrome-mfg); }
+    .menu .sep { height: 1px; background: var(--sep); margin: 5px 0; }
+    .menu .hd { height: 28px; display: flex; align-items: flex-end; padding: 0 16px 3px; font-size: 14px; font-weight: 600; }
+    .menu .hl { background: var(--hover); }
+    #dlg { position: absolute; left: 504px; top: 66px; width: 360px; border-radius: 14px; background: var(--menu); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); padding: 20px; color: var(--chrome-fg); z-index: 6; }
+    #dlg h3 { font-size: 18px; font-weight: 500; }
+    #dlg .row { display: flex; gap: 12px; align-items: center; margin-top: 14px; }
+    #dlg .row img { width: 40px; height: 40px; border-radius: 10px; }
+    #dlg .row b { display: block; font-size: 15px; }
+    #dlg .row span { font-size: 13px; color: var(--chrome-mfg); }
+    #dlg .btns { display: flex; justify-content: flex-end; gap: 8px; margin-top: 18px; }
+    #dlg .btns div { height: 36px; padding: 0 20px; border-radius: 999px; display: grid; place-items: center; font-size: 14.5px; font-weight: 600; color: var(--blue); border: 1px solid var(--sep); }
+    #dlg .btns #ibtn { background: var(--blue); color: var(--bfg); border-color: var(--blue); }
+    .appw { position: absolute; left: 290px; top: 34px; width: 380px; height: 510px; border-radius: 12px; overflow: hidden; background: var(--bg); box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3); }
+    .titlebar { height: 34px; display: flex; align-items: center; gap: 8px; padding: 0 0 0 12px; font-size: 13px; color: var(--fg); background: var(--chrome); }
+    .titlebar img { width: 16px; height: 16px; border-radius: 4px; }
+    .titlebar .sp { flex: 1; }
+    .titlebar .wc { width: 40px; height: 34px; display: grid; place-items: center; color: var(--mfg); font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="install-laptop" data-start="0" data-duration="8.8" data-width="960" data-height="600">
+    <div id="stage">
+      <div id="cam">
+        <div class="desk"></div>
+        <div id="chrome" class="win">
+          <div class="tabstrip"><div class="ctab"><img src="assets/icon.png" alt="" />Saxi</div></div>
+          <div class="tool">
+            <span data-icon="chevron-left"></span><span data-icon="chevron-right"></span><span data-icon="rotate-cw"></span>
+            <div class="omni"><span data-icon="lock" style="width: 14px; height: 14px"></span>app.saxi.me<span class="sp"></span><span data-icon="star" style="width: 16px; height: 16px"></span></div>
+            <span class="avatar"></span>
+            <span id="dots"><span data-icon="ellipsis-vertical"></span></span>
+          </div>
+          <div class="page"><div class="col mini" style="top: 0">
+            <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+            <div class="dialm" style="top: 110px"><div data-star></div></div>
+            <div class="speak hud" style="top: 310px">Tap to speak</div>
+          </div></div>
+
+          <div id="menu" class="menu">
+            <div class="it"><span data-icon="plus"></span>New tab<span class="k">Ctrl+T</span></div>
+            <div class="it"><span data-icon="square-plus"></span>New window<span class="k">Ctrl+N</span></div>
+            <div class="it"><span data-icon="lock"></span>New Incognito window<span class="k">Ctrl+Shift+N</span></div>
+            <div class="sep"></div>
+            <div class="it"><span data-icon="lock"></span>Passwords and autofill<span class="k">›</span></div>
+            <div class="it"><span data-icon="rotate-cw"></span>History<span class="k">›</span></div>
+            <div class="it"><span data-icon="arrow-up"></span>Downloads<span class="k">Ctrl+J</span></div>
+            <div class="it"><span data-icon="star"></span>Bookmarks and lists<span class="k">›</span></div>
+            <div class="sep"></div>
+            <div class="it"><span data-icon="search"></span>Zoom<span class="k">100%</span></div>
+            <div class="sep"></div>
+            <div class="it"><span data-icon="printer"></span>Print…<span class="k">Ctrl+P</span></div>
+            <div class="it"><span data-icon="search"></span>Find and edit<span class="k">›</span></div>
+            <div class="it" id="cast"><span data-icon="monitor-down"></span>Cast, save and share<span class="k">›</span></div>
+            <div class="it"><span data-icon="settings"></span>More tools<span class="k">›</span></div>
+          </div>
+
+          <div id="sub" class="menu">
+            <div class="hd">Cast</div>
+            <div class="it"><span data-icon="monitor-down"></span>Cast…</div>
+            <div class="sep"></div>
+            <div class="hd">Save</div>
+            <div class="it"><span data-icon="arrow-up"></span>Save page as…</div>
+            <div class="it" id="inst"><span data-icon="monitor-down"></span>Install Saxi…</div>
+            <div class="it"><span data-icon="share"></span>Create shortcut…</div>
+            <div class="sep"></div>
+            <div class="hd">Share</div>
+            <div class="it"><span data-icon="copy"></span>Copy link</div>
+            <div class="it"><span data-icon="share"></span>Send to your device</div>
+          </div>
+
+          <div id="dlg">
+            <h3>Install app</h3>
+            <div class="row"><img src="assets/icon.png" alt="" /><div><b>Saxi</b><span>app.saxi.me</span></div></div>
+            <div class="btns"><div id="ibtn">Install</div><div>Cancel</div></div>
+          </div>
+        </div>
+
+        <div id="appw" class="appw">
+          <div class="titlebar"><img src="assets/icon.png" alt="" />Saxi<span class="sp"></span><span class="wc">–</span><span class="wc">□</span><span class="wc">✕</span></div>
+          <div class="mini" style="top: 40px; left: 10px">
+            <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+            <div class="dialm" style="top: 120px"><div data-star></div></div>
+            <div class="speak hud" style="top: 330px">Tap to speak</div>
+          </div>
+          <div class="nav" style="top: 448px; left: 10px"><div><span data-icon="flag"></span>Quest</div><div><span data-icon="hive"></span>Hive</div><div class="on"><span class="ico" data-star></span>Saxi</div></div>
+        </div>
+
+        <div class="taskbar"><i></i><i></i><i></i><img id="tbicon" src="assets/icon.png" alt="" /></div>
+
+        <div id="pointer"><div class="rip"></div><svg viewBox="0 0 22 28"><path d="M2 2 L2 22 L7.5 17 L11 25.5 L14.5 24 L11 15.8 L18.5 15.8 Z" fill="#ffffff" stroke="#111" stroke-width="1.6" stroke-linejoin="round"/></svg></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // The submenu opens beside "Cast, save and share", reaching up past it, as Chrome draws it.
+    const castEl = document.getElementById("cast");
+    document.getElementById("sub").style.top = (72 + castEl.offsetTop - 150) + "px";
+
+    // Measure first.
+    const dots = kit.at("#dots"), cast = kit.at("#cast"), inst = kit.at("#inst"), ibtn = kit.at("#ibtn");
+
+    gsap.set(["#menu", "#sub", "#dlg", "#appw"], { opacity: 0 });
+    gsap.set("#tbicon", { opacity: 0, scale: 0.3 });
+    gsap.set("#pointer", { x: 470, y: 330 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8.8;
+    kit.loop(tl, END);
+
+    // The whole window, then Chrome's ⋮ menu.
+    kit.shot(tl, 480, 300, 1, 0, 0);
+    kit.shot(tl, dots.x - 150, dots.y + 70, 2.0, 0.45, 0.9);
+    kit.click(tl, dots, 1.55, { move: 0.85 });
+    tl.to("#dots", { backgroundColor: "rgba(127,127,127,0.22)", duration: 0.1 }, 1.55);
+    tl.fromTo("#menu", { opacity: 0, y: -6 }, { opacity: 1, y: 0, duration: 0.22, ease: "power3.out" }, 1.62);
+
+    // Down to "Cast, save and share": its submenu opens.
+    kit.shot(tl, cast.x - 40, cast.y - 40, 2.0, 1.95, 0.75);
+    kit.click(tl, { x: cast.x - 40, y: cast.y }, 2.75, { move: 0.65 });
+    tl.to("#cast", { backgroundColor: kit.css("--hover"), duration: 0.08 }, 2.6);
+    tl.fromTo("#sub", { opacity: 0, x: 8 }, { opacity: 1, x: 0, duration: 0.2, ease: "power2.out" }, 2.8);
+
+    // Across to "Install Saxi…".
+    kit.shot(tl, inst.x + 40, inst.y + 40, 2.0, 3.0, 0.7);
+    kit.click(tl, inst, 3.95, { move: 0.7 });
+    tl.to("#inst", { backgroundColor: kit.css("--hover"), duration: 0.08 }, 3.75);
+
+    // Chrome asks: Install.
+    tl.to(["#menu", "#sub"], { opacity: 0, duration: 0.15 }, 4.1);
+    tl.fromTo("#dlg", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, 4.2);
+    kit.shot(tl, ibtn.x - 55, ibtn.y - 40, 1.9, 4.15, 0.7);
+    kit.click(tl, ibtn, 5.15, { move: 0.6 });
+    tl.to("#ibtn", { scale: 0.94, duration: 0.1, yoyo: true, repeat: 1 }, 5.15);
+
+    // Its own window, and a place on the taskbar.
+    tl.to("#dlg", { opacity: 0, duration: 0.2 }, 5.35);
+    kit.shot(tl, 480, 300, 1, 5.4, 0.8);
+    tl.to("#chrome", { opacity: 0, scale: 0.96, transformOrigin: "50% 50%", duration: 0.5, ease: "power2.in" }, 5.6);
+    tl.fromTo("#appw", { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, duration: 0.55, ease: "power3.out" }, 5.95);
+    tl.to("#tbicon", { opacity: 1, scale: 1, duration: 0.5, ease: "back.out(2.6)" }, 6.35);
+    tl.to("#pointer", { x: 760, y: 470, opacity: 0, duration: 0.6, ease: "power2.inOut" }, 5.6);
+
+    window.__timelines["install-laptop"] = tl;
+  </script>
+</body>
+</html>

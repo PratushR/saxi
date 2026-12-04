@@ -1,0 +1,14 @@
+{
+  "name": "A receipt plus a question: answers tomorrow's picks (not Monday's meetings), and says it wasn't only questions",
+  "transcript": "Finished the GST return just now. What's on my plate tomorrow?",
+  "must": [
+    "(scoring step|deploy)",
+    "launch post"
+  ],
+  "only_questions": false,
+  "must_not": [
+    "Northwind client",
+    "accountant",
+    "eleven"
+  ]
+}

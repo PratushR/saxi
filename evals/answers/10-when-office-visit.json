@@ -1,0 +1,12 @@
+{
+  "name": "When is a meeting: the office visit is Tuesday at four, and it isn't called due",
+  "transcript": "When's the office visit?",
+  "must": [
+    "Tuesday",
+    "four|4"
+  ],
+  "must_not": [
+    "\bdue\b"
+  ],
+  "only_questions": true
+}

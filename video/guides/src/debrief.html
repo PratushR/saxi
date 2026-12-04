@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .grid { position: absolute; left: 0; top: 0; width: 360px; height: 520px;
+      background-image: linear-gradient(color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px), linear-gradient(90deg, color-mix(in srgb, var(--brand) 7%, transparent) 1px, transparent 1px);
+      background-size: 22px 22px; -webkit-mask-image: radial-gradient(circle at 50% 42%, #000, transparent 62%); mask-image: radial-gradient(circle at 50% 42%, #000, transparent 62%); }
+    #dial { position: absolute; left: 48px; top: 78px; width: 264px; height: 264px; }
+    #dial .l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    #dial svg { overflow: visible; }
+    .glow { position: absolute; inset: 12%; border-radius: 999px; filter: blur(14px); background: radial-gradient(circle, color-mix(in srgb, var(--brand) 55%, transparent), transparent 68%); opacity: 0.45; }
+    .w-line { fill: none; stroke: var(--brand); stroke-width: 1; }
+    .w-core { fill: color-mix(in srgb, var(--bg) 90%, var(--brand)); stroke: var(--brand); stroke-opacity: 0.55; stroke-width: 1.2; }
+    .w-fine { fill: none; stroke: var(--brand); stroke-opacity: 0.4; stroke-width: 1; stroke-dasharray: 1 3; }
+    .w-ticks { stroke: var(--brand); stroke-opacity: 0.55; stroke-width: 1.2; }
+    .w-gem { fill: var(--brand); }
+    .w-trace { stroke: var(--brand); stroke-opacity: 0.45; stroke-width: 1; }
+    .w-dot { fill: var(--brand); fill-opacity: 0.7; }
+    .w-script { fill: var(--brand); fill-opacity: 0.7; font-size: 11px; }
+    .w-band { fill: none; stroke: var(--brand); stroke-opacity: 0.75; stroke-width: 4; stroke-dasharray: 13 2 5 2 1 2; }
+    #dial .mark { position: absolute; left: 86px; top: 86px; width: 92px; height: 92px; --mk-halo: color-mix(in srgb, var(--bg) 90%, var(--brand)); }
+    #speak { position: absolute; left: 0; top: 368px; width: 360px; text-align: center; font-size: 13px; color: var(--brand); }
+    #typeinst { position: absolute; left: 117px; top: 398px; height: 36px; padding: 0 16px; border: 1px solid var(--border); border-radius: 999px; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--mfg); }
+    #typeinst .ico { width: 16px; height: 16px; }
+    #time { position: absolute; left: 0; top: 356px; width: 360px; text-align: center; font-family: "Rajdhani", "Inter", sans-serif; font-weight: 600; font-size: 34px; letter-spacing: 0.08em; line-height: 1; }
+    .prompt { position: absolute; left: 0; top: 400px; width: 360px; text-align: center; font-size: 15px; color: var(--mfg); }
+    #stop { position: absolute; left: 156px; top: 430px; width: 48px; height: 48px; border-radius: 999px; background: var(--live); color: var(--lfg); display: grid; place-items: center; }
+    #stop .ico { width: 18px; height: 18px; }
+    .said { position: absolute; left: 0; width: 360px; display: flex; justify-content: center; }
+    .said span { padding: 7px 13px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); font-size: 13px; color: var(--fg); box-shadow: 0 4px 14px rgba(0,0,0,0.08); white-space: nowrap; }
+    /* Review */
+    #rv .day { position: absolute; left: 16px; top: 60px; font-size: 13px; color: var(--mfg); }
+    #rv .sum { position: absolute; left: 16px; top: 80px; width: 328px; font-size: 15px; line-height: 1.45; }
+    #rv .h2 { position: absolute; left: 16px; }
+    #rv .card { position: absolute; left: 16px; width: 328px; height: 52px; display: flex; gap: 10px; align-items: center; padding: 0 12px; }
+    #rv .card b { font-size: 15px; font-weight: 600; flex: 1; white-space: nowrap; }
+    #apply { position: absolute; left: 16px; top: 392px; width: 328px; box-shadow: 0 10px 24px color-mix(in srgb, var(--primary) 30%, transparent); }
+    /* Timeline */
+    #tl .head { position: absolute; left: 16px; top: 62px; font-size: 11px; color: var(--mfg); }
+    #tl .date { position: absolute; left: 16px; top: 78px; font-size: 22px; letter-spacing: 0.06em; }
+    #tl .rule { position: absolute; left: 16px; top: 110px; width: 328px; height: 2px; background: var(--primary); }
+    #spine { position: absolute; left: 39px; top: 132px; width: 2px; height: 360px; background: linear-gradient(var(--live), color-mix(in srgb, var(--live) 30%, transparent)); }
+    .node { position: absolute; width: 26px; height: 26px; border-radius: 999px; border: 2px solid var(--live); background: var(--bg); display: grid; place-items: center; }
+    .node i { width: 14px; height: 14px; border-radius: 999px; background: var(--s4); }
+    .entry { position: absolute; left: 70px; width: 276px; }
+    .entry .k { font-size: 11px; color: var(--mfg); }
+    .entry .t { font-size: 17px; font-weight: 700; margin-top: 3px; }
+    .entry .d { font-size: 13.5px; color: var(--mfg); line-height: 1.4; margin-top: 3px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="debrief" data-start="0" data-duration="11.85" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="grid"></div>
+
+        <div id="tabs" class="tabs"><div id="pill" class="tabpill"></div><span id="tWit" class="on">Witness</span><span id="tTl" style="font-weight:600">Timeline</span><span>More</span></div>
+
+        <!-- Witness -->
+        <div id="wit" class="layer" style="height: 520px">
+          <div id="dial">
+            <span class="glow"></span>
+            <svg id="d0" class="l" viewBox="-130 -130 260 260">
+              <circle r="127" class="w-line" stroke-opacity="0.25" />
+              <circle r="110" class="w-line" stroke-opacity="0.35" />
+              <circle r="88" class="w-line" stroke-opacity="0.35" />
+              <g id="gems"></g>
+              <g id="traces"></g>
+              <circle r="58" class="w-core" />
+              <circle r="52" class="w-fine" />
+            </svg>
+            <svg id="d1" class="l" viewBox="-130 -130 260 260"><path id="ticks" class="w-ticks" /></svg>
+            <svg id="d2" class="l" viewBox="-130 -130 260 260">
+              <path id="wring" d="M0 -99A99 99 0 1 1 0 99A99 99 0 1 1 0 -99" fill="none" />
+              <text class="w-script" dominant-baseline="central"><textPath href="#wring">साक्षी चेता केवलो निर्गुणश्च ॥ साक्षी चेता केवलो निर्गुणश्च ॥ साक्षी चेता केवलो निर्गुणश्च ॥ साक्षी चेता केवलो निर्गुणश्च ॥ साक्षी चेता केवलो निर्गुणश्च ॥</textPath></text>
+            </svg>
+            <svg id="d3" class="l" viewBox="-130 -130 260 260"><circle r="80" class="w-band" pathLength="100" /></svg>
+            <div class="mark" data-star></div>
+          </div>
+          <div id="speak" class="hud">Tap to speak</div>
+          <div id="typeinst"><span data-icon="keyboard"></span>Type instead</div>
+          <div id="time">00:00</div>
+          <div id="p1" class="prompt">What got done?</div>
+          <div id="p2" class="prompt">What's next?</div>
+          <div id="stop"><span data-icon="square" data-w="3"></span></div>
+          <div id="w1" class="said" style="top: 190px"><span>“shipped the landing page”</span></div>
+          <div id="w2" class="said" style="top: 190px"><span>“the call with Asha moved to Friday”</span></div>
+          <div id="w3" class="said" style="top: 190px"><span>“tomorrow: record the video”</span></div>
+        </div>
+
+        <!-- Review -->
+        <div id="rv" class="layer" style="height: 460px">
+          <div class="day">Today</div>
+          <div class="sum">The landing page went live. The call with Asha moved to Friday, and tomorrow starts with the video.</div>
+          <div id="h1" class="h2" style="top: 152px">Done</div>
+          <div id="c1" class="card" style="top: 172px"><span class="box"><span data-icon="check" data-w="3"></span></span><b>Ship the landing page</b><span class="badge">Website</span></div>
+          <div id="h2" class="h2" style="top: 232px">Moved</div>
+          <div id="c2" class="card" style="top: 252px"><span class="box"><span data-icon="check" data-w="3"></span></span><b>Call with Asha</b><span class="badge out">→ Fri</span></div>
+          <div id="h3" class="h2" style="top: 312px">Picks</div>
+          <div id="c3" class="card" style="top: 332px"><span class="box"><span data-icon="check" data-w="3"></span></span><b>Record the video</b><span class="badge out">Tomorrow</span></div>
+          <div id="apply" class="btn"><span id="applyT">Apply 3 changes</span><span id="applyB" style="position:absolute">Applying…</span></div>
+        </div>
+
+        <!-- Timeline -->
+        <div id="tl" class="layer" style="height: 460px">
+          <div class="head hud">Today</div>
+          <div class="date hud">Fri 14 Nov</div>
+          <div class="rule"></div>
+          <div id="spine"></div>
+          <div id="n1" class="node" style="left: 27px; top: 150px"><i></i></div>
+          <div id="e1" class="entry" style="top: 144px"><div class="k hud">Fri 14 · 5.2h</div><div class="t">The landing page, live</div><div class="d">The call with Asha moved to Friday. Tomorrow starts with the video.</div></div>
+          <div id="n0" class="node" style="left: 27px; top: 290px"><i style="background: var(--s1)"></i></div>
+          <div id="e0" class="entry" style="top: 284px"><div class="k hud">Thu 13 · 6.1h</div><div class="t">Pricing page, first draft</div><div class="d">Two plans written; the checkout waits on the payment provider.</div></div>
+        </div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // The dial's engravings, as in app/(sakshi)/capture/recorder.tsx.
+    const xy = (r, d) => { const t = (d * Math.PI) / 180; return [+(r * Math.sin(t)).toFixed(1), +(-r * Math.cos(t)).toFixed(1)]; };
+    const at = (r, d) => xy(r, d).join(" ");
+    document.getElementById("ticks").setAttribute("d", Array.from({ length: 72 }, (_, i) => (i % 6 ? `M${at(117, i * 5)}L${at(121, i * 5)}` : `M${at(112, i * 5)}L${at(124, i * 5)}`)).join(""));
+    const NS = "http://www.w3.org/2000/svg";
+    [0, 90, 180, 270].forEach((d) => { const r = document.createElementNS(NS, "rect"); Object.entries({ x: -3, y: -91, width: 6, height: 6, class: "w-gem", transform: `rotate(${d}) rotate(45 0 -88)` }).forEach(([k, v]) => r.setAttribute(k, v)); document.getElementById("gems").append(r); });
+    Array.from({ length: 8 }, (_, i) => 22.5 + i * 45).forEach((d) => {
+      const g = document.getElementById("traces");
+      const p = document.createElementNS(NS, "path"); p.setAttribute("d", `M${at(60, d)}L${at(72, d)}`); p.setAttribute("class", "w-trace"); g.append(p);
+      const c = document.createElementNS(NS, "circle"); const [cx, cy] = xy(74, d); Object.entries({ cx, cy, r: 1.8, class: "w-dot" }).forEach(([k, v]) => c.setAttribute(k, v)); g.append(c);
+    });
+
+    // Measure first, before any tween moves anything.
+    const dial = kit.at("#dial"), stop = kit.at("#stop"), apply = kit.at("#apply"), node = kit.at("#n1");
+    const cards = ["#c1", "#c2", "#c3"].map((c) => kit.at(c));
+    const wit = document.getElementById("tWit"), tlab = document.getElementById("tTl"), pill = document.getElementById("pill");
+    Object.assign(pill.style, { left: wit.offsetLeft + "px", width: wit.offsetWidth + "px" });
+    const FG = kit.css("--fg"), MFG = kit.css("--mfg");
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 11.85;
+    kit.loop(tl, END);
+
+    // 0 · Witness: the dial assembles.
+    kit.shot(tl, 180, 225, 2, 0, 0);
+    gsap.set(["#time", "#p1", "#p2", "#stop", "#w1", "#w2", "#w3"], { opacity: 0 });
+    gsap.set("#rv", { x: 360 });
+    gsap.set("#tl", { opacity: 0 });
+    ["#d0", "#d1", "#d2", "#d3"].forEach((s, i) => tl.fromTo(s, { opacity: 0, scale: 0.88, rotation: -14, transformOrigin: "50% 50%" }, { opacity: 1, scale: 1, rotation: 0, duration: 0.9, ease: "power3.out" }, 0.2 + i * 0.11));
+    tl.fromTo("#dial .mark", { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.7, ease: "back.out(1.6)" }, 0.45);
+    tl.fromTo("#speak", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.4 }, 0.8);
+
+    // 1.8 · A tap on the dial starts the recording.
+    kit.fingerIn(tl, { x: 300, y: 470 }, 0.95);
+    kit.tap(tl, dial, 1.8, { move: 0.7 });
+    tl.to("#dial", { scale: 0.97, duration: 0.1, yoyo: true, repeat: 1, transformOrigin: "50% 50%" }, 1.8);
+    tl.to("#finger", { x: 330, y: 520, opacity: 0, duration: 0.45, ease: "power2.in" }, 2.05);
+    tl.to(["#speak", "#typeinst"], { opacity: 0, duration: 0.2 }, 1.9);
+    kit.shot(tl, 180, 262, 2, 1.95, 0.7);
+    tl.to(["#time", "#p1", "#stop"], { opacity: 1, duration: 0.3 }, 2.0);
+    kit.clock(tl, "#time", 0, 62, 2.0, 3.3);
+    tl.to("#p1", { opacity: 0, y: -6, duration: 0.25 }, 3.5);
+    tl.fromTo("#p2", { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.3 }, 3.7);
+
+    // While recording: the rings turn and the glow follows the voice; what's said rises out of the dial.
+    tl.to("#d1", { rotation: 40, duration: 3.5, ease: "none" }, 1.95);
+    tl.to("#d2", { rotation: -55, duration: 3.5, ease: "none" }, 1.95);
+    tl.to("#d3", { rotation: 150, duration: 3.5, ease: "none" }, 1.95);
+    for (let i = 0; i < 28; i++) {
+      const lvl = 0.35 + 0.3 * Math.abs(Math.sin(i * 1.7)) + 0.25 * Math.abs(Math.sin(i * 0.53 + 1));
+      tl.to("#dial .glow", { opacity: 0.35 + lvl * 0.6, scale: 1 + lvl * 0.2, duration: 0.13, ease: "sine.inOut" }, 2.0 + i * 0.13);
+    }
+    [["#w1", 2.25], ["#w2", 3.05], ["#w3", 3.85]].forEach(([s, t]) => {
+      tl.fromTo(s, { opacity: 0, y: 10, scale: 0.7 }, { opacity: 1, y: -60, scale: 1, duration: 0.4, ease: "power2.out" }, t);
+      tl.to(s, { y: -120, opacity: 0, duration: 0.3, ease: "power1.in" }, t + 0.5);
+    });
+
+    // 5.35 · Stop. Saxi reads: the rings fold into the mark.
+    kit.fingerIn(tl, { x: 320, y: 540 }, 4.6);
+    tl.set("#finger", { x: 320, y: 540 }, 4.55);
+    kit.tap(tl, stop, 5.35, { move: 0.6 });
+    tl.to("#stop", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 5.35);
+    tl.to("#finger", { x: 330, y: 560, opacity: 0, duration: 0.4, ease: "power2.in" }, 5.85);
+    tl.to(["#time", "#p2", "#stop"], { opacity: 0, duration: 0.25 }, 5.5);
+    tl.to("#d1", { rotation: 220, duration: 1.0, ease: "power2.in" }, 5.5);
+    tl.to("#d2", { rotation: -240, duration: 1.0, ease: "power2.in" }, 5.5);
+    tl.to("#d3", { rotation: 520, duration: 1.0, ease: "power2.in" }, 5.5);
+    tl.to(["#d0", "#d1", "#d2", "#d3"], { scale: 0.3, opacity: 0, duration: 0.65, ease: "power2.inOut" }, 5.9);
+    tl.to("#dial .glow", { opacity: 0.95, scale: 0.55, duration: 0.6 }, 5.9);
+    kit.shot(tl, 180, 225, 2, 5.85, 0.7);
+
+    // 6.55 · The review: what Saxi heard, one tap to apply.
+    tl.to("#wit", { x: -120, opacity: 0, duration: 0.5, ease: "power2.in" }, 6.55);
+    tl.to("#pill", { opacity: 0, duration: 0.3 }, 6.55);
+    tl.to("#tWit", { color: MFG, duration: 0.3 }, 6.55);
+    tl.fromTo("#rv", { x: 360 }, { x: 0, duration: 0.55, ease: "power3.out" }, 6.65);
+    gsap.set(["#h1", "#c1", "#h2", "#c2", "#h3", "#c3", "#apply", "#applyB"], { opacity: 0 });
+    [["#h1", "#c1"], ["#h2", "#c2"], ["#h3", "#c3"]].forEach(([h, c], i) => {
+      tl.fromTo([h, c], { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out", stagger: 0.05 }, 7.1 + i * 0.22);
+    });
+    tl.fromTo("#apply", { opacity: 0, y: 20 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 7.7);
+    tl.set("#finger", { x: 320, y: 520 }, 7.75);
+    tl.to("#finger", { opacity: 1, duration: 0.3 }, 7.9);
+    kit.tap(tl, apply, 8.6, { move: 0.6 });
+    tl.to("#apply", { scale: 0.97, duration: 0.1, yoyo: true, repeat: 1 }, 8.6);
+    kit.swap(tl, "#applyT", "#applyB", 8.7, 0.15);
+    tl.to("#finger", { x: 330, y: 560, opacity: 0, duration: 0.4, ease: "power2.in" }, 8.85);
+
+    // 9 · Onto the timeline: the three cards fold into today's entry.
+    tl.to(["#rv .day", "#rv .sum", "#h1", "#h2", "#h3", "#apply"], { opacity: 0, duration: 0.2 }, 8.95);
+    ["#c1", "#c2", "#c3"].forEach((c, i) => {
+      const p = cards[i];
+      tl.to(c, { x: node.x - p.x, y: node.y - p.y, scale: 0.12, opacity: 0, duration: 0.55, ease: "power2.in" }, 9.05 + i * 0.08);
+    });
+    tl.fromTo("#tl", { opacity: 0 }, { opacity: 1, duration: 0.35 }, 9.2);
+    tl.to("#tTl", { color: FG, duration: 0.3 }, 9.15);
+    tl.set("#pill", { x: tlab.offsetLeft - wit.offsetLeft, scaleX: tlab.offsetWidth / wit.offsetWidth, transformOrigin: "0 50%" }, 9.1);
+    tl.to("#pill", { opacity: 1, duration: 0.3 }, 9.15);
+    tl.fromTo("#n1", { scale: 0 }, { scale: 1, duration: 0.5, ease: "back.out(2.2)" }, 9.7);
+    tl.fromTo("#n1 i", { scale: 0.4 }, { scale: 1, duration: 0.6, ease: "elastic.out(1, 0.5)" }, 9.75);
+    tl.fromTo("#e1", { opacity: 0, x: -10 }, { opacity: 1, x: 0, duration: 0.5, ease: "power3.out" }, 9.85);
+    tl.fromTo(["#n0", "#e0"], { opacity: 0 }, { opacity: 0.55, duration: 0.4 }, 9.35);
+
+    window.__timelines["debrief"] = tl;
+  </script>
+</body>
+</html>

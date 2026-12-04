@@ -1,0 +1,125 @@
+/* Shared look of the guide clips: Saxi's own tokens (app/globals.css), purple on white in light, saffron on warm black
+   in dark. The theme comes from the `theme` variable (kit.js sets html[data-theme]). Screens are drawn at phone size
+   (360 px wide) inside #cam, which the clip scales up: 2x fills a 720 px wide canvas. */
+@font-face { font-family: "Rajdhani"; font-weight: 600; src: url("assets/fonts/rajdhani-600.woff2") format("woff2"); }
+
+:root {
+  --bg: #ffffff; --fg: #0f0a1e; --card: #ffffff; --muted: #f4f2f9; --mfg: #645c76; --border: #e7e3f0; --input: #ddd7ea;
+  --primary: #7c3aed; --pfg: #ffffff; --brand: #6d28d9; --live: #a78bfa; --lfg: #0f0a1e; --secondary: #f3f0fa;
+  --accent: #ede9fe; --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a; --s4: #eda100; --s5: #e87ba4; --s7: #6250d6;
+  --v-core: #7c3aed; --v-arc: #8b5cf6; --v-arc2: #c4b5fd;
+  --mk-c1: #7c3aed; --mk-c3: #7c3aed; --mk-ink: #f5f3ff; --mk-deep: #0f0a1e;
+  --finger: rgba(15, 10, 30, 0.22); --finger-ring: rgba(255, 255, 255, 0.95); --shade: rgba(15, 10, 30, 0.32);
+  --chrome: #f1f3f4; --chrome-fg: #202124; --chrome-mfg: #5f6368; --sheet: #ffffff; --wall-a: #c4b5fd; --wall-b: #7c3aed;
+}
+html[data-theme="dark"] {
+  --bg: #100b07; --fg: #fbf4ea; --card: #19120c; --muted: #20170f; --mfg: #a8998a; --border: #2d2218; --input: #3a2c1f;
+  --primary: #ff9933; --pfg: #1a0e03; --brand: #ffa64d; --live: #ffbe6b; --lfg: #1a0e03; --secondary: #241a11;
+  --accent: #2e2013; --s1: #3987e5; --s2: #d95926; --s3: #199e70; --s4: #c98500; --s5: #d55181; --s7: #9085e9;
+  --v-core: #f58a1f; --v-arc: #ffb35c; --v-arc2: #ffe2b8;
+  --mk-c1: #ff9933; --mk-c3: #ffb35c; --mk-ink: #fff3e0; --mk-deep: #100b07;
+  --finger: rgba(255, 243, 224, 0.22); --finger-ring: rgba(255, 243, 224, 0.95); --shade: rgba(0, 0, 0, 0.55);
+  --chrome: #202124; --chrome-fg: #e8eaed; --chrome-mfg: #9aa0a6; --sheet: #2b2b2e; --wall-a: #ffb35c; --wall-b: #7a3a06;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { margin: 0; overflow: hidden; background: var(--bg); }
+body { font-family: "Inter", sans-serif; color: var(--fg); -webkit-font-smoothing: antialiased; }
+#root { position: absolute; inset: 0; overflow: hidden; background: var(--bg); }
+#stage { position: absolute; inset: 0; }
+#cam { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.layer { position: absolute; left: 0; top: 0; width: 360px; }
+.ico { display: inline-flex; width: 20px; height: 20px; flex: none; }
+.ico svg { width: 100%; height: 100%; }
+.mute { color: var(--mfg); }
+.hud { font-family: "Rajdhani", "Inter", sans-serif; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+
+/* The app's pieces */
+.tabs { position: absolute; left: 0; top: 0; width: 360px; height: 52px; display: flex; gap: 4px; padding: 10px 14px; font-size: 15px; font-weight: 500; }
+.tabs span { position: relative; z-index: 1; padding: 6px 12px; color: var(--mfg); }
+.tabs span.on { color: var(--fg); font-weight: 600; }
+.tabpill { position: absolute; top: 10px; left: 14px; height: 32px; border-radius: 999px; background: var(--muted); }
+.card { border: 1px solid var(--border); border-radius: 10px; background: var(--card); padding: 12px; }
+.badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 6px; font-size: 12px; font-weight: 500; background: var(--secondary); color: var(--fg); }
+.badge.out { background: transparent; border: 1px solid var(--border); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; height: 52px; border-radius: 10px; background: var(--primary); color: var(--pfg); font-size: 16px; font-weight: 600; }
+.box { width: 18px; height: 18px; border-radius: 5px; border: 1.5px solid var(--primary); background: var(--primary); color: var(--pfg); display: grid; place-items: center; flex: none; }
+.box .ico { width: 13px; height: 13px; }
+.circle { width: 22px; height: 22px; border-radius: 999px; border: 1.6px solid var(--mfg); flex: none; display: grid; place-items: center; }
+.h2 { font-size: 13px; font-weight: 500; color: var(--mfg); }
+.nav { position: absolute; left: 0; width: 360px; height: 62px; border-top: 1px solid var(--border); background: var(--bg); display: flex; }
+.nav div { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 12px; color: var(--mfg); }
+.nav div.on { color: var(--fg); font-weight: 600; }
+.nav .ico { width: 22px; height: 22px; }
+.addbar { position: absolute; left: 0; width: 360px; display: flex; gap: 10px; align-items: center; padding: 0 12px; }
+.addbar .field { flex: 1; height: 46px; border-radius: 16px; background: var(--muted); color: var(--mfg); font-size: 15px; display: flex; align-items: center; padding: 0 16px; white-space: nowrap; overflow: hidden; }
+.addbar .mic { width: 50px; height: 50px; border-radius: 16px; background: var(--primary); color: var(--pfg); display: grid; place-items: center; }
+.addbar .mic .ico { width: 22px; height: 22px; }
+
+/* The mark (components/mark/mark.css) */
+.mk { display: block; overflow: visible; }
+.mk .band { fill: none; stroke: var(--mk-c3); stroke-width: 6; stroke-linejoin: round; }
+.mk .halo { fill: none; stroke: var(--mk-halo, var(--bg)); stroke-width: 15; stroke-linejoin: round; }
+.mk .ew { fill: var(--mk-ink); stroke: var(--mk-deep); stroke-width: 2.5; }
+.mk .ei { fill: var(--mk-c1); }
+.mk .ep { fill: var(--mk-deep); }
+.mk .eg { fill: #fff; }
+.nav .mk .band { stroke: currentColor; stroke-width: 12; }
+.nav .mk .eye { display: none; }
+
+/* The finger: a soft fingertip with a ring, and a ripple on each press. Lives inside #cam so it moves with the screen. */
+#finger { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+#finger .tip { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border-radius: 999px; background: var(--finger); border: 2.5px solid var(--finger-ring); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+#finger .rip { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border-radius: 999px; border: 2px solid var(--primary); opacity: 0; }
+
+/* A mouse pointer, for the laptop clips */
+#pointer { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+#pointer svg { position: absolute; left: -3px; top: -2px; width: 22px; height: 28px; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
+#pointer .rip { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 999px; border: 2px solid var(--primary); opacity: 0; }
+
+/* Keycaps for the shortcut clips */
+.keys { position: absolute; display: flex; gap: 10px; align-items: center; }
+.key { min-width: 64px; height: 64px; padding: 0 18px; border-radius: 14px; background: var(--card); border: 2px solid var(--border); box-shadow: 0 5px 0 var(--border), 0 10px 24px rgba(0, 0, 0, 0.12); display: grid; place-items: center; font-size: 26px; font-weight: 600; color: var(--fg); }
+.keys .plus { font-size: 26px; color: var(--mfg); font-weight: 500; }
+
+/* A phone, for the install clips: 360 x 780 screen in a bezel. Its own layers sit inside .scr. */
+.phone { position: absolute; left: 0; top: 0; width: 380px; height: 800px; border-radius: 52px; background: #0b0b0e; padding: 10px; box-shadow: 0 30px 80px rgba(0, 0, 0, 0.28), inset 0 0 0 2px #2a2a30; }
+.scr { position: relative; width: 360px; height: 780px; border-radius: 42px; overflow: hidden; background: var(--bg); }
+.scr .layer { width: 360px; height: 780px; }
+.status { position: absolute; left: 0; top: 0; width: 360px; height: 34px; z-index: 9; display: flex; align-items: center; justify-content: space-between; padding: 0 26px; font-size: 13px; font-weight: 600; color: var(--fg); }
+.status .r { display: flex; gap: 5px; align-items: center; }
+.status .r i { display: block; width: 15px; height: 9px; border-radius: 2px; background: currentColor; opacity: 0.85; }
+.status .r i.s { width: 4px; height: 9px; }
+/* Saxi's Witness page, small, as the browser shows it */
+.mini { position: absolute; left: 0; width: 360px; }
+.mini .tabs { position: relative; }
+.mini .dialm { position: absolute; left: 90px; width: 180px; height: 180px; border-radius: 999px; border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent); display: grid; place-items: center; }
+.mini .dialm::before { content: ""; position: absolute; inset: 14px; border-radius: 999px; border: 3px dashed color-mix(in srgb, var(--brand) 70%, transparent); }
+.mini .dialm::after { content: ""; position: absolute; inset: 44px; border-radius: 999px; background: color-mix(in srgb, var(--bg) 88%, var(--brand)); border: 1px solid color-mix(in srgb, var(--brand) 50%, transparent); }
+.mini .dialm > div { position: relative; z-index: 1; width: 64px; height: 64px; --mk-halo: color-mix(in srgb, var(--bg) 88%, var(--brand)); }
+.mini .speak { position: absolute; left: 0; width: 360px; text-align: center; font-size: 12px; color: var(--brand); }
+/* A home screen */
+.home { background: linear-gradient(160deg, var(--wall-a), var(--wall-b)); }
+.apps { position: absolute; left: 26px; top: 90px; display: grid; grid-template-columns: repeat(4, 60px); column-gap: 24px; row-gap: 30px; }
+.app { width: 60px; display: flex; flex-direction: column; align-items: center; gap: 6px; font-size: 11.5px; color: #fff; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.app i { display: block; width: 58px; height: 58px; border-radius: 16px; background: rgba(255, 255, 255, 0.28); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.25); }
+.app img { width: 58px; height: 58px; border-radius: 16px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.3); }
+.dock { position: absolute; left: 16px; bottom: 22px; width: 328px; height: 84px; border-radius: 30px; background: rgba(255, 255, 255, 0.22); display: flex; justify-content: space-around; align-items: center; }
+.dock i { display: block; width: 56px; height: 56px; border-radius: 16px; background: rgba(255, 255, 255, 0.3); }
+
+/* A press that's held: a ring fills round the fingertip (kit.hold). Clips that hold add <div class="hold"></div> to #finger. */
+#finger .hold, #finger2 .hold { position: absolute; left: -29px; top: -29px; width: 58px; height: 58px; border-radius: 999px; opacity: 0; --h: 0;
+  background: conic-gradient(var(--primary) calc(var(--h) * 1%), transparent 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); mask: radial-gradient(farthest-side, transparent calc(100% - 4px), #000 calc(100% - 3px)); }
+#finger2 { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 50; }
+#finger2 .tip { position: absolute; left: -21px; top: -21px; width: 42px; height: 42px; border-radius: 999px; background: var(--finger); border: 2.5px solid var(--finger-ring); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25); }
+
+/* Hive's mind map (app/notes/map.tsx): a dotted canvas, topics as pills in their colour, notes as bubbles, curved stems. */
+.dots { position: absolute; left: 0; top: 0; width: 360px; height: 900px; background-image: radial-gradient(color-mix(in srgb, var(--mfg) 35%, transparent) 1px, transparent 1.2px); background-size: 16px 16px; }
+.pill, .bub { position: absolute; white-space: nowrap; color: var(--fg); }
+.pill { --c: var(--brand); padding: 7px 13px; border-radius: 15px; font-size: 14px; font-weight: 700; background: color-mix(in srgb, var(--c) 18%, var(--bg)); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); box-shadow: 0 2px 8px color-mix(in srgb, var(--c) 18%, transparent); }
+.pill.sub { font-size: 13px; padding: 5px 11px; }
+.pill .cnt { margin-left: 6px; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; background: var(--c); color: var(--bg); }
+.bub { --c: var(--brand); padding: 6px 11px; border-radius: 13px; font-size: 13.5px; background: color-mix(in srgb, var(--c) 9%, var(--bg)); border: 1px solid color-mix(in srgb, var(--c) 32%, transparent); }
+.stems { position: absolute; left: 0; top: 0; width: 360px; height: 900px; overflow: visible; }
+.stems path { fill: none; stroke-width: 1.6; }

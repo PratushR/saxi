@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    /* iOS's own colours for the system sheets, Chrome's for its bars */
+    :root { --ios-bg: #f2f2f7; --ios-row: #ffffff; --ios-fg: #000000; --ios-mfg: #8a8a8e; --ios-sep: #d8d8dc; --ios-blue: #007aff; --cr-bar: #f1f3f4; --cr-pill: #e3e6ea; }
+    html[data-theme="dark"] { --ios-bg: #1c1c1e; --ios-row: #2c2c2e; --ios-fg: #ffffff; --ios-mfg: #98989f; --ios-sep: #3a3a3c; --ios-blue: #0a84ff; --cr-bar: #202124; --cr-pill: #3c4043; }
+    .top { position: absolute; left: 0; top: 34px; width: 360px; height: 54px; background: var(--cr-bar); display: flex; align-items: center; padding: 0 12px; }
+    .omni { flex: 1; height: 40px; border-radius: 999px; background: var(--cr-pill); display: flex; align-items: center; gap: 6px; padding: 0 6px 0 14px; font-size: 15px; color: var(--chrome-fg); }
+    .omni .lk { width: 13px; height: 13px; color: var(--chrome-mfg); }
+    .omni .sp { flex: 1; }
+    #shareBtn { width: 34px; height: 34px; border-radius: 999px; display: grid; place-items: center; color: var(--chrome-fg); }
+    #shareBtn .ico { width: 19px; height: 19px; }
+    .bottom { position: absolute; left: 0; top: 716px; width: 360px; height: 64px; background: var(--cr-bar); display: flex; justify-content: space-around; align-items: flex-start; padding-top: 12px; color: var(--chrome-fg); }
+    .bottom .ico { width: 22px; height: 22px; }
+    .tabsq { width: 22px; height: 22px; border: 2px solid var(--chrome-fg); border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    .shade { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: rgba(0, 0, 0, 0.35); z-index: 6; }
+    .share { position: absolute; left: 0; top: 300px; width: 360px; height: 480px; border-radius: 30px 30px 0 0; background: var(--ios-bg); color: var(--ios-fg); padding: 18px 16px; z-index: 7; }
+    .share .head { display: flex; gap: 12px; align-items: center; }
+    .share .head img { width: 44px; height: 44px; border-radius: 10px; }
+    .share .head b { display: block; font-size: 15px; }
+    .share .head span { font-size: 13px; color: var(--ios-mfg); }
+    .people { display: flex; gap: 18px; margin: 18px 4px 16px; }
+    .people i { display: block; width: 58px; height: 58px; border-radius: 999px; background: var(--ios-sep); }
+    .group { border-radius: 14px; background: var(--ios-row); overflow: hidden; }
+    .group .it { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; border-bottom: 1px solid var(--ios-sep); }
+    .group .it:last-child { border-bottom: 0; }
+    .group .ico { width: 21px; height: 21px; }
+    .add { position: absolute; left: 0; top: 46px; width: 360px; height: 734px; border-radius: 30px 30px 0 0; background: var(--ios-bg); color: var(--ios-fg); z-index: 8; }
+    .add .nav2 { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 16px; }
+    .add .nav2 b { font-weight: 600; }
+    .add .nav2 .lnk { color: var(--ios-blue); }
+    .add .card2 { margin: 10px 16px 0; border-radius: 14px; background: var(--ios-row); padding: 14px; display: flex; gap: 14px; align-items: center; }
+    .add .card2 img { width: 62px; height: 62px; border-radius: 14px; }
+    .add .card2 .nm { font-size: 17px; border-bottom: 1px solid var(--ios-sep); padding-bottom: 8px; }
+    .add .card2 .url { font-size: 14px; color: var(--ios-mfg); padding-top: 8px; }
+    .navm { position: absolute; left: 0; bottom: 0; width: 360px; height: 72px; padding-bottom: 10px; }
+    #appwin { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: var(--bg); z-index: 8; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="install-iphone-chrome" data-start="0" data-duration="9" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="phone"><div class="scr" id="scr">
+          <div class="status"><span>9:41</span><span class="r"><i class="s"></i><i></i></span></div>
+
+          <div id="home" class="layer home">
+            <div class="apps">
+              <div class="app"><i></i>Clock</div><div class="app"><i></i>Photos</div><div class="app"><i></i>Maps</div><div class="app"><i></i>Notes</div>
+              <div class="app"><i></i>Files</div><div class="app"><i></i>Music</div><div class="app"><i></i>Mail</div>
+              <div class="app" id="saxi"><img src="assets/icon.png" alt="" />Saxi</div>
+            </div>
+            <div class="dock"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- Chrome with app.saxi.me -->
+          <div id="chrome" class="layer" style="background: var(--bg)">
+            <div class="top"><div class="omni"><span class="lk" data-icon="lock"></span>app.saxi.me<span class="sp"></span><span id="shareBtn" data-icon="share"></span></div></div>
+            <div class="mini" style="top: 96px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 130px"><div data-star></div></div>
+              <div class="speak hud" style="top: 340px">Tap to speak</div>
+            </div>
+            <div class="bottom"><span data-icon="chevron-left"></span><span data-icon="chevron-right"></span><span data-icon="plus"></span><span class="tabsq">1</span><span data-icon="ellipsis"></span></div>
+            <div id="shade" class="shade"></div>
+            <div id="share" class="share">
+              <div class="head"><img src="assets/icon.png" alt="" /><div><b>Saxi</b><span>app.saxi.me</span></div></div>
+              <div class="people"><i></i><i></i><i></i><i></i></div>
+              <div class="group">
+                <div class="it">Copy<span data-icon="copy"></span></div>
+                <div class="it" id="a2hs">Add to Home Screen<span data-icon="square-plus"></span></div>
+                <div class="it">Add to Reading List<span data-icon="book-open"></span></div>
+                <div class="it">Bookmark<span data-icon="bookmark"></span></div>
+                <div class="it">Find in Page…<span data-icon="search"></span></div>
+                <div class="it">Print<span data-icon="printer"></span></div>
+              </div>
+            </div>
+            <div id="addsheet" class="add">
+              <div class="nav2"><span class="lnk">Cancel</span><b>Add to Home Screen</b><span class="lnk" id="addbtn"><b>Add</b></span></div>
+              <div class="card2"><img src="assets/icon.png" alt="" /><div style="flex: 1"><div class="nm">Saxi</div><div class="url">app.saxi.me</div></div></div>
+            </div>
+          </div>
+
+          <div id="appwin">
+            <div class="mini" style="top: 46px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 150px"><div data-star></div></div>
+              <div class="speak hud" style="top: 360px">Tap to speak</div>
+            </div>
+            <div class="nav navm"><div><span data-icon="flag"></span>Quest</div><div><span data-icon="hive"></span>Hive</div><div class="on"><span class="ico" data-star></span>Saxi</div></div>
+          </div>
+        </div></div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const share = kit.at("#shareBtn"), a2hs = kit.at("#a2hs"), addbtn = kit.at("#addbtn"), icon = kit.at("#saxi img");
+    const iconR = document.querySelector("#saxi img").getBoundingClientRect(), scr = document.getElementById("scr").getBoundingClientRect();
+
+    gsap.set("#shade", { opacity: 0 });
+    gsap.set("#share", { y: 500 });
+    gsap.set("#addsheet", { y: 760 });
+    gsap.set("#appwin", { opacity: 0 });
+    gsap.set("#saxi", { opacity: 0, scale: 0.3 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 9;
+    kit.loop(tl, END);
+
+    // The whole phone, then Chrome's Share button at the end of the address bar.
+    kit.shot(tl, 190, 400, 1.05, 0, 0);
+    kit.shot(tl, 250, 170, 2.0, 0.45, 0.85);
+    kit.fingerIn(tl, { x: 250, y: 300 }, 0.7);
+    kit.tap(tl, share, 1.55, { move: 0.55 });
+    tl.to("#shareBtn", { backgroundColor: "rgba(127,127,127,0.25)", duration: 0.1 }, 1.55);
+
+    // The share sheet: Add to Home Screen.
+    tl.to("#shade", { opacity: 1, duration: 0.3 }, 1.75);
+    tl.to("#share", { y: 0, duration: 0.5, ease: "power3.out" }, 1.75);
+    kit.shot(tl, 200, 520, 1.75, 1.8, 0.8);
+    kit.tap(tl, a2hs, 3.15, { move: 0.65 });
+    tl.to("#a2hs", { backgroundColor: "rgba(127,127,127,0.25)", duration: 0.12 }, 3.15);
+    tl.to("#addsheet", { y: 0, duration: 0.5, ease: "power3.out" }, 3.4);
+    kit.shot(tl, 220, 180, 1.8, 3.35, 0.8);
+
+    // Add.
+    kit.tap(tl, addbtn, 4.45, { move: 0.6 });
+    tl.to("#addbtn", { opacity: 0.4, duration: 0.1, yoyo: true, repeat: 1 }, 4.45);
+    kit.fingerOut(tl, 4.65);
+
+    // The home screen, with Saxi on it; a tap opens it full screen.
+    tl.to("#chrome", { opacity: 0, scale: 0.92, transformOrigin: "50% 50%", duration: 0.45, ease: "power2.in" }, 4.7);
+    kit.shot(tl, 190, 400, 1.05, 4.7, 0.8);
+    tl.to("#saxi", { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, 5.2);
+    kit.shot(tl, icon.x - 20, icon.y + 60, 1.7, 5.5, 0.7);
+    tl.set("#finger", { x: icon.x - 50, y: icon.y + 150 }, 5.55);
+    tl.to("#finger", { opacity: 1, duration: 0.25 }, 5.65);
+    kit.tap(tl, icon, 6.35, { move: 0.55 });
+    tl.to("#saxi img", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 6.35);
+    kit.fingerOut(tl, 6.55);
+    const sx = iconR.width / scr.width, sy = iconR.height / scr.height;
+    tl.fromTo("#appwin", { opacity: 0, x: iconR.left - scr.left, y: iconR.top - scr.top, scaleX: sx, scaleY: sy, transformOrigin: "0 0" },
+      { opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.55, ease: "power3.inOut" }, 6.5);
+    kit.shot(tl, 190, 400, 1.05, 6.5, 0.7);
+
+    window.__timelines["install-iphone-chrome"] = tl;
+  </script>
+</body>
+</html>

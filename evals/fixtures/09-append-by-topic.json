@@ -1,0 +1,13 @@
+{
+  "name": "Details on a topic that has a note go into that note, unasked, and no new note appears",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "debrief",
+  "open_items": [],
+  "transcript": "Saw the HSR Layout office today. Forty-five thousand a month, a thousand square feet, parking for two cars, and the landlord wants three months deposit.",
+  "expect": [
+    { "op": "append_to_note", "note_id": "00000000-0000-4000-a000-000000000001" }
+  ],
+  "forbid": [
+    { "op": "create_note" }
+  ]
+}

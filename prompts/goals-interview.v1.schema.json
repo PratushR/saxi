@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["done", "question", "goals", "note_title", "note_body"],
+  "properties": {
+    "done": { "type": "boolean" },
+    "question": { "type": "string" },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "due_date"],
+        "properties": { "title": { "type": "string" }, "due_date": { "type": "string", "description": "YYYY-MM-DD or empty" } }
+      }
+    },
+    "note_title": { "type": "string" },
+    "note_body": { "type": "string" }
+  }
+}

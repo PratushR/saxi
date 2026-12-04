@@ -1,0 +1,6 @@
+{
+  "name": "What did I note about the office: the note's gist, with its numbers",
+  "transcript": "What did I note about the office spaces?",
+  "must": ["Koramangala", "(50|fifty)", "HSR"],
+  "only_questions": true
+}

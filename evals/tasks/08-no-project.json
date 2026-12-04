@@ -1,0 +1,11 @@
+{
+  "name": "Personal, no project",
+  "text": "call mom",
+  "expect": [
+    {
+      "title": "^Call mom$",
+      "due_date": null,
+      "project": null
+    }
+  ]
+}

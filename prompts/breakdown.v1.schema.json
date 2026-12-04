@@ -1,0 +1,8 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["steps"],
+  "properties": {
+    "steps": { "type": "array", "items": { "type": "string" }, "description": "2 or 3 first steps, in order" }
+  }
+}

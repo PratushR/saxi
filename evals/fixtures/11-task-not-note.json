@@ -1,0 +1,14 @@
+{
+  "name": "An action stays a task even when a note on the topic exists",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [],
+  "transcript": "I need to call the landlord on Monday about the HSR deposit.",
+  "expect": [
+    { "op": "create_item", "due_date": "2026-10-12" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

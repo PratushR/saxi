@@ -1,0 +1,11 @@
+{
+  "name": "This weekend = Saturday",
+  "text": "clean up the Sakshi parking lot notes this weekend",
+  "expect": [
+    {
+      "title": "parking lot",
+      "due_date": "2026-10-17",
+      "project": "p-sakshi"
+    }
+  ]
+}

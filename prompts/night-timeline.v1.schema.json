@@ -1,0 +1,28 @@
+{
+  "type": "object",
+  "properties": {
+    "digests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "scope": { "type": "string", "enum": ["day", "week", "month", "year"] },
+          "period": { "type": "string" },
+          "title": { "type": "string" },
+          "line": { "type": "string" },
+          "story": { "type": "string" },
+          "memories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": { "day": { "type": "string" }, "text": { "type": "string" } },
+              "required": ["day", "text"]
+            }
+          }
+        },
+        "required": ["scope", "period", "title", "line", "story"]
+      }
+    }
+  },
+  "required": ["digests"]
+}

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Saxi Watcher
+Comment=Automatic time tracking for Saxi
+Exec=saxi-watcher open
+Icon=saxi-watcher
+Terminal=false
+Categories=Utility;

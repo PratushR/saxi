@@ -1,0 +1,13 @@
+{
+  "name": "What's still open on a topic: only the librarian's summary says, and only the Open part is read out",
+  "transcript": "What's still open on the office search?",
+  "must": [
+    "lease",
+    "(deposit|two months|2 months)"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "front-runner",
+    "too small"
+  ]
+}

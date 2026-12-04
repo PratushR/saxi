@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .hdr { position: absolute; left: 16px; top: 12px; width: 328px; height: 40px; display: flex; align-items: center; }
+    .hdr b { flex: 1; font-size: 26px; font-weight: 700; }
+    .hdr .ico { width: 21px; height: 21px; margin-left: 16px; }
+    .note { position: absolute; left: 0; width: 360px; height: 78px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: var(--bg); }
+    .note b { display: block; font-size: 16px; font-weight: 600; white-space: nowrap; position: relative; height: 22px; }
+    .note p { font-size: 13px; color: var(--mfg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .note small { display: block; font-size: 12px; color: var(--mfg); margin-top: 3px; white-space: nowrap; }
+    .note small em { font-style: normal; color: var(--brand); }
+    #nNew { background: color-mix(in srgb, var(--primary) 7%, var(--bg)); }
+    #t2 { position: absolute; left: 0; top: 0; }
+    #bar { top: 392px; }
+    .shade { position: absolute; left: 0; top: 0; width: 360px; height: 460px; background: rgba(0, 0, 0, 0.5); }
+    .dlg { position: absolute; left: 30px; top: 70px; width: 300px; border-radius: 24px; background: var(--bg); padding: 24px; text-align: center; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3); }
+    .dlg .big { margin: 0 auto; width: 92px; height: 92px; border-radius: 999px; background: var(--live); color: var(--lfg); display: grid; place-items: center; }
+    .dlg .big .ico { width: 44px; height: 44px; }
+    .dlg .clk { margin-top: 14px; font-family: "JetBrains Mono", monospace; font-size: 28px; }
+    .dlg .lst { font-size: 13px; color: var(--mfg); }
+    .dlg .row2 { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+    .dlg .row2 > span { font-size: 14px; font-weight: 500; padding: 0 12px; }
+    #stopn { width: 60px; height: 60px; border-radius: 999px; background: var(--fg); color: var(--bg); display: grid; place-items: center; }
+    #stopn .ico { width: 24px; height: 24px; }
+    #stopn svg { fill: currentColor; }
+    #night { position: absolute; left: 0; top: 0; width: 360px; height: 460px; background: linear-gradient(#0b0820, rgba(11, 8, 32, 0.78)); }
+    .moon { position: absolute; left: 236px; top: 64px; display: flex; align-items: center; gap: 8px; color: #f5e7c8; }
+    .moon .ico { width: 30px; height: 30px; }
+    .moon b { font-size: 22px; letter-spacing: 0.1em; }
+    #sweep { position: absolute; left: 0; top: 64px; width: 360px; height: 78px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--primary) 26%, transparent), transparent); }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="notes" data-start="0" data-duration="8.4" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="hdr"><b>Notes</b><span data-icon="list-tree"></span><span data-icon="waypoints"></span><span data-icon="search"></span><span data-icon="ellipsis"></span></div>
+
+        <div id="list">
+          <div class="note" id="n1" style="top: 56px"><b>Landing page copy</b><p>Hero line: Witness the self. Under it, one sentence on what…</p><small>Yesterday · <em>Saxi Launch</em></small></div>
+          <div class="note" id="n2" style="top: 134px"><b>Book notes: Deep Work</b><p>Shallow work grows to fill the day unless the deep block…</p><small>Mon · <em>Reading</em></small></div>
+          <div class="note" id="n3" style="top: 212px"><b>Gift ideas</b><p>Asha: a fountain pen. Mum: the blue shawl from the market…</p><small>Sun · <em>Home</em></small></div>
+        </div>
+        <div class="note" id="nNew" style="top: 56px">
+          <b><span id="t1">Voice note</span><span id="t2"></span></b>
+          <p>Keep one plan, monthly or yearly. Ask three people what they'd pay…</p>
+          <small>Today · voice<em id="topic"> · Saxi Launch</em></small>
+        </div>
+        <div id="sweep"></div>
+
+        <div class="addbar" id="bar">
+          <div class="field">Write or talk…</div>
+          <div class="mic" id="mic"><span data-icon="mic"></span></div>
+        </div>
+
+        <div id="shade" class="shade"></div>
+        <div id="dlg" class="dlg">
+          <div class="big" id="bigmic"><span data-icon="mic"></span></div>
+          <div class="clk" id="clk">0:00</div>
+          <div class="lst">Listening… tap stop when you're done</div>
+          <div class="row2"><span>Cancel</span><div id="stopn"><span data-icon="square"></span></div></div>
+        </div>
+
+        <div id="night"><div class="moon"><span data-icon="moon"></span><b class="hud">3:00</b></div></div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const mic = kit.at("#mic"), stop = kit.at("#stopn");
+
+    gsap.set(["#nNew", "#shade", "#dlg", "#night", "#topic", "#sweep"], { opacity: 0 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8.4;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 225, 2, 0, 0);
+
+    // Tap the mic and talk.
+    kit.fingerIn(tl, { x: 250, y: 520 }, 0.5);
+    kit.tap(tl, mic, 1.25, { move: 0.6 });
+    tl.to("#mic", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 1.25);
+    tl.to("#finger", { opacity: 0, duration: 0.25 }, 1.45);
+    tl.to("#shade", { opacity: 1, duration: 0.3 }, 1.4);
+    tl.fromTo("#dlg", { opacity: 0, scale: 0.94 }, { opacity: 1, scale: 1, duration: 0.35, ease: "power3.out" }, 1.4);
+    kit.clock(tl, "#clk", 0, 21, 1.6, 1.7, (v) => `0:${String(Math.floor(v)).padStart(2, "0")}`);
+    for (let i = 0; i < 6; i++) tl.to("#bigmic", { scale: i % 2 ? 1 : 1.08, duration: 0.28, ease: "sine.inOut" }, 1.6 + i * 0.28);
+
+    // Stop: it lands at the top of Notes.
+    tl.set("#finger", { x: 300, y: 330 }, 2.8);
+    tl.to("#finger", { opacity: 1, duration: 0.2 }, 2.85);
+    kit.tap(tl, stop, 3.4, { move: 0.45 });
+    tl.to("#stopn", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 3.4);
+    tl.to("#finger", { x: 320, y: 420, opacity: 0, duration: 0.35, ease: "power2.in" }, 3.6);
+    tl.to(["#dlg", "#shade"], { opacity: 0, duration: 0.25 }, 3.6);
+    tl.to(["#n1", "#n2", "#n3"], { y: 78, duration: 0.5, ease: "power3.inOut" }, 3.75);
+    tl.fromTo("#nNew", { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.95);
+
+    // Overnight, the librarian titles it and files it.
+    tl.to("#night", { opacity: 1, duration: 0.5, ease: "power1.inOut" }, 4.7);
+    tl.fromTo(".moon", { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.5, ease: "power2.out" }, 4.85);
+    tl.to("#night", { opacity: 0, duration: 0.6, ease: "power1.inOut" }, 5.8);
+    tl.to("#t1", { opacity: 0, duration: 0.15 }, 6.2);
+    kit.type(tl, "#t2", "Pricing: one plan", 6.25, 0.6);
+    tl.fromTo("#sweep", { opacity: 0, x: -360 }, { opacity: 1, x: 360, duration: 0.9, ease: "power1.inOut" }, 6.2);
+    tl.fromTo("#topic", { opacity: 0, x: -6 }, { opacity: 1, x: 0, duration: 0.4, ease: "power2.out" }, 6.8);
+
+    window.__timelines["notes"] = tl;
+  </script>
+</body>
+</html>

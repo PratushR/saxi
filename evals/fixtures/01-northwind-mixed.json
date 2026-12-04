@@ -1,0 +1,21 @@
+{
+  "name": "Mixed debrief: receipts, a new task, a push, a promise (BUILD_PLAN #1)",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "debrief",
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000001", "title": "Write Content Engine Lab launch post", "project": "Content Engine Lab", "due": "2026-10-10", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000002", "title": "File GST return for September", "project": "RDC operations", "due": "2026-10-20", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "transcript": "Finally shipped the scoring step on the Northwind pipeline, deploy still pending. Fixed the rounding bug in the invoice generator. Didn't write the Content Engine Lab launch post, I'll do it Monday. Need to send the client the demo video by Thursday.",
+  "expect": [
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000001" },
+    { "op": "create_item", "project_id": "00000000-0000-4000-8000-000000000001" },
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000005" },
+    { "op": "reschedule_item", "item_id": "00000000-0000-4000-9000-000000000001", "due_date": "2026-10-12" },
+    { "op": "create_item", "kind": "commitment", "due_date": "2026-10-15" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

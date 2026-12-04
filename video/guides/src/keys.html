@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=960, height=600" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 960px; height: 600px; }
+    .doc { position: absolute; left: 0; top: 0; width: 960px; height: 600px; font-size: 31px; line-height: 1.3; }
+    .ttl { position: absolute; left: 150px; top: 46px; font-size: 42px; font-weight: 700; }
+    .ln { position: absolute; left: 150px; white-space: pre; }
+    .li { position: absolute; left: 150px; white-space: pre; display: flex; gap: 22px; align-items: center; }
+    .li i { width: 9px; height: 9px; border-radius: 99px; background: var(--fg); flex: none; }
+    #date { color: var(--fg); }
+    #hl { position: absolute; background: color-mix(in srgb, var(--primary) 26%, transparent); border-radius: 4px; }
+    .caret { position: absolute; width: 2.5px; height: 38px; background: var(--primary); }
+    #opB { position: absolute; left: 0; top: 0; font-weight: 700; }
+    #opWrap { position: relative; }
+    .keys { left: 0; top: 452px; width: 960px; justify-content: center; }
+    .keys .lbl { margin-left: 18px; font-size: 22px; color: var(--mfg); }
+    .key { min-width: 76px; height: 70px; font-size: 27px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="keys" data-start="0" data-duration="10.2" data-width="960" data-height="600">
+    <div id="stage">
+      <div id="cam">
+        <div class="doc">
+          <div class="ttl">Launch week</div>
+          <div class="ln" id="l1" style="top: 128px">Call with the designer on <span id="date">2026-11-14</span></div>
+          <div class="ln" id="l2" style="top: 186px">Pricing: keep <span id="opWrap"><span id="opN">one plan</span><span id="opB">one plan</span></span></div>
+          <div class="li" id="i1" style="top: 260px"><i></i>Record the video</div>
+          <div class="li" id="i2" style="top: 312px"><i></i>Pricing page</div>
+          <div class="li" id="i3" style="top: 364px"><i></i><span id="scr">Write the script</span></div>
+          <div id="hl"></div>
+          <div class="caret" id="c1"></div><div class="caret" id="c2"></div><div class="caret" id="c3"></div>
+        </div>
+
+        <div class="keys" id="k1"><div class="key">Ctrl</div><span class="plus">+</span><div class="key">R</div><span class="lbl">today's date</span></div>
+        <div class="keys" id="k2"><div class="key">Ctrl</div><span class="plus">+</span><div class="key">B</div><span class="lbl">bold</span></div>
+        <div class="keys" id="k3"><div class="key">Alt</div><span class="plus">+</span><div class="key">↑</div><span class="lbl">move the line up</span></div>
+        <div class="keys" id="k4"><div class="key">Tab</div><span class="lbl">indent</span></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // Measure where the caret and the highlight go, before anything moves.
+    const box = (s) => { const r = document.querySelector(s).getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+    const date = box("#date"), op = box("#opN"), scr = box("#scr"), i2 = box("#i2"), i3 = box("#i3");
+    gsap.set("#c1", { x: date.x, y: date.y + 1 });
+    gsap.set("#c2", { x: op.x + op.w + 2, y: op.y + 1 });
+    gsap.set("#c3", { x: scr.x + scr.w + 2, y: scr.y + 1 });
+    gsap.set("#hl", { x: op.x - 2, y: op.y + 2, width: op.w + 4, height: op.h - 4, scaleX: 0, transformOrigin: "0 50%" });
+    gsap.set(["#date", "#opB", "#c1", "#c2", "#c3", "#k1", "#k2", "#k3", "#k4"], { opacity: 0 });
+    const ROW = i3.y - i2.y;
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 10.2;
+    kit.loop(tl, END);
+
+    const blink = (c, from, to) => { for (let t = from; t < to - 0.3; t += 0.6) { tl.to(c, { opacity: 1, duration: 0.01 }, t); tl.to(c, { opacity: 0, duration: 0.01 }, t + 0.35); } };
+    const press = (k, t, label) => {
+      tl.fromTo(k, { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: 0.3, ease: "power3.out" }, t);
+      tl.to(`${k} .key`, { y: 5, duration: 0.08, ease: "power2.in" }, t + 0.45);
+      tl.to(`${k} .key`, { y: 0, duration: 0.16, ease: "power2.out" }, t + 0.6);
+      tl.to(k, { opacity: 0, y: 10, duration: 0.25, ease: "power2.in" }, t + 1.85);
+    };
+
+    // 1 · Ctrl + R types today's date.
+    blink("#c1", 0.3, 1.05);
+    press("#k1", 0.45, "today's date");
+    tl.to("#c1", { opacity: 1, duration: 0.01 }, 1.05);
+    tl.fromTo("#date", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.25, ease: "power3.out" }, 1.05);
+    tl.to("#c1", { x: date.x + date.w + 2, duration: 0.25, ease: "power3.out" }, 1.05);
+    tl.fromTo("#date", { backgroundColor: "rgba(124,58,237,0.25)" }, { backgroundColor: "rgba(124,58,237,0)", duration: 1.0 }, 1.1);
+    tl.to("#c1", { opacity: 0, duration: 0.1 }, 2.3);
+
+    // 2 · Select, Ctrl + B makes it bold.
+    tl.to("#hl", { scaleX: 1, duration: 0.4, ease: "power2.inOut" }, 2.6);
+    press("#k2", 2.75, "bold");
+    tl.to("#opN", { opacity: 0, duration: 0.12 }, 3.35);
+    tl.to("#opB", { opacity: 1, duration: 0.12 }, 3.35);
+    tl.to("#hl", { opacity: 0, duration: 0.3 }, 4.3);
+
+    // 3 · Alt + ↑ moves the line up.
+    blink("#c3", 4.9, 5.7);
+    press("#k3", 5.0, "move the line up");
+    tl.to("#c3", { opacity: 1, duration: 0.01 }, 5.6);
+    tl.to(["#i3", "#c3"], { y: `-=${ROW}`, duration: 0.35, ease: "power3.inOut" }, 5.6);
+    tl.to("#i2", { y: ROW, duration: 0.35, ease: "power3.inOut" }, 5.6);
+
+    // 4 · Tab indents it under the line above.
+    press("#k4", 7.3, "indent");
+    tl.to(["#i3", "#c3"], { x: "+=44", duration: 0.3, ease: "power3.inOut" }, 7.9);
+    tl.fromTo("#i3 i", { backgroundColor: kit.css("--fg"), boxShadow: `inset 0 0 0 2px ${kit.css("--fg")}` }, { backgroundColor: "rgba(0,0,0,0)", duration: 0.2 }, 7.9);
+    blink("#c3", 8.3, 9.6);
+
+    window.__timelines["keys"] = tl;
+  </script>
+</body>
+</html>

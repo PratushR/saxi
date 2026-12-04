@@ -1,0 +1,51 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "blocks"
+  ],
+  "properties": {
+    "blocks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "first_line",
+          "last_line",
+          "title",
+          "summary",
+          "project_id",
+          "new_project_name",
+          "item_id"
+        ],
+        "properties": {
+          "first_line": {
+            "type": "integer"
+          },
+          "last_line": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "project_id": {
+            "type": "string",
+            "description": "id from PROJECTS, or empty"
+          },
+          "new_project_name": {
+            "type": "string",
+            "description": "only when project_id is empty, else empty"
+          },
+          "item_id": {
+            "type": "string",
+            "description": "id from TODAY'S TASKS when the block is clearly that task, else empty"
+          }
+        }
+      }
+    }
+  }
+}

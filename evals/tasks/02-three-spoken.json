@@ -1,0 +1,21 @@
+{
+  "name": "Three things said in one go, each with its own day",
+  "text": "send the Northwind deck to the client tomorrow, send the GST invoices to the CA on Monday, and order a new phone charger",
+  "expect": [
+    {
+      "title": "Northwind deck",
+      "due_date": "2026-10-13",
+      "project": "p-northwind"
+    },
+    {
+      "title": "GST invoices",
+      "due_date": "2026-10-19",
+      "project": "p-ops"
+    },
+    {
+      "title": "phone charger",
+      "due_date": null,
+      "project": null
+    }
+  ]
+}

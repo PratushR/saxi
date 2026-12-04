@@ -1,0 +1,15 @@
+{
+  "name": "A project said under another name (\"the debrief tool\") stays the existing project, no new one",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [],
+  "transcript": "Spent the evening on the debrief tool, got the archive button working on my phone.",
+  "expect": [
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000008" }
+  ],
+  "forbid": [
+    { "op": "create_project" },
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

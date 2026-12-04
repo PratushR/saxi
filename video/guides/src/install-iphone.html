@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    /* iOS's own colours, not Saxi's */
+    :root { --ios-bg: #f2f2f7; --ios-row: #ffffff; --ios-fg: #000000; --ios-mfg: #8a8a8e; --ios-sep: #d8d8dc; --ios-blue: #007aff; --ios-glass: rgba(255, 255, 255, 0.82); --ios-green: #34c759; }
+    html[data-theme="dark"] { --ios-bg: #1c1c1e; --ios-row: #2c2c2e; --ios-fg: #ffffff; --ios-mfg: #98989f; --ios-sep: #3a3a3c; --ios-blue: #0a84ff; --ios-glass: rgba(44, 44, 46, 0.86); --ios-green: #30d158; }
+    .sbar { position: absolute; left: 12px; bottom: 24px; width: 336px; height: 50px; display: flex; gap: 8px; z-index: 4; }
+    .sbar .b { width: 50px; height: 50px; border-radius: 999px; background: var(--ios-glass); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); display: grid; place-items: center; color: var(--ios-fg); }
+    .sbar .pillu { flex: 1; height: 50px; border-radius: 999px; background: var(--ios-glass); box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18); display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 15px; color: var(--ios-fg); }
+    .sbar .ico { width: 22px; height: 22px; }
+    .sbar .pillu .ico { width: 13px; height: 13px; color: var(--ios-mfg); }
+    .pop { position: absolute; right: 12px; bottom: 84px; width: 250px; border-radius: 22px; background: var(--ios-glass); box-shadow: 0 16px 50px rgba(0, 0, 0, 0.3); overflow: hidden; color: var(--ios-fg); z-index: 6; }
+    .pop .it { height: 46px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 16px; border-bottom: 1px solid var(--ios-sep); }
+    .pop .it:last-child { border-bottom: 0; }
+    .pop .ico { width: 20px; height: 20px; }
+    .shade { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: rgba(0, 0, 0, 0.35); z-index: 6; }
+    .share { position: absolute; left: 0; top: 300px; width: 360px; height: 480px; border-radius: 30px 30px 0 0; background: var(--ios-bg); color: var(--ios-fg); padding: 18px 16px; z-index: 7; }
+    .share .head { display: flex; gap: 12px; align-items: center; }
+    .share .head img { width: 44px; height: 44px; border-radius: 10px; }
+    .share .head b { display: block; font-size: 15px; }
+    .share .head span { font-size: 13px; color: var(--ios-mfg); }
+    .people { display: flex; gap: 18px; margin: 18px 4px 16px; }
+    .people i { display: block; width: 58px; height: 58px; border-radius: 999px; background: var(--ios-sep); }
+    .group { border-radius: 14px; background: var(--ios-row); overflow: hidden; }
+    .group .it { height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; border-bottom: 1px solid var(--ios-sep); }
+    .group .it:last-child { border-bottom: 0; }
+    .group .ico { width: 21px; height: 21px; }
+    .add { position: absolute; left: 0; top: 46px; width: 360px; height: 734px; border-radius: 30px 30px 0 0; background: var(--ios-bg); color: var(--ios-fg); z-index: 8; }
+    .add .nav2 { height: 58px; display: flex; align-items: center; justify-content: space-between; padding: 0 18px; font-size: 16px; }
+    .add .nav2 b { font-weight: 600; }
+    .add .nav2 .lnk { color: var(--ios-blue); }
+    .add .card2 { margin: 10px 16px 0; border-radius: 14px; background: var(--ios-row); padding: 14px; display: flex; gap: 14px; align-items: center; }
+    .add .card2 img { width: 62px; height: 62px; border-radius: 14px; }
+    .add .card2 .nm { font-size: 17px; border-bottom: 1px solid var(--ios-sep); padding-bottom: 8px; }
+    .add .card2 .url { font-size: 14px; color: var(--ios-mfg); padding-top: 8px; }
+    .add .tg { margin: 18px 16px 0; border-radius: 14px; background: var(--ios-row); height: 50px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; font-size: 16px; }
+    .toggle { width: 52px; height: 32px; border-radius: 999px; background: var(--ios-green); position: relative; }
+    .toggle::after { content: ""; position: absolute; right: 2px; top: 2px; width: 28px; height: 28px; border-radius: 999px; background: #fff; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2); }
+    .navm { position: absolute; left: 0; bottom: 0; width: 360px; height: 72px; padding-bottom: 10px; }
+    #appwin { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: var(--bg); z-index: 8; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="install-iphone" data-start="0" data-duration="9.2" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="phone"><div class="scr" id="scr">
+          <div class="status"><span>9:41</span><span class="r"><i class="s"></i><i></i></span></div>
+
+          <div id="home" class="layer home">
+            <div class="apps">
+              <div class="app"><i></i>Clock</div><div class="app"><i></i>Photos</div><div class="app"><i></i>Maps</div><div class="app"><i></i>Notes</div>
+              <div class="app"><i></i>Files</div><div class="app"><i></i>Music</div><div class="app"><i></i>Mail</div>
+              <div class="app" id="saxi"><img src="assets/icon.png" alt="" />Saxi</div>
+            </div>
+            <div class="dock"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- Safari with app.saxi.me -->
+          <div id="safari" class="layer" style="background: var(--bg)">
+            <div class="mini" style="top: 46px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 150px"><div data-star></div></div>
+              <div class="speak hud" style="top: 360px">Tap to speak</div>
+            </div>
+            <div class="sbar">
+              <div class="b"><span data-icon="chevron-left"></span></div>
+              <div class="pillu"><span data-icon="lock"></span>app.saxi.me</div>
+              <div class="b" id="more"><span data-icon="ellipsis"></span></div>
+            </div>
+            <div id="pop" class="pop">
+              <div class="it" id="shareIt">Share<span data-icon="share"></span></div>
+              <div class="it">Add to Favorites<span data-icon="star"></span></div>
+              <div class="it">Add Bookmark<span data-icon="bookmark"></span></div>
+              <div class="it">Find on Page<span data-icon="search"></span></div>
+            </div>
+            <div id="shade" class="shade"></div>
+            <div id="share" class="share">
+              <div class="head"><img src="assets/icon.png" alt="" /><div><b>Saxi</b><span>app.saxi.me</span></div></div>
+              <div class="people"><i></i><i></i><i></i><i></i></div>
+              <div id="list">
+                <div class="group">
+                  <div class="it">Copy<span data-icon="copy"></span></div>
+                  <div class="it">Add to Reading List<span data-icon="book-open"></span></div>
+                  <div class="it">Add Bookmark<span data-icon="bookmark"></span></div>
+                  <div class="it">Find on Page<span data-icon="search"></span></div>
+                  <div class="it" id="a2hs">Add to Home Screen<span data-icon="square-plus"></span></div>
+                  <div class="it">Print<span data-icon="printer"></span></div>
+                </div>
+              </div>
+            </div>
+            <div id="addsheet" class="add">
+              <div class="nav2"><span class="lnk">Cancel</span><b>Add to Home Screen</b><span class="lnk" id="addbtn"><b>Add</b></span></div>
+              <div class="card2"><img src="assets/icon.png" alt="" /><div style="flex: 1"><div class="nm">Saxi</div><div class="url">app.saxi.me</div></div></div>
+              <div class="tg">Open as Web App<div class="toggle"></div></div>
+            </div>
+          </div>
+
+          <div id="appwin">
+            <div class="mini" style="top: 46px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 150px"><div data-star></div></div>
+              <div class="speak hud" style="top: 360px">Tap to speak</div>
+            </div>
+            <div class="nav navm"><div><span data-icon="flag"></span>Quest</div><div><span data-icon="hive"></span>Hive</div><div class="on"><span class="ico" data-star></span>Saxi</div></div>
+          </div>
+        </div></div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const more = kit.at("#more"), shareIt = kit.at("#shareIt"), a2hs = kit.at("#a2hs"), addbtn = kit.at("#addbtn"), icon = kit.at("#saxi img");
+    const iconR = document.querySelector("#saxi img").getBoundingClientRect(), scr = document.getElementById("scr").getBoundingClientRect();
+    const SCROLL = 0;   // the list already shows Add to Home Screen
+
+    gsap.set(["#pop", "#shade"], { opacity: 0 });
+    gsap.set("#share", { y: 500 });
+    gsap.set("#addsheet", { y: 760 });
+    gsap.set("#appwin", { opacity: 0 });
+    gsap.set("#saxi", { opacity: 0, scale: 0.3 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 9.2;
+    kit.loop(tl, END);
+
+    // The whole phone, then Safari's ⋯ button.
+    kit.shot(tl, 190, 400, 1.05, 0, 0);
+    kit.shot(tl, 240, 640, 2.0, 0.45, 0.85);
+    kit.fingerIn(tl, { x: 230, y: 560 }, 0.7);
+    kit.tap(tl, more, 1.55, { move: 0.55 });
+    tl.fromTo("#pop", { opacity: 0, scale: 0.5, transformOrigin: "90% 100%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.4)" }, 1.65);
+
+    // Share.
+    kit.tap(tl, shareIt, 2.45, { move: 0.5 });
+    tl.to("#pop", { opacity: 0, duration: 0.2 }, 2.6);
+    tl.to("#shade", { opacity: 1, duration: 0.3 }, 2.65);
+    tl.to("#share", { y: 0, duration: 0.5, ease: "power3.out" }, 2.65);
+    kit.shot(tl, 200, 560, 1.75, 2.65, 0.8);
+
+    // Add to Home Screen.
+    kit.tap(tl, a2hs, 3.85, { move: 0.6 });
+    tl.to("#a2hs", { backgroundColor: "rgba(127,127,127,0.25)", duration: 0.12 }, 3.85);
+    tl.to("#addsheet", { y: 0, duration: 0.5, ease: "power3.out" }, 4.1);
+    kit.shot(tl, 220, 200, 1.8, 4.05, 0.8);
+
+    // Add (Open as Web App stays on).
+    kit.tap(tl, addbtn, 5.15, { move: 0.6 });
+    tl.to("#addbtn", { opacity: 0.4, duration: 0.1, yoyo: true, repeat: 1 }, 5.15);
+    kit.fingerOut(tl, 5.35);
+
+    // The home screen, with Saxi on it.
+    tl.to("#safari", { opacity: 0, scale: 0.92, transformOrigin: "50% 50%", duration: 0.45, ease: "power2.in" }, 5.4);
+    kit.shot(tl, 190, 400, 1.05, 5.4, 0.8);
+    tl.to("#saxi", { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, 5.9);
+    kit.shot(tl, icon.x - 20, icon.y + 60, 1.7, 6.2, 0.7);
+    tl.set("#finger", { x: icon.x - 50, y: icon.y + 150 }, 6.25);
+    tl.to("#finger", { opacity: 1, duration: 0.25 }, 6.35);
+    kit.tap(tl, icon, 7.05, { move: 0.55 });
+    tl.to("#saxi img", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 7.05);
+    kit.fingerOut(tl, 7.25);
+    const sx = iconR.width / scr.width, sy = iconR.height / scr.height;
+    tl.fromTo("#appwin", { opacity: 0, x: iconR.left - scr.left, y: iconR.top - scr.top, scaleX: sx, scaleY: sy, transformOrigin: "0 0" },
+      { opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, duration: 0.55, ease: "power3.inOut" }, 7.2);
+    kit.shot(tl, 190, 400, 1.05, 7.2, 0.7);
+
+    window.__timelines["install-iphone"] = tl;
+  </script>
+</body>
+</html>

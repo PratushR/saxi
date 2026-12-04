@@ -1,0 +1,46 @@
+{
+  "name": "Plan tomorrow: three picks, one existing task and two new ones",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "plan",
+  "open_items": [
+    {
+      "id": "00000000-0000-4000-9000-000000000007",
+      "title": "Deploy Northwind scoring step",
+      "project": "Northwind GTM pipeline",
+      "due": "",
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
+    }
+  ],
+  "transcript": "Plan for tomorrow. First, deploy the Northwind scoring step. Then send the September invoice to Northwind. And call the broker about the office in Baner.",
+  "expect": [
+    {
+      "op": "plan_today",
+      "item_id": "00000000-0000-4000-9000-000000000007",
+      "occurred_on": "2026-10-11"
+    },
+    {
+      "op": "plan_today",
+      "occurred_on": "2026-10-11"
+    },
+    {
+      "op": "plan_today",
+      "occurred_on": "2026-10-11"
+    },
+    {
+      "op": "create_item"
+    },
+    {
+      "op": "create_item"
+    }
+  ],
+  "forbid": [
+    {
+      "op": "create_item",
+      "title_like": "deploy"
+    },
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "Typed shorthand: a weekday at the end",
+  "text": "book the office visit with the broker sat",
+  "expect": [
+    {
+      "title": "^Book the office visit with the broker$",
+      "due_date": "2026-10-17",
+      "due_time": null,
+      "project": "p-office"
+    }
+  ]
+}

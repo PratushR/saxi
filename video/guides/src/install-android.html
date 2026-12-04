@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    :root { --blue: #0b57d0; --bfg: #ffffff; }
+    html[data-theme="dark"] { --blue: #a8c7fa; --bfg: #062e6f; }
+    .bar { position: absolute; left: 0; top: 34px; width: 360px; height: 56px; background: var(--chrome); display: flex; align-items: center; gap: 8px; padding: 0 8px 0 12px; color: var(--chrome-fg); }
+    .omni { flex: 1; height: 40px; border-radius: 999px; background: var(--bg); display: flex; align-items: center; gap: 8px; padding: 0 14px; font-size: 15px; color: var(--chrome-fg); }
+    .omni .ico { width: 15px; height: 15px; color: var(--chrome-mfg); }
+    .tabsq { width: 22px; height: 22px; border: 2px solid var(--chrome-fg); border-radius: 5px; display: grid; place-items: center; font-size: 11px; font-weight: 700; }
+    #dots { width: 36px; height: 40px; display: grid; place-items: center; }
+    #dots .ico { width: 22px; height: 22px; }
+    .menu { position: absolute; right: 6px; top: 40px; width: 230px; border-radius: 16px; background: var(--sheet); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3); padding: 8px 0; color: var(--chrome-fg); z-index: 6; }
+    .menu .top { display: flex; justify-content: space-around; padding: 6px 8px 10px; color: var(--chrome-mfg); }
+    .menu .top .ico { width: 20px; height: 20px; }
+    .menu .it { height: 42px; display: flex; align-items: center; gap: 14px; padding: 0 18px; font-size: 15px; }
+    .menu .it .ico { width: 19px; height: 19px; color: var(--chrome-mfg); }
+    #target { background: color-mix(in srgb, var(--blue) 0%, transparent); }
+    .shade { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: var(--shade); z-index: 6; }
+    .sheet { position: absolute; left: 0; bottom: 0; width: 360px; border-radius: 26px 26px 0 0; background: var(--sheet); color: var(--chrome-fg); padding: 22px 22px 30px; z-index: 7; }
+    .sheet h3 { font-size: 20px; font-weight: 500; }
+    .sheet .row { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+    .sheet .row img { width: 48px; height: 48px; border-radius: 12px; }
+    .sheet .row b { display: block; font-size: 16px; font-weight: 600; }
+    .sheet .row span { font-size: 13px; color: var(--chrome-mfg); }
+    .sheet .btns { display: flex; justify-content: flex-end; gap: 10px; margin-top: 26px; }
+    .sheet .btns div { height: 42px; padding: 0 22px; border-radius: 999px; display: grid; place-items: center; font-size: 15px; font-weight: 600; color: var(--blue); }
+    .sheet .btns #install { background: var(--blue); color: var(--bfg); }
+    .navm { position: absolute; left: 0; bottom: 0; width: 360px; height: 62px; }
+    #appwin { position: absolute; left: 0; top: 0; width: 360px; height: 780px; background: var(--bg); transform-origin: 0 0; z-index: 8; }
+    .newbadge { position: absolute; width: 12px; height: 12px; border-radius: 999px; background: #34c759; border: 2px solid #fff; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="install-android" data-start="0" data-duration="8.8" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="phone"><div class="scr" id="scr">
+          <div class="status"><span>9:41</span><span class="r"><i class="s"></i><i></i></span></div>
+
+          <!-- Home screen (under the browser) -->
+          <div id="home" class="layer home">
+            <div class="apps">
+              <div class="app"><i></i>Clock</div><div class="app"><i></i>Photos</div><div class="app"><i></i>Maps</div><div class="app"><i></i>Notes</div>
+              <div class="app"><i></i>Files</div><div class="app"><i></i>Music</div><div class="app"><i></i>Mail</div>
+              <div class="app" id="saxi"><img src="assets/icon.png" alt="" />Saxi</div>
+            </div>
+            <div class="dock"><i></i><i></i><i></i><i></i></div>
+          </div>
+
+          <!-- Chrome with app.saxi.me -->
+          <div id="chrome" class="layer" style="background: var(--bg)">
+            <div class="bar">
+              <div class="omni"><span data-icon="lock"></span>app.saxi.me</div>
+              <div class="tabsq">1</div>
+              <div id="dots"><span data-icon="ellipsis-vertical"></span></div>
+            </div>
+            <div class="mini" style="top: 92px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 120px"><div data-star></div></div>
+              <div class="speak hud" style="top: 330px">Tap to speak</div>
+            </div>
+            <div class="nav navm" style="bottom: 0"><div><span data-icon="flag"></span>Quest</div><div><span data-icon="hive"></span>Hive</div><div class="on"><span class="ico" data-star></span>Saxi</div></div>
+            <div id="menu" class="menu">
+              <div class="top"><span data-icon="chevron-right"></span><span data-icon="star"></span><span data-icon="bookmark"></span><span data-icon="rotate-cw"></span></div>
+              <div class="it"><span data-icon="plus"></span>New tab</div>
+              <div class="it"><span data-icon="layers"></span>New Incognito tab</div>
+              <div class="it"><span data-icon="rotate-cw"></span>History</div>
+              <div class="it"><span data-icon="bookmark"></span>Bookmarks</div>
+              <div class="it"><span data-icon="share"></span>Share…</div>
+              <div class="it"><span data-icon="search"></span>Find in page</div>
+              <div class="it" id="target"><span data-icon="square-plus"></span>Add to home screen</div>
+              <div class="it"><span data-icon="monitor-down"></span>Desktop site</div>
+            </div>
+            <div id="shade" class="shade"></div>
+            <div id="sheet" class="sheet">
+              <h3>Install app</h3>
+              <div class="row"><img src="assets/icon.png" alt="" /><div><b>Saxi</b><span>app.saxi.me</span></div></div>
+              <div class="btns"><div>Cancel</div><div id="install">Install</div></div>
+            </div>
+          </div>
+
+          <!-- Saxi, opened from the home screen: full screen, no browser bar -->
+          <div id="appwin">
+            <div class="mini" style="top: 40px">
+              <div class="tabs"><div class="tabpill" style="width: 84px"></div><span class="on">Witness</span><span>Timeline</span><span>More</span></div>
+              <div class="dialm" style="top: 150px"><div data-star></div></div>
+              <div class="speak hud" style="top: 360px">Tap to speak</div>
+            </div>
+            <div class="nav navm"><div><span data-icon="flag"></span>Quest</div><div><span data-icon="hive"></span>Hive</div><div class="on"><span class="ico" data-star></span>Saxi</div></div>
+          </div>
+        </div></div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // Measure first.
+    const dots = kit.at("#dots"), target = kit.at("#target"), install = kit.at("#install"), icon = kit.at("#saxi img");
+    const iconR = document.querySelector("#saxi img").getBoundingClientRect(), scr = document.getElementById("scr").getBoundingClientRect();
+
+    gsap.set(["#menu", "#shade", "#sheet"], { opacity: 0 });
+    gsap.set("#sheet", { y: 260 });
+    gsap.set("#appwin", { opacity: 0 });
+    gsap.set("#saxi", { opacity: 0, scale: 0.3 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8.8;
+    kit.loop(tl, END);
+
+    // The whole phone, then in close on Chrome's ⋮ menu.
+    kit.shot(tl, 190, 400, 1.05, 0, 0);
+    kit.shot(tl, 250, 180, 2.1, 0.45, 0.85);
+    kit.fingerIn(tl, { x: 300, y: 300 }, 0.7);
+    kit.tap(tl, dots, 1.55, { move: 0.55 });
+    tl.fromTo("#menu", { opacity: 0, scale: 0.6, transformOrigin: "100% 0%" }, { opacity: 1, scale: 1, duration: 0.3, ease: "power3.out" }, 1.65);
+
+    // "Add to home screen".
+    kit.shot(tl, 230, 330, 2.1, 1.95, 0.7);
+    kit.tap(tl, target, 2.85, { move: 0.6 });
+    tl.to("#target", { backgroundColor: "rgba(127,127,127,0.18)", duration: 0.12 }, 2.85);
+    tl.to("#menu", { opacity: 0, duration: 0.2 }, 3.05);
+
+    // Chrome asks: Install.
+    tl.to("#shade", { opacity: 1, duration: 0.3 }, 3.1);
+    tl.to("#sheet", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 3.1);
+    kit.shot(tl, 220, 690, 1.9, 3.1, 0.75);
+    kit.tap(tl, install, 4.05, { move: 0.6 });
+    tl.to("#install", { scale: 0.94, duration: 0.1, yoyo: true, repeat: 1 }, 4.05);
+
+    // The home screen: Saxi's icon lands.
+    tl.to("#sheet", { y: 260, duration: 0.35, ease: "power2.in" }, 4.3);
+    tl.to("#shade", { opacity: 0, duration: 0.3 }, 4.3);
+    kit.fingerOut(tl, 4.3);
+    tl.to("#chrome", { y: 780, duration: 0.55, ease: "power3.in" }, 4.55);
+    kit.shot(tl, 190, 400, 1.05, 4.5, 0.8);
+    tl.to("#saxi", { opacity: 1, scale: 1, duration: 0.6, ease: "back.out(2.4)" }, 5.25);
+    kit.shot(tl, icon.x - 20, icon.y + 60, 1.7, 5.55, 0.7);
+
+    // Tap it: Saxi opens full screen, like an app.
+    tl.set("#finger", { x: icon.x - 50, y: icon.y + 150 }, 5.6);
+    tl.to("#finger", { opacity: 1, duration: 0.25 }, 5.7);
+    kit.tap(tl, icon, 6.45, { move: 0.55 });
+    tl.to("#saxi img", { scale: 0.9, duration: 0.1, yoyo: true, repeat: 1 }, 6.45);
+    kit.fingerOut(tl, 6.65);
+    const sx = iconR.width / scr.width, sy = iconR.height / scr.height;
+    tl.fromTo("#appwin", { opacity: 0, x: iconR.left - scr.left, y: iconR.top - scr.top, scaleX: sx, scaleY: sy, borderRadius: 60 },
+      { opacity: 1, x: 0, y: 0, scaleX: 1, scaleY: 1, borderRadius: 0, duration: 0.55, ease: "power3.inOut" }, 6.6);
+    kit.shot(tl, 190, 400, 1.05, 6.6, 0.7);
+
+    window.__timelines["install-android"] = tl;
+  </script>
+</body>
+</html>

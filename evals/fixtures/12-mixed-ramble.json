@@ -1,0 +1,20 @@
+{
+  "name": "Mixed ramble: a task closed, details into the office note, a one-line idea, tomorrow's pick",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "debrief",
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000007", "title": "Deploy Northwind scoring step", "project": "Northwind GTM pipeline", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000008", "title": "Build Northwind scoring step", "project": "Northwind GTM pipeline", "due": "2026-10-10", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "transcript": "Okay, so today I finished building the scoring step on Northwind. The Koramangala landlord called back, he'll do forty-eight thousand if we sign for two years, so put that in the office note. Also, an idea for GEFN: turn every debrief into a LinkedIn post draft. Tomorrow I want to focus on the Northwind deploy.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000008" },
+    { "op": "append_to_note", "note_id": "00000000-0000-4000-a000-000000000001" },
+    { "op": "capture_idea" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000007", "occurred_on": "2026-10-11" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "create_item" }
+  ]
+}

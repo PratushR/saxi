@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    /* The vortex and button, as in app/globals.css */
+    #stagev { position: absolute; left: 56px; top: 54px; width: 248px; height: 248px; display: grid; place-items: center; }
+    .bloom { position: absolute; inset: 8%; border-radius: 50%; background: radial-gradient(circle, transparent 54%, color-mix(in srgb, var(--v-arc) 30%, transparent) 76%, transparent 94%); filter: blur(15px); }
+    #motes { position: absolute; inset: 0; }
+    #motes i { position: absolute; left: 50%; top: 50%; background: var(--v-arc); }
+    #motes i.t { clip-path: polygon(50% 0%, 100% 100%, 0% 100%); }
+    #motes i.s { background: var(--v-arc2); clip-path: polygon(50% 0%, 100% 38%, 76% 100%, 24% 100%, 0% 38%); }
+    #ring { position: absolute; left: 32px; top: 32px; width: 184px; height: 184px; border-radius: 50%; --p: 0;
+      background: conic-gradient(var(--brand) calc(var(--p) * 1%), color-mix(in srgb, var(--live) 22%, transparent) 0);
+      -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px)); }
+    #orb { position: relative; width: 156px; height: 156px; border-radius: 50%; color: #fff; display: grid; place-items: center; text-align: center;
+      background: radial-gradient(circle at 50% 24%, color-mix(in srgb, var(--v-core) 50%, #fff 50%) 0%, color-mix(in srgb, var(--v-core) 92%, #fff 8%) 55%, color-mix(in srgb, var(--v-core) 80%, #000 20%) 100%);
+      box-shadow: 0 16px 40px color-mix(in srgb, var(--v-core) 42%, transparent), 0 2px 6px rgba(0, 0, 0, 0.3), inset 0 2px 1px rgba(255, 255, 255, 0.4), inset 0 -16px 28px rgba(0, 0, 0, 0.19); text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32); }
+    html[data-theme="dark"] #orb { color: #1a0e03; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25); }
+    #live { position: absolute; inset: 0; border-radius: 50%; background: var(--live); box-shadow: 0 10px 30px color-mix(in srgb, var(--live) 40%, transparent); }
+    .ol { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+    .ol b { font-size: 14px; font-weight: 600; letter-spacing: 0.11em; text-transform: uppercase; }
+    .ol small { font-size: 12px; opacity: 0.85; }
+    #runT { color: var(--lfg); text-shadow: none; }
+    #runT b { font-size: 36px; font-weight: 600; letter-spacing: 0; font-variant-numeric: tabular-nums; text-transform: none; }
+    #what { position: absolute; left: 0; top: 312px; width: 360px; text-align: center; }
+    #what b { display: block; font-size: 16px; font-weight: 500; }
+    #what span { font-size: 13px; color: var(--mfg); }
+    .sec { position: absolute; left: 16px; width: 328px; display: flex; justify-content: space-between; align-items: baseline; }
+    .sec b { font-size: 16px; font-weight: 600; }
+    .sec span { font-size: 12px; color: var(--mfg); }
+    .pick { position: absolute; left: 16px; width: 328px; height: 52px; display: flex; gap: 12px; align-items: center; }
+    .pick .pl { width: 36px; height: 36px; border-radius: 999px; background: var(--muted); display: grid; place-items: center; color: var(--primary); flex: none; }
+    .pick .pl .ico { width: 15px; height: 15px; }
+    .pick .pl svg { fill: currentColor; }
+    .pick .tx b { display: block; font-size: 16px; font-weight: 400; white-space: nowrap; }
+    .pick .tx span { font-size: 13px; color: var(--mfg); }
+    .pick .tx em { font-style: normal; color: var(--brand); font-weight: 500; }
+    #today { position: absolute; left: 16px; top: 520px; width: 328px; }
+    #today .hd { display: flex; align-items: baseline; gap: 8px; }
+    #today .hd b { font-size: 16px; font-weight: 600; }
+    #today .hd span { font-size: 14px; color: var(--mfg); }
+    .strip { position: relative; margin-top: 12px; height: 22px; border-radius: 6px; background: var(--muted); }
+    .strip i { position: absolute; top: 3px; bottom: 3px; border-radius: 4px; }
+    .ticks { display: flex; justify-content: space-between; font-size: 11px; color: var(--mfg); margin-top: 6px; }
+    .sess { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
+    .sess .dot { width: 10px; height: 10px; border-radius: 999px; margin-top: 6px; flex: none; }
+    .sess .tx { flex: 1; }
+    .sess .tx b { display: block; font-size: 15.5px; font-weight: 500; }
+    .sess .tx span { font-size: 13px; color: var(--mfg); }
+    .sess .d { font-size: 14px; font-weight: 500; }
+    #newsess { position: absolute; left: 0; top: 0; width: 328px; }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="timer" data-start="0" data-duration="8.6" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="tabs"><div class="tabpill" id="pill"></div><span class="on" id="tTimer">Timer</span><span>Tasks</span></div>
+
+        <div id="stagev">
+          <div class="bloom" id="bloom"></div>
+          <div id="motes"></div>
+          <div id="ring"></div>
+          <div id="orb">
+            <div id="live"></div>
+            <div class="ol" id="idleT"><b>Start</b><small>tap to begin</small></div>
+            <div class="ol" id="runT"><b id="clock">0:00</b><small>tap to stop</small></div>
+          </div>
+        </div>
+        <div id="what"><b>Record the video</b><span>Started 9:41 am</span></div>
+
+        <div id="picks">
+          <div class="sec" style="top: 318px"><b>Start on</b><span>today's picks</span></div>
+          <div class="pick" id="pk1" style="top: 344px"><div class="pl"><span data-icon="play"></span></div><div class="tx"><b>Record the video</b><span><em>★ Pick</em> · Website</span></div></div>
+          <div class="pick" style="top: 398px"><div class="pl"><span data-icon="play"></span></div><div class="tx"><b>Reply to Asha</b><span><em>★ Pick</em> · Clients</span></div></div>
+          <div class="pick" style="top: 452px"><div class="pl"><span data-icon="play"></span></div><div class="tx"><b>Pay the electricity bill</b><span>Today · Home</span></div></div>
+        </div>
+
+        <div id="today">
+          <div class="hd"><b>Today</b><span id="total">2h 10m</span><span id="total2" style="position: absolute; left: 52px">2h 35m</span></div>
+          <div class="strip">
+            <i style="left: 18%; width: 9%; background: var(--s3)"></i>
+            <i style="left: 30%; width: 6%; background: var(--s3)"></i>
+            <i style="left: 41%; width: 8%; background: var(--s1)"></i>
+            <i id="newblock" style="left: 52%; width: 7%; background: var(--s7)"></i>
+          </div>
+          <div class="ticks"><span>6a</span><span>9a</span><span>12p</span><span>3p</span><span>6p</span><span>9p</span><span>12a</span></div>
+          <div style="position: relative; height: 150px">
+            <div id="newsess"><div class="sess"><i class="dot" style="background: var(--s7)"></i><div class="tx"><b>Record the video</b><span>Website · 9:41 – 10:06 am</span></div><span class="d">25m</span></div></div>
+            <div id="oldsess"><div class="sess"><i class="dot" style="background: var(--s1)"></i><div class="tx"><b>Pricing page</b><span>Website · 7:30 – 8:40 am</span></div><span class="d">1h 10m</span></div></div>
+          </div>
+        </div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // Motes on a slow spiral, fixed positions (no randomness).
+    const motes = document.getElementById("motes");
+    for (let i = 0; i < 16; i++) {
+      const m = document.createElement("i");
+      const a = (i * 137.5) % 360, r = 70 + ((i * 29) % 52), s = 4 + (i % 4) * 2;
+      m.className = i % 3 === 0 ? "s" : i % 2 ? "t" : "";
+      Object.assign(m.style, { width: s + "px", height: s + "px", margin: `${-s / 2}px 0 0 ${-s / 2}px`, transform: `rotate(${a}deg) translateX(${r}px) rotate(${i * 40}deg)`, opacity: 0.85 });
+      motes.append(m);
+    }
+    const tTimer = document.getElementById("tTimer"), pill = document.getElementById("pill");
+    Object.assign(pill.style, { left: tTimer.offsetLeft + "px", width: tTimer.offsetWidth + "px" });
+
+    const play = kit.at("#pk1 .pl"), orb = kit.at("#orb");
+
+    gsap.set(["#live", "#runT", "#ring", "#what", "#newsess", "#total2"], { opacity: 0 });
+    gsap.set("#newblock", { scaleX: 0, transformOrigin: "0 50%" });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8.6;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 225, 2, 0, 0);
+
+    // The vortex turns while it waits.
+    tl.fromTo("#motes", { rotation: 0 }, { rotation: 150, duration: 2.3, ease: "none" }, 0);
+    tl.fromTo("#bloom", { opacity: 0.6, scale: 1 }, { opacity: 1, scale: 1.05, duration: 1.1, ease: "sine.inOut", yoyo: true, repeat: 1 }, 0);
+
+    // Tap ▶ on a pick: the clock starts on it.
+    kit.fingerIn(tl, { x: 250, y: 470 }, 0.5);
+    kit.tap(tl, play, 1.35, { move: 0.6 });
+    tl.to("#pk1 .pl", { scale: 0.88, duration: 0.1, yoyo: true, repeat: 1 }, 1.35);
+    tl.to("#finger", { x: 300, y: 520, opacity: 0, duration: 0.4, ease: "power2.in" }, 1.6);
+    tl.to(["#motes", "#bloom", "#idleT"], { opacity: 0, duration: 0.3 }, 1.5);
+    tl.to("#picks", { opacity: 0, y: 10, duration: 0.3 }, 1.5);
+    tl.to("#live", { opacity: 1, duration: 0.35 }, 1.5);
+    tl.fromTo("#orb", { scale: 1 }, { scale: 1.06, duration: 0.18, yoyo: true, repeat: 1, ease: "power2.out" }, 1.5);
+    tl.to(["#runT", "#ring", "#what"], { opacity: 1, duration: 0.35 }, 1.65);
+    kit.clock(tl, "#clock", 0, 25 * 60, 1.7, 3.2, (v) => `${Math.floor(v / 60)}:${String(Math.floor(v % 60)).padStart(2, "0")}`);
+    tl.fromTo("#ring", { "--p": 0 }, { "--p": 42, duration: 3.2, ease: "none" }, 1.7);
+
+    // Tap the clock to stop: the session lands in today.
+    tl.set("#finger", { x: 300, y: 380 }, 4.2);
+    tl.to("#finger", { opacity: 1, duration: 0.25 }, 4.25);
+    kit.tap(tl, orb, 5.05, { move: 0.6 });
+    tl.to("#orb", { scale: 0.95, duration: 0.1, yoyo: true, repeat: 1 }, 5.05);
+    tl.to("#finger", { x: 300, y: 470, opacity: 0, duration: 0.4, ease: "power2.in" }, 5.3);
+    tl.to(["#live", "#runT", "#ring", "#what"], { opacity: 0, duration: 0.3 }, 5.2);
+    tl.to(["#idleT", "#motes", "#bloom"], { opacity: 1, duration: 0.4 }, 5.35);
+    tl.to("#picks", { opacity: 1, y: 0, duration: 0.4 }, 5.4);
+    tl.fromTo("#motes", { rotation: 150 }, { rotation: 260, duration: 3, ease: "none" }, 5.3);
+    kit.shot(tl, 180, 505, 2, 5.4, 0.9);
+    tl.to("#newblock", { scaleX: 1, duration: 0.5, ease: "power3.out" }, 6.1);
+    tl.to("#oldsess", { y: 58, duration: 0.45, ease: "power3.inOut" }, 6.2);
+    tl.fromTo("#newsess", { opacity: 0, y: -12 }, { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, 6.4);
+    kit.swap(tl, "#total", "#total2", 6.5, 0.25);
+
+    window.__timelines["timer"] = tl;
+  </script>
+</body>
+</html>

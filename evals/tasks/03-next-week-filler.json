@@ -1,0 +1,12 @@
+{
+  "name": "Filler dropped, next week = Monday",
+  "text": "remind me to renew the contentforcoach domain next week",
+  "expect": [
+    {
+      "title": "^Renew the contentforcoach domain$",
+      "title_not": "remind",
+      "due_date": "2026-10-19",
+      "project": "p-cfc"
+    }
+  ]
+}

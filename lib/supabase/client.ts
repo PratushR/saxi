@@ -1,0 +1,10 @@
+import { createBrowserClient } from "@supabase/ssr";
+
+/** Browser client: signed in as the user, so RLS applies. Used for the audio upload and entry insert. */
+export function createClient() {
+  return createBrowserClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { cookieOptions: { secure: process.env.NODE_ENV === "production" } },   // the library's default has no Secure flag (W5)
+  );
+}

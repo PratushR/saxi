@@ -1,0 +1,14 @@
+{
+  "name": "Spoken on Saturday 10 Oct 2026, \"by Tuesday\" resolves to 2026-10-13",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "debrief",
+  "open_items": [],
+  "transcript": "Okay so the main thing, I have to finish the GEFN batch two edits by Tuesday. Otherwise a slow day.",
+  "expect": [
+    { "op": "create_item", "project_id": "00000000-0000-4000-8000-000000000002", "due_date": "2026-10-13" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

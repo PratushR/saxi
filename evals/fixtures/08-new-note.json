@@ -1,0 +1,15 @@
+{
+  "name": "\"Make a note\" on a new topic creates a note, not a task or an idea",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [],
+  "transcript": "Make a note: gift ideas for Mom's birthday. A silk saree from Nalli, the Kindle Paperwhite, or a weekend in Coorg.",
+  "expect": [
+    { "op": "create_note", "title_like": "gift" }
+  ],
+  "forbid": [
+    { "op": "create_item" },
+    { "op": "capture_idea" },
+    { "op": "append_to_note" }
+  ]
+}

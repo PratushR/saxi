@@ -1,0 +1,215 @@
+{
+  "now": "2026-10-10T21:40:00+05:30",
+  "tasks": [
+    {
+      "title": "Send demo video to Northwind client",
+      "list": "Northwind GTM pipeline",
+      "due": "2026-10-16",
+      "time": "",
+      "starred": true,
+      "kind": "commitment",
+      "committed_to": "Northwind client",
+      "times_pushed": 0
+    },
+    {
+      "title": "File GST return for September",
+      "list": "RDC operations",
+      "due": "2026-10-16",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
+    },
+    {
+      "title": "Renew contentforcoach.com domain",
+      "list": "contentforcoach.com",
+      "due": "2026-10-15",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
+    },
+    {
+      "title": "Write Content Engine Lab launch post",
+      "list": "Content Engine Lab",
+      "due": "2026-10-12",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 2
+    },
+    {
+      "title": "Call the broker about the Baner office",
+      "list": "Office space search",
+      "due": "2026-10-08",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 1
+    },
+    {
+      "title": "Deploy Northwind scoring step",
+      "list": "Northwind GTM pipeline",
+      "due": "",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
+    }
+  ],
+  "picks": [
+    {
+      "day": "2026-10-11",
+      "title": "Deploy Northwind scoring step"
+    },
+    {
+      "day": "2026-10-11",
+      "title": "Write Content Engine Lab launch post"
+    }
+  ],
+  "events": [
+    {
+      "day": "2026-10-10",
+      "type": "done",
+      "text": "Fixed rounding bug in invoice generator",
+      "project": "RDC invoicing"
+    },
+    {
+      "day": "2026-10-10",
+      "type": "progress",
+      "text": "Shipped the scoring step, deploy still pending",
+      "project": "Northwind GTM pipeline"
+    },
+    {
+      "day": "2026-10-09",
+      "type": "done",
+      "text": "Drafted GEFN batch two",
+      "project": "GEFN content engine"
+    },
+    {
+      "day": "2026-10-08",
+      "type": "done",
+      "text": "Visited office spaces in Koramangala and Indiranagar",
+      "project": "Office space search"
+    },
+    {
+      "day": "2026-10-07",
+      "type": "decision",
+      "text": "Staying on Trello for the content board",
+      "project": "GEFN content engine"
+    },
+    {
+      "day": "2026-10-06",
+      "type": "idea",
+      "text": "Debriefs could feed GEFN",
+      "project": "GEFN content engine"
+    }
+  ],
+  "summaries": [
+    {
+      "day": "2026-10-10",
+      "summary": "Fixed the invoice rounding bug and shipped the Northwind scoring step; the deploy is still pending."
+    },
+    {
+      "day": "2026-10-09",
+      "summary": "Drafted GEFN batch two."
+    }
+  ],
+  "time": [
+    {
+      "day": "2026-10-10",
+      "project": "Northwind GTM pipeline",
+      "seconds": 7200
+    },
+    {
+      "day": "2026-10-09",
+      "project": "Northwind GTM pipeline",
+      "seconds": 3600
+    },
+    {
+      "day": "2026-10-09",
+      "project": "Sakshi",
+      "seconds": 5400
+    },
+    {
+      "day": "2026-10-07",
+      "project": "Northwind GTM pipeline",
+      "seconds": 2700
+    },
+    {
+      "day": "2026-10-02",
+      "project": "Northwind GTM pipeline",
+      "seconds": 10800
+    }
+  ],
+  "notes": [
+    {
+      "title": "Office space",
+      "text": "Koramangala: 50k a month, 1200 sq ft, 2 months deposit.\nIndiranagar: 65k, too small for 6 desks.\nHSR Layout: 45k a month, 3 months deposit.",
+      "archived": false,
+      "edited": "2026-10-10",
+      "topic": "Office search"
+    },
+    {
+      "title": "Groceries",
+      "text": "- [x] milk\n- [ ] eggs\n- [ ] oat milk\n- [ ] coffee beans",
+      "archived": false,
+      "edited": "2026-10-09",
+      "topic": ""
+    },
+    {
+      "title": "Four Thousand Weeks: book notes",
+      "text": "Time is finite; choose what to neglect. Pay yourself first with time.",
+      "archived": false,
+      "edited": "2026-10-01",
+      "topic": ""
+    }
+  ],
+  "topics": [
+    {
+      "name": "Office search",
+      "kind": "topic",
+      "notes": 1,
+      "summary": "**Settled**\n- Koramangala is the front-runner: 50k a month, 1200 sq ft (Office space)\n- Indiranagar is out: too small for 6 desks (Office space)\n**Open**\n- Whether the company signs the lease or he does (Office space)\n- The deposit: Koramangala wants 2 months, HSR Layout 3 (Office space)"
+    }
+  ],
+  "meetings": [
+    {
+      "day": "2026-10-12",
+      "start": "11:00",
+      "end": "11:30",
+      "title": "Call with Northwind client",
+      "all_day": false,
+      "location": "Google Meet"
+    },
+    {
+      "day": "2026-10-12",
+      "start": "16:30",
+      "end": "17:00",
+      "title": "Accountant call about GST",
+      "all_day": false,
+      "location": ""
+    },
+    {
+      "day": "2026-10-13",
+      "start": "16:00",
+      "end": "17:00",
+      "title": "Office visit in Baner",
+      "all_day": false,
+      "location": "Baner"
+    },
+    {
+      "day": "2026-10-20",
+      "start": "",
+      "end": "",
+      "title": "Family trip to Udaipur",
+      "all_day": true,
+      "location": ""
+    }
+  ]
+}

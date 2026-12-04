@@ -1,0 +1,19 @@
+{
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "Northwind Traders", "lead enrichment"] },
+    { "id": "00000000-0000-4000-8000-000000000002", "name": "GEFN content engine", "aliases": ["GEFN", "Gold Extraction From Notes", "content pipeline"] },
+    { "id": "00000000-0000-4000-8000-000000000003", "name": "Content Engine Lab", "aliases": ["CEL", "Skool community"] },
+    { "id": "00000000-0000-4000-8000-000000000004", "name": "contentforcoach.com", "aliases": ["content for coaches", "CFC"] },
+    { "id": "00000000-0000-4000-8000-000000000005", "name": "RDC invoicing", "aliases": ["invoice generator", "invoices"] },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "RDC operations", "aliases": ["GST", "admin", "Upwork", "Payoneer"] },
+    { "id": "00000000-0000-4000-8000-000000000007", "name": "Office space search", "aliases": ["new office", "rental"] },
+    { "id": "00000000-0000-4000-8000-000000000008", "name": "Sakshi", "aliases": ["this app", "debrief app"] }
+  ],
+  "notes": [
+    { "id": "00000000-0000-4000-a000-000000000001", "title": "Office space", "checklist": false, "text": "Koramangala: 50k a month, 1200 sq ft, 2 months deposit.\nIndiranagar: 65k, too small for 6 desks." },
+    { "id": "00000000-0000-4000-a000-000000000002", "title": "Groceries", "checklist": true, "text": "milk\nbread\nbananas" },
+    { "id": "00000000-0000-4000-a000-000000000003", "title": "Four Thousand Weeks: book notes", "checklist": false, "text": "Time is finite; choose what to neglect. Pay yourself first with time." },
+    { "id": "00000000-0000-4000-a000-000000000004", "title": "Podcast guests", "checklist": true, "text": "Ali Abdaal\nSahil Bloom" },
+    { "id": "00000000-0000-4000-a000-000000000005", "title": "", "checklist": false, "text": "Diwali party: rangoli competition, potluck, fairy lights on the balcony" }
+  ]
+}

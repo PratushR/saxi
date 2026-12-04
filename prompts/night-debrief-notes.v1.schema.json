@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "properties": {
+    "create": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "title": { "type": "string" }, "body": { "type": "string" }, "entry_id": { "type": "string" } },
+        "required": ["title", "body", "entry_id"]
+      }
+    },
+    "append": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "note_id": { "type": "string" }, "text": { "type": "string" }, "entry_id": { "type": "string" } },
+        "required": ["note_id", "text", "entry_id"]
+      }
+    }
+  },
+  "required": ["create", "append"]
+}

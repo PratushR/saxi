@@ -1,0 +1,6 @@
+{
+  "name": "Time on a project this week: the precomputed total, not a sum of its own",
+  "transcript": "How much time have I put into Northwind this week?",
+  "must": ["((three|3)\\s*(hours?|h)?\\s*(and\\s*)?(forty[- ]five|45)|three and three[- ]quarters?|3\\.75)"],
+  "only_questions": true
+}

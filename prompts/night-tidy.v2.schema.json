@@ -1,0 +1,81 @@
+{
+  "type": "object",
+  "properties": {
+    "topics": {
+      "type": "array",
+      "description": "Topics or threads to create (no id) or update (id of an existing topic; keep its name).",
+      "items": {
+        "type": "object",
+        "properties": {
+          "ref": { "type": "string", "description": "a short label that files and parent use to point at this topic" },
+          "id": { "type": "string", "description": "an existing topic's id, to update it" },
+          "name": { "type": "string", "description": "the topic's name, 1-3 words" },
+          "kind": { "type": "string", "enum": ["topic", "thread"] },
+          "parent": { "type": "string", "description": "a topic id or an earlier ref: makes this a subtopic" },
+          "summary": { "type": "string", "description": "Markdown: **Settled** and **Open** bullets linking [Title](note:<id>)" },
+          "sources": { "type": "array", "items": { "type": "string" }, "description": "every note id the summary cites" }
+        },
+        "required": ["ref", "name"]
+      }
+    },
+    "titles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "note_id": { "type": "string" }, "title": { "type": "string" } },
+        "required": ["note_id", "title"]
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "note_id": { "type": "string" },
+          "topic": { "type": "string", "description": "a topic id, or the ref of a topic in `topics`" }
+        },
+        "required": ["note_id", "topic"]
+      }
+    },
+    "unfiles": {
+      "type": "array",
+      "items": { "type": "object", "properties": { "note_id": { "type": "string" } }, "required": ["note_id"] }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": { "a": { "type": "string" }, "b": { "type": "string" }, "why": { "type": "string" } },
+        "required": ["a", "b", "why"]
+      }
+    },
+    "merges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "into": { "type": "string", "description": "the note kept (the fuller or older one)" },
+          "from": { "type": "string", "description": "the copy: its words go under the kept note's, then it goes to Trash" },
+          "why": { "type": "string" }
+        },
+        "required": ["into", "from", "why"]
+      }
+    },
+    "asks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string", "enum": ["archive_note", "archive_topic", "rename_topic"] },
+          "note_id": { "type": "string" },
+          "topic_id": { "type": "string" },
+          "new_name": { "type": "string" },
+          "question": { "type": "string" },
+          "why": { "type": "string" }
+        },
+        "required": ["kind", "question"]
+      }
+    }
+  },
+  "required": ["topics", "titles", "files", "unfiles", "links", "merges", "asks"]
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Catch-up after 3 silent days: past weekdays resolve backwards (BUILD_PLAN #3)",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "catch_up",
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000003", "title": "Write Skool welcome sequence", "project": "Content Engine Lab", "due": "2026-10-14", "kind": "task", "committed_to": "", "times_pushed": 1 }
+  ],
+  "recent_summaries": [
+    { "day": "2026-10-06", "summary": "Worked on Northwind lead enrichment. Planned GEFN batch two." }
+  ],
+  "transcript": "Since Wednesday: did the office space visits on Thursday, drafted GEFN batch two on Friday, and I keep dragging the Skool welcome sequence, it's due on the 20th.",
+  "expect": [
+    { "op": "log_done", "occurred_on": "2026-10-08" },
+    { "op": "log_done", "occurred_on": "2026-10-09" },
+    { "op": "reschedule_item", "item_id": "00000000-0000-4000-9000-000000000003", "due_date": "2026-10-20" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

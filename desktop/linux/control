@@ -1,0 +1,13 @@
+Package: saxi-watcher
+Version: @VERSION@
+Section: utils
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.8), libx11-6, libxss1
+Recommends: zenity
+Maintainer: Saxi <hello@saxi.me>
+Homepage: https://www.saxi.me/watcher
+Description: Automatic time tracking for Saxi
+ Notes which program is in front and its window title, and sends that to
+ your Saxi account, where each stretch of work becomes a time session.
+ Works on X11 sessions.

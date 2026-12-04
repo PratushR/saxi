@@ -1,0 +1,11 @@
+{
+  "name": "Today's weekday means today",
+  "text": "mon: reply to the Skool comments",
+  "expect": [
+    {
+      "title": "Skool comments",
+      "due_date": "2026-10-12",
+      "project": "p-cel"
+    }
+  ]
+}

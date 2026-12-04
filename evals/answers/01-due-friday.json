@@ -1,0 +1,7 @@
+{
+  "name": "What's due Friday: both Friday tasks, not Thursday's or Monday's",
+  "transcript": "Sakshi, what's due on Friday?",
+  "must": ["demo video", "GST"],
+  "must_not": ["domain", "launch post"],
+  "only_questions": true
+}

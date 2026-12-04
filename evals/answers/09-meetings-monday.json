@@ -1,0 +1,14 @@
+{
+  "name": "Meetings on a day: Monday's two, by their times, not Tuesday's",
+  "transcript": "Saxi, what meetings do I have on Monday?",
+  "must": [
+    "Northwind",
+    "accountant",
+    "eleven|11"
+  ],
+  "must_not": [
+    "Baner",
+    "Udaipur"
+  ],
+  "only_questions": true
+}

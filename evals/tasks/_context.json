@@ -1,0 +1,12 @@
+{
+  "now": "2026-10-12T11:20:00+05:30",
+  "projects": [
+    { "id": "p-northwind", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "Northwind Traders", "lead enrichment"] },
+    { "id": "p-gefn", "name": "GEFN content engine", "aliases": ["GEFN", "Gold Extraction From Notes", "content pipeline"] },
+    { "id": "p-cel", "name": "Content Engine Lab", "aliases": ["CEL", "Skool community"] },
+    { "id": "p-cfc", "name": "contentforcoach.com", "aliases": ["content for coaches", "CFC"] },
+    { "id": "p-ops", "name": "RDC operations", "aliases": ["GST", "admin", "Upwork", "Payoneer"] },
+    { "id": "p-office", "name": "Office space search", "aliases": ["new office", "rental"] },
+    { "id": "p-sakshi", "name": "Sakshi", "aliases": ["this app", "debrief app"] }
+  ]
+}

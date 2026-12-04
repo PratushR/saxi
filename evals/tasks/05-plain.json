@@ -1,0 +1,12 @@
+{
+  "name": "Nothing but a task",
+  "text": "buy printer ink",
+  "expect": [
+    {
+      "title": "^Buy printer ink$",
+      "due_date": null,
+      "due_time": null,
+      "project": null
+    }
+  ]
+}

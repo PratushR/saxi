@@ -1,0 +1,529 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-brand: var(--brand);
+  --color-live: var(--live);
+  --color-live-foreground: var(--live-foreground);
+  --font-sans: var(--font-sans);
+  --font-mono: var(--font-geist-mono);
+  --font-heading: var(--font-sans);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* RDC brand (Pratush, 2026-10-11): primary purple #7C3AED, deep violet #0F0A1E, light accent #A78BFA, text
+   #F5F3FF, muted #8B8299, Inter. The light theme is purple (darker muted grey and a deeper purple for text, so both
+   pass 4.5:1 on white). Dark mode is saffron (Pratush, 2026-10-13): saffron #FF9933 on a warm near-black #100B07,
+   cream text #FBF4EA; dark text on saffron fills (white on saffron is under 3:1). The theme follows the phone's setting.
+   --brand: the accent for small text and links. --live: something is recording or running (mics, the timer). */
+:root {
+  --background: #ffffff;
+  --foreground: #0f0a1e;
+  --card: #ffffff;
+  --card-foreground: #0f0a1e;
+  --popover: #ffffff;
+  --popover-foreground: #0f0a1e;
+  --primary: #7c3aed;
+  --primary-foreground: #ffffff;
+  --secondary: #f3f0fa;
+  --secondary-foreground: #2e1065;
+  --muted: #f4f2f9;
+  --muted-foreground: #645c76;
+  --accent: #ede9fe;
+  --accent-foreground: #4c1d95;
+  --destructive: oklch(0.577 0.245 27.325);
+  --border: #e7e3f0;
+  --input: #ddd7ea;
+  --ring: #a78bfa;
+  --brand: #6d28d9;
+  --live: #a78bfa;
+  --live-foreground: #0f0a1e;
+  --chart-1: #a78bfa;
+  --chart-2: #7c3aed;
+  --chart-3: #6d28d9;
+  --chart-4: #4c1d95;
+  --chart-5: #2e1065;
+  --radius: 0.625rem;
+  --sidebar: #faf9fd;
+  --sidebar-foreground: #0f0a1e;
+  --sidebar-primary: #7c3aed;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f3f0fa;
+  --sidebar-accent-foreground: #2e1065;
+  --sidebar-border: #e7e3f0;
+  --sidebar-ring: #a78bfa;
+  /* Project colours (Time mode): the dataviz reference palette's first 7 slots, validated against #ffffff.
+     Its 8th slot is red, which Sakshi keeps for errors, so an 8th project falls to --series-other. */
+  --series-1: #2a78d6; --series-2: #eb6834; --series-3: #1baf7a; --series-4: #eda100;
+  --series-5: #e87ba4; --series-6: #008300; --series-7: #6250d6;
+  --series-other: #898781;
+}
+
+@media (prefers-color-scheme: dark) {
+:root {
+  --background: #100b07;
+  --foreground: #fbf4ea;
+  --card: #19120c;
+  --card-foreground: #fbf4ea;
+  --popover: #1d150e;
+  --popover-foreground: #fbf4ea;
+  --primary: #ff9933;
+  --primary-foreground: #1a0e03;
+  --secondary: #241a11;
+  --secondary-foreground: #fbf4ea;
+  --muted: #20170f;
+  --muted-foreground: #a8998a;
+  --accent: #2e2013;
+  --accent-foreground: #fbf4ea;
+  --destructive: oklch(0.704 0.191 22.216);
+  --border: #2d2218;
+  --input: #3a2c1f;
+  --ring: #ffb25c;
+  --brand: #ffa64d;
+  --live: #ffbe6b;
+  --live-foreground: #1a0e03;
+  --chart-1: #ffd199;
+  --chart-2: #ffb25c;
+  --chart-3: #ff9933;
+  --chart-4: #e07a1f;
+  --chart-5: #a3530f;
+  --sidebar: #140e09;
+  --sidebar-foreground: #fbf4ea;
+  --sidebar-primary: #ff9933;
+  --sidebar-primary-foreground: #1a0e03;
+  --sidebar-accent: #241a11;
+  --sidebar-accent-foreground: #fbf4ea;
+  --sidebar-border: #2d2218;
+  --sidebar-ring: #ffb25c;
+  /* Dark steps of the same hues, validated against a near-black background. */
+  --series-1: #3987e5; --series-2: #d95926; --series-3: #199e70; --series-4: #c98500;
+  --series-5: #d55181; --series-6: #008300; --series-7: #9085e9;
+}
+}
+
+/* ---- Time mode: the start button's vortex (ported from the time tracker) ----
+   Motes sweep around and inward at once, so the path is a spiral, not an orbit. Idle only: while the
+   clock runs the button is a plain --live disc (something is running, as on every mic). In dark mode it's a saffron
+   sun with marigold motes and dark text. */
+.vortex-stage {
+  --v-core: #7c3aed;
+  --v-arc: #8b5cf6;
+  --v-arc2: #c4b5fd;
+  --stage: 248px;
+  --rscale: 0.82px;
+  --r1: 80px;
+  position: relative;
+  width: var(--stage);
+  height: var(--stage);
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+@media (prefers-color-scheme: dark) {
+  .vortex-stage { --v-core: #f58a1f; --v-arc: #ffb35c; --v-arc2: #ffe2b8; }
+}
+@media (max-width: 400px) {
+  .vortex-stage { --stage: 236px; --rscale: 0.76px; }
+}
+/* While the clock runs, a thin ring around the button fills once an hour (--p, 0-100), so time passing shows. */
+.hour-ring {
+  position: absolute;
+  width: 184px;
+  height: 184px;
+  border-radius: 50%;
+  background: conic-gradient(var(--brand) calc(var(--p) * 1%), color-mix(in srgb, var(--live) 22%, transparent) 0);
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 5px), #000 calc(100% - 4px));
+  pointer-events: none;
+}
+.vortex-stage::before {
+  content: "";
+  position: absolute;
+  inset: 8%;
+  border-radius: 50%;
+  background: radial-gradient(circle, transparent 54%, color-mix(in srgb, var(--v-arc) 30%, transparent) 76%, transparent 94%);
+  filter: blur(15px);
+  animation: vortex-bloom 4.2s ease-in-out infinite;
+  z-index: -2;
+  pointer-events: none;
+}
+.vortex-stage[data-running="true"]::before { display: none; }
+.vortex { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.vortex i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2) 0 0 calc(var(--s) / -2);
+  background: var(--v-arc);
+  animation: vortex-swirl var(--dur) linear infinite;
+  animation-delay: var(--d);
+}
+.vortex i[data-shape="tri"] { clip-path: polygon(50% 0%, 100% 100%, 0% 100%); }
+.vortex i[data-shape="shard"] {
+  background: var(--v-arc2);
+  clip-path: polygon(50% 0%, 100% 38%, 76% 100%, 24% 100%, 0% 38%);
+  filter: drop-shadow(0 0 4px color-mix(in srgb, var(--v-arc) 75%, transparent));
+}
+@keyframes vortex-swirl {
+  0% { transform: rotate(var(--a)) translateX(var(--r0)) rotate(0deg) scale(1); opacity: 0; }
+  14% { opacity: 0.95; }
+  78% { opacity: 0.8; }
+  100% { transform: rotate(calc(var(--a) + 640deg)) translateX(var(--r1)) rotate(var(--spin)) scale(0.25); opacity: 0; }
+}
+@keyframes vortex-bloom {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+.vortex-button {
+  position: relative;
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  color: #fff;
+  background: radial-gradient(circle at 50% 24%,
+    color-mix(in srgb, var(--v-core) 50%, #fff 50%) 0%,
+    color-mix(in srgb, var(--v-core) 92%, #fff 8%) 55%,
+    color-mix(in srgb, var(--v-core) 80%, #000 20%) 100%);
+  box-shadow: 0 16px 40px color-mix(in srgb, var(--v-core) 42%, transparent), 0 2px 6px rgba(0, 0, 0, 0.3),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.16), inset 0 2px 1px rgba(255, 255, 255, 0.4), inset 0 -16px 28px rgba(0, 0, 0, 0.19);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.32);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.vortex-button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: linear-gradient(168deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.07) 30%, transparent 52%);
+  pointer-events: none;
+}
+.vortex-button[data-running="true"] {
+  color: var(--live-foreground);
+  text-shadow: none;
+  background: var(--live);
+  box-shadow: 0 10px 30px color-mix(in srgb, var(--live) 40%, transparent);
+}
+.vortex-button[data-running="true"]::after { display: none; }
+.vortex-button:active:not(:disabled) { transform: scale(0.97); }
+.vortex-button:disabled { opacity: 0.65; }
+@media (prefers-color-scheme: dark) {
+  .vortex-button:not([data-running="true"]) { color: #1a0e03; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.25); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vortex { display: none; }
+}
+
+/* The Quest tab's sections: the one arriving slides in from the side it came from (components/swipe-tabs.tsx). It
+   moves by `left`, not a transform, so the screens' fixed bars stay put. */
+@keyframes swipe-in-right { from { transform: translateX(14%); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes swipe-in-left { from { transform: translateX(-14%); opacity: 0; } to { transform: none; opacity: 1; } }
+.swipe-in-right { animation: swipe-in-right 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+.swipe-in-left { animation: swipe-in-left 240ms cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (prefers-reduced-motion: reduce) {
+  .swipe-in-right, .swipe-in-left { animation: none; }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* ---- Notes: formatted Markdown (app/notes/markdown-view.tsx) ---- */
+@layer components {
+  .md { font-size: 1rem; line-height: 1.65; overflow-wrap: anywhere; }
+  .md > * + * { margin-top: 0.7em; }
+  .md > :first-child { margin-top: 0; }
+  /* Obsidian's scale (his note of 3 Nov: H1 looked smaller than in Obsidian or Docs, H2 like body text) */
+  .md h1 { font-size: 1.8rem; font-weight: 650; line-height: 1.2; letter-spacing: -0.02em; margin-top: 1em; }
+  .md h2 { font-size: 1.5rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.015em; margin-top: 1em; }
+  .md h3 { font-size: 1.25rem; font-weight: 650; line-height: 1.3; letter-spacing: -0.01em; margin-top: 1em; }
+  .md h4 { font-size: 1.1rem; font-weight: 650; line-height: 1.35; margin-top: 0.9em; }
+  .md h5, .md h6 { font-weight: 600; }
+  .md ul { list-style: disc; padding-left: 1.3em; }
+  .md ol { list-style: decimal; padding-left: 1.4em; }
+  .md li + li, .md li > ul, .md li > ol { margin-top: 0.2em; }
+  .md li::marker { color: var(--muted-foreground); }
+  .md li.md-task { list-style: none; display: flex; gap: 0.6em; align-items: flex-start; margin-left: -1.3em; }
+  .md li.md-done > div { color: var(--muted-foreground); text-decoration: line-through; }
+  .md-check {
+    flex: none; margin-top: 0.2em; width: 1.2em; height: 1.2em; border-radius: 0.35em; border: 1.6px solid var(--muted-foreground);
+    display: grid; place-items: center; color: var(--primary-foreground); -webkit-tap-highlight-color: transparent;
+  }
+  .md-check[aria-checked="true"] { background: var(--primary); border-color: var(--primary); }
+  .md-check:disabled { opacity: 0.7; }
+  .md blockquote { border-left: 3px solid var(--border); padding-left: 0.9em; color: var(--muted-foreground); }
+  .md code { font-family: var(--font-mono); font-size: 0.88em; background: var(--muted); border-radius: 0.35em; padding: 0.1em 0.35em; }
+  .md-code { position: relative; background: var(--muted); border-radius: 0.8rem; padding: 2rem 0.9rem 0.8rem; }
+  .md-code pre { overflow-x: auto; font-size: 0.84rem; line-height: 1.55; }
+  .md-code pre code { background: none; padding: 0; font-size: inherit; }
+  .md-copy {
+    position: absolute; top: 0.35rem; right: 0.45rem; display: inline-flex; gap: 0.3rem; align-items: center;
+    font-size: 0.75rem; color: var(--muted-foreground); padding: 0.2rem 0.5rem; border-radius: 0.5rem;
+  }
+  .md-copy:hover { background: var(--background); color: var(--foreground); }
+  .md-table { overflow-x: auto; }
+  .md table { border-collapse: collapse; font-size: 0.9rem; }
+  .md th, .md td { border: 1px solid var(--border); padding: 0.35em 0.65em; text-align: left; vertical-align: top; }
+  .md th { background: var(--muted); font-weight: 600; }
+  .md hr { border: 0; border-top: 1px solid var(--border); }
+  .md-link {
+    color: var(--brand); text-align: left; text-decoration: underline; text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent);
+  }
+  .md-link-missing { color: var(--muted-foreground); text-decoration: underline dotted; text-underline-offset: 3px; }
+  .md-compact { font-size: 0.95rem; line-height: 1.55; }
+  .md-compact > * + * { margin-top: 0.35em; }
+  .md-compact h1, .md-compact h2, .md-compact h3 { font-size: 0.95rem; margin-top: 0.7em; }
+}
+
+/* ---- Notes: the live-preview editor (app/notes/editor). Outside @layer, so it outranks CodeMirror's own styles. ---- */
+.note-editor .cm-line.cm-h { font-weight: 650; letter-spacing: -0.015em; }
+.note-editor .cm-line.cm-h1 { font-size: 1.8em; line-height: 1.25; padding-top: 0.4em; letter-spacing: -0.02em; }   /* Obsidian's scale; H1 now above the 26px title */
+.note-editor .cm-line.cm-h2 { font-size: 1.5em; line-height: 1.3; padding-top: 0.4em; }
+.note-editor .cm-line.cm-h3 { font-size: 1.25em; line-height: 1.35; padding-top: 0.3em; }
+.note-editor .cm-line.cm-h4 { font-size: 1.1em; line-height: 1.4; padding-top: 0.25em; }
+.note-editor .cm-strong { font-weight: 650; }
+.note-editor .cm-em { font-style: italic; }
+.note-editor .cm-strike, .note-editor .cm-done { color: var(--muted-foreground); text-decoration: line-through; }
+.note-editor .cm-icode { font-family: var(--font-mono); font-size: 0.88em; background: var(--muted); border-radius: 0.3em; padding: 0.05em 0.3em; }
+.note-editor .cm-link, .note-editor .cm-link-raw { color: var(--brand); }
+.note-editor .cm-link {
+  cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+  text-decoration-color: color-mix(in srgb, var(--brand) 45%, transparent); -webkit-tap-highlight-color: transparent;
+}
+.note-editor .cm-link-missing { color: var(--muted-foreground); text-decoration-style: dotted; cursor: default; }
+.note-editor .cm-check {
+  display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; margin-right: 0.55em; vertical-align: -0.22em;
+  border: 1.6px solid var(--muted-foreground); border-radius: 0.35em; color: var(--primary-foreground); cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.note-editor .cm-check-on { background: var(--primary); border-color: var(--primary); }
+.note-editor .cm-check svg { width: 0.8em; height: 0.8em; }
+.note-editor .cm-bullet { display: inline-block; width: 0.75em; color: var(--muted-foreground); }
+.note-editor .cm-line.cm-quote { border-left: 3px solid var(--border); padding-left: 0.9em; color: var(--muted-foreground); }
+.note-editor .cm-line.cm-codeblock { font-family: var(--font-mono); font-size: 0.86em; background: var(--muted); padding: 0 0.8em; }
+.note-editor .cm-line.cm-fence { color: var(--muted-foreground); font-size: 0.78em; position: relative; }
+.note-editor .cm-copy {
+  position: absolute; right: 0.3rem; top: 50%; translate: 0 -50%; display: inline-flex; gap: 0.3rem; align-items: center;
+  font-family: var(--font-sans); font-size: 12px; line-height: 1; color: var(--muted-foreground); padding: 0.3rem 0.5rem;
+  border-radius: 0.5rem; cursor: pointer; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+}
+.note-editor .cm-copy svg { width: 13px; height: 13px; }
+.note-editor .cm-copy:hover { background: var(--background); color: var(--foreground); }
+.note-editor .cm-line.cm-table { font-family: var(--font-mono); font-size: 0.85em; }
+.note-editor .cm-grid { overflow-x: auto; margin: 0.35em 0 0.6em; }
+.note-editor .cm-grid table { border-collapse: collapse; font-size: 0.9em; line-height: 1.45; }
+.note-editor .cm-grid th, .note-editor .cm-grid td { border: 1px solid var(--border); padding: 0.35em 0.65em; text-align: left; vertical-align: top; min-width: 7.5em; overflow-wrap: normal; word-break: normal; }
+.note-editor .cm-grid th { background: var(--muted); font-weight: 600; }
+.note-editor .cm-line.cm-h { position: relative; }
+.note-editor .cm-fold { position: absolute; left: -1.15em; top: 50%; translate: 0 -50%; display: grid; place-items: center; width: 1.1em; height: 1.1em; color: var(--muted-foreground); opacity: 0.45; cursor: pointer; -webkit-user-select: none; user-select: none; }
+.note-editor .cm-fold svg { width: 0.75em; height: 0.75em; rotate: 90deg; transition: rotate 0.15s; }
+.note-editor .cm-fold-shut, .note-editor .cm-line.cm-h:hover .cm-fold { opacity: 1; }
+.note-editor .cm-fold-shut svg { rotate: 0deg; }
+.note-editor .cm-fold-more { margin-left: 0.4em; padding: 0 0.4em; border-radius: 0.4em; background: var(--muted); color: var(--muted-foreground); font-size: 0.8em; cursor: pointer; }
+.note-editor .cm-hr { display: inline-block; width: 100%; vertical-align: middle; border-top: 1px solid var(--border); }
+/* A list's bullet, checkbox or number: what a drag picks the item up by (editor/list-drag.ts). No text selection or
+   long-press menu on it; on a laptop it shows it can be grabbed. */
+.note-editor .cm-list-handle { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+@media (hover: hover) { .note-editor .cm-list-handle { cursor: grab; } }
+.list-dragging, .list-dragging * { cursor: grabbing !important; }
+.list-drop {
+  position: fixed; z-index: 60; height: 2px; border-radius: 1px; background: var(--primary); pointer-events: none;
+}
+.list-drop::before {
+  content: ""; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%;
+  border: 2px solid var(--primary); background: var(--background);
+}
+/* Search fields have their own clear button; Chrome's second one goes. */
+input[type="search"]::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+
+/* ---- Notes: the map on Home (app/notes/map.tsx). A mind map on a faint dotted canvas: a soft pill per topic, its
+   subtopics as smaller pills and its notes as bubbles on curved stems (drawn by drawStems), glowing strings to a note's
+   ties on hover or hold. ---- */
+.note-map {
+  container-type: inline-size;
+  background-image: radial-gradient(color-mix(in srgb, var(--foreground) 9%, transparent) 1px, transparent 1.2px);
+  background-size: 22px 22px; background-position: -11px -11px;
+}
+/* Narrow (the phone): the pill on top, its notes below, stems from under the pill. Wide: the pill beside them, centred. */
+.map-branch { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 0.7rem; padding: 0.9rem 0; }
+.map-branch .map-hub { justify-self: start; }
+.map-branch .map-leaves { padding-left: 2.85rem; }
+@container (min-width: 560px) {
+  .map-branch { grid-template-columns: auto minmax(0, 1fr); column-gap: 2.6rem; align-items: center; }
+  .map-branch .map-leaves { padding-left: 0; }
+  /* A topic with subtopics keeps its pill at the top, its stems fanning down (centred, a big one's pill was off screen). */
+  .map-branch:has(> .map-leaves > .map-sub-li) { align-items: start; }
+}
+.map-stems { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; transition: opacity 200ms; }
+.map-stems path { fill: none; stroke: var(--branch); stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
+/* The first view in a session only (MapView's intro): stems draw in, then the notes rise. */
+.map-intro .map-stems path {
+  stroke-dasharray: 1; stroke-dashoffset: 1; animation: map-draw 600ms cubic-bezier(.3,.7,.2,1) forwards;
+  animation-delay: calc(min(var(--b), 4) * 60ms);
+}
+.map-thread .map-stems path { stroke-dasharray: 0.012 0.018; stroke-dashoffset: 0; animation: none; }
+.map-hub {
+  position: relative; z-index: 1; max-width: 16rem; padding: 0.55rem 0.95rem; text-align: left; overflow-wrap: anywhere;
+  border-radius: 1.1rem; border: 1px solid color-mix(in srgb, var(--branch) 45%, transparent);
+  background: linear-gradient(140deg, color-mix(in srgb, var(--branch) 24%, var(--background)), color-mix(in srgb, var(--branch) 9%, var(--background)));
+  color: color-mix(in srgb, var(--branch) 45%, var(--foreground));
+  box-shadow: 0 10px 28px -14px var(--branch), inset 0 1px 0 color-mix(in srgb, white 35%, transparent);
+  font-size: 0.875rem; line-height: 1.2rem; font-weight: 650; letter-spacing: -0.01em; -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;                  /* a hold folds it, never selects */
+  transition: transform 160ms, box-shadow 160ms;
+}
+.map-hub:hover { transform: translateY(-1px); box-shadow: 0 14px 30px -12px var(--branch), inset 0 1px 0 color-mix(in srgb, white 35%, transparent); }
+.map-thread .map-hub { border-style: dashed; }
+/* A subtopic: its own branch inside its topic's, a smaller pill in the same colour (map.tsx draws the tree). */
+.map-sub-li { width: 100%; }
+.map-sub { padding: 0.25rem 0; }
+.map-sub > .map-hub { padding: 0.4rem 0.8rem; border-radius: 0.95rem; font-size: 0.8125rem; font-weight: 600;
+  background: color-mix(in srgb, var(--branch) 13%, var(--background)); box-shadow: 0 6px 18px -12px var(--branch); }
+/* Held shut: how many notes it holds, in a small round count. */
+.map-count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; margin-left: 0.45rem; padding: 0 0.35rem;
+  border-radius: 999px; vertical-align: 1px; font-size: 0.6875rem; font-weight: 700; color: var(--background);
+  background: color-mix(in srgb, var(--branch) 75%, var(--foreground)); }
+@container (min-width: 560px) { .map-hub { max-width: 11rem; } }
+.map-leaves { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+.map-leaves > li { max-width: 100%; }
+.map-intro .map-leaves > li { animation: map-rise 380ms cubic-bezier(.3,.7,.2,1) both; animation-delay: calc(min(var(--b, 0), 4) * 60ms + min(var(--i), 8) * 15ms + 100ms); }
+.map-leaf {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; max-width: 100%;
+  padding: 0.4rem 0.8rem; border-radius: 0.95rem; text-align: left; overflow-wrap: anywhere;
+  font-size: 0.875rem; line-height: 1.25rem; color: var(--foreground);
+  background: color-mix(in srgb, var(--branch) 7%, var(--background));
+  border: 1px solid color-mix(in srgb, var(--branch) 24%, transparent);
+  -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms, border-color 160ms, box-shadow 200ms, transform 160ms;
+}
+@media (hover: hover) { .map-leaf:hover { border-color: color-mix(in srgb, var(--branch) 60%, transparent); transform: translateX(2px); } }
+/* Something rested on or held: its ties stay bright, everything else steps back. */
+.note-map[data-focus] .map-stems { opacity: 0.25; }
+.note-map[data-focus] .map-hub { opacity: 0.55; }
+.note-map[data-focus] .map-leaf:not(.is-focus):not(.is-linked) { opacity: 0.28; }
+.map-leaf.is-focus { border-color: var(--brand); box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand) 22%, transparent), 0 8px 24px -10px var(--brand); }
+.map-leaf.is-linked { border-color: color-mix(in srgb, var(--brand) 70%, transparent); box-shadow: 0 0 16px -2px color-mix(in srgb, var(--brand) 55%, transparent); }
+.map-strings { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+.map-string path { fill: none; stroke-linecap: round; }
+.map-string-glow { stroke: var(--brand); stroke-width: 7; opacity: 0.14; }
+.map-string-line { stroke: var(--brand); stroke-width: 1.6; opacity: 0.85; }
+.map-string-thread .map-string-line { stroke-dasharray: 5 5; }
+/* Light runs along each string twice, then it rests (no blur filters: they repaint the whole string every frame). */
+.map-string-pulse {
+  stroke: color-mix(in srgb, var(--brand) 40%, white); stroke-width: 2.6; stroke-dasharray: 0.1 2; stroke-dashoffset: 0.1;
+  animation: map-flow 1.4s linear 2 both; animation-delay: calc(var(--i) * 0.12s);
+}
+.map-strings g { animation: map-fade 220ms ease-out both; }
+.map-card {
+  z-index: 40; width: 20rem; max-width: calc(100vw - 2rem); padding: 0.85rem 1rem 0.9rem; border-radius: 1.1rem;
+  background: color-mix(in srgb, var(--background) 97%, var(--brand));
+  border: 1px solid color-mix(in srgb, var(--brand) 25%, var(--border));
+  box-shadow: 0 24px 50px -18px rgb(0 0 0 / 0.45), 0 0 0 1px color-mix(in srgb, var(--foreground) 4%, transparent);
+  animation: map-pop 180ms cubic-bezier(.3,.7,.2,1) both;
+}
+.map-card-float { position: absolute; pointer-events: none; }
+.map-card-sheet { position: fixed; left: 1rem; right: 1rem; margin: 0 auto; bottom: calc(61px + env(safe-area-inset-bottom) + 0.75rem); cursor: pointer; }
+.map-card-body {
+  margin-top: 0.55rem; max-height: 13rem; overflow: hidden; font-size: 0.875rem;
+  -webkit-mask-image: linear-gradient(to bottom, black 70%, transparent); mask-image: linear-gradient(to bottom, black 70%, transparent);
+}
+@keyframes map-draw { to { stroke-dashoffset: 0; } }
+@keyframes map-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes map-flow { from { stroke-dashoffset: 0.1; } to { stroke-dashoffset: -1; } }   /* one dash, from before the start to past the end */
+@keyframes map-fade { from { opacity: 0; } }
+@keyframes map-pop { from { opacity: 0; transform: translateY(6px) scale(0.98); } }
+@media (prefers-reduced-motion: reduce) {
+  .map-stems path { animation: none; stroke-dashoffset: 0; }
+  .map-leaves > li, .map-strings g, .map-card { animation: none; }
+  .map-string-pulse { display: none; }
+}
+
+.list-drag-shade {
+  position: fixed; z-index: 59; border-radius: 0.5rem; pointer-events: none;
+  background: color-mix(in srgb, var(--background) 62%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 35%, transparent);
+}
+
+/* The reader (Upgrades C6): each word fades in at his pace (its delay is set per word in app/notes/reader.tsx). */
+.reader-word { animation: reader-in 0.45s ease-out both; }
+/* A tap while the words stream shows them all at once, the breath with them. */
+.reader-shown .reader-word, .reader-shown .reader-breath { animation: none; }
+@keyframes reader-in { from { opacity: 0; filter: blur(3px); } }
+/* The streamer's flow touches (app/notes/reader.tsx): a thin progress line, the breath after a block (a breathing aura
+   round a slowly turning ✦, a mindful phrase). */
+.reader-progress { position: absolute; top: 0; left: 0; height: 2px; background: var(--brand); box-shadow: 0 0 8px var(--brand); transition: width 0.5s ease; }
+.reader-breath { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0.35rem; margin-top: 1.75rem; animation: reader-in 0.5s ease-out both; }
+.reader-aura { position: absolute; top: 0; width: 26px; height: 26px; border-radius: 50%;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand) 38%, transparent), transparent 72%); animation: reader-aura 4s ease-in-out infinite; }
+.reader-spark { position: relative; display: grid; place-items: center; width: 26px; height: 26px; color: var(--brand); animation: reader-drift 8s ease-in-out infinite; }
+.reader-phrase { font-size: 12px; letter-spacing: 0.04em; color: var(--muted-foreground); opacity: 0.7; }
+@keyframes reader-aura { 0%, 100% { transform: scale(0.9); opacity: 0.35; } 50% { transform: scale(1.75); opacity: 0.9; } }
+@keyframes reader-drift { 50% { transform: rotate(180deg); } }
+@media (prefers-reduced-motion: reduce) { .reader-word, .reader-breath, .reader-aura, .reader-spark { animation: none; } }
+
+/* Mindful breaks (Upgrades B7): box breathing, 4 s in (the circle grows), 4 s hold, 4 s out, 4 s rest. */
+.box-breath { animation: box-breath 16s ease-in-out infinite; transform: scale(0.55); }
+@keyframes box-breath { 0% { transform: scale(0.55); } 25%, 50% { transform: scale(1); } 75%, 100% { transform: scale(0.55); } }
+@media (prefers-reduced-motion: reduce) { .box-breath { animation: none; transform: scale(0.8); } }
+
+/* The sort card on his sort day (app/notes/sort-card.tsx): a slow halo in the brand colour. */
+.sort-halo { border-color: color-mix(in srgb, var(--brand) 55%, transparent); animation: sort-halo 2.8s ease-in-out infinite; }
+@keyframes sort-halo {
+  0%, 100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--brand) 0%, transparent), 0 0 14px 2px color-mix(in srgb, var(--brand) 22%, transparent); }
+  50% { box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 14%, transparent), 0 0 26px 6px color-mix(in srgb, var(--brand) 38%, transparent); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sort-halo { animation: none; box-shadow: 0 0 18px 4px color-mix(in srgb, var(--brand) 30%, transparent); }
+}

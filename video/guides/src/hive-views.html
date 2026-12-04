@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .hdr { position: absolute; left: 16px; top: 10px; font-size: 26px; font-weight: 700; }
+    .icons { position: absolute; left: 212px; top: 20px; display: flex; gap: 15px; }
+    .icons .ico { width: 21px; height: 21px; }
+    .orow { position: absolute; left: 10px; width: 340px; height: 34px; display: flex; align-items: center; gap: 6px; }
+    .orow .chev { width: 28px; height: 28px; display: grid; place-items: center; color: var(--mfg); }
+    .orow .chev .ico { width: 16px; height: 16px; }
+    .orow b { flex: 1; font-size: 16px; font-weight: 600; }
+    .orow b.sm { font-size: 15px; font-weight: 500; }
+    .orow .n { font-size: 14px; color: var(--mfg); }
+    .orow .dot { width: 28px; text-align: center; color: var(--mfg); }
+    .orow span.t { flex: 1; font-size: 15px; }
+    .orow small { font-size: 12px; color: var(--mfg); }
+    .guide { position: absolute; left: 25px; width: 1px; background: var(--border); }
+    .note { position: absolute; left: 0; width: 360px; height: 76px; padding: 10px 16px; border-bottom: 1px solid var(--border); }
+    .note b { display: block; font-size: 16px; font-weight: 600; }
+    .note p { font-size: 13px; color: var(--mfg); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .note small { display: block; font-size: 12px; color: var(--mfg); margin-top: 3px; }
+    .note small em { font-style: normal; color: var(--brand); }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="hive-views" data-start="0" data-duration="9" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="hdr">Notes</div>
+        <div class="icons" id="iO"><span data-icon="clock"></span><span id="toMap" data-icon="waypoints"></span><span data-icon="search"></span><span data-icon="ellipsis"></span></div>
+        <div class="icons" id="iM"><span data-icon="list-tree"></span><span id="toList" data-icon="clock"></span><span data-icon="search"></span><span data-icon="ellipsis"></span></div>
+        <div class="icons" id="iL"><span id="toOutline" data-icon="list-tree"></span><span data-icon="waypoints"></span><span data-icon="search"></span><span data-icon="ellipsis"></span></div>
+
+        <!-- Outline -->
+        <div id="ol">
+          <div class="orow" style="top: 60px"><span class="chev" style="transform: rotate(90deg)"><span data-icon="chevron-right"></span></span><b>New</b><span class="n">2</span></div>
+          <div class="guide" style="top: 94px; height: 64px"></div>
+          <div class="orow" style="top: 94px; left: 30px; width: 320px"><span class="dot">•</span><span class="t">Pricing idea</span><small>today</small></div>
+          <div class="orow" style="top: 126px; left: 30px; width: 320px"><span class="dot">•</span><span class="t">Call notes</span><small>today</small></div>
+          <div class="orow" id="rSaxi" style="top: 164px"><span class="chev" id="chev"><span data-icon="chevron-right"></span></span><b>Saxi Launch</b><span class="n">12</span></div>
+          <div id="kids">
+            <div class="guide" style="top: 198px; height: 100px"></div>
+            <div class="orow" style="top: 198px; left: 30px; width: 320px"><span class="chev"><span data-icon="chevron-right"></span></span><b class="sm">Pricing</b><span class="n">3</span></div>
+            <div class="orow" style="top: 232px; left: 30px; width: 320px"><span class="dot">•</span><span class="t">Landing page copy</span><small>Wed</small></div>
+            <div class="orow" style="top: 264px; left: 30px; width: 320px"><span class="dot">•</span><span class="t">Launch film notes</span><small>Mon</small></div>
+          </div>
+          <div id="below">
+            <div class="orow" style="top: 202px"><span class="chev"><span data-icon="chevron-right"></span></span><b>Reading</b><span class="n">5</span></div>
+            <div class="orow" style="top: 240px"><span class="chev"><span data-icon="chevron-right"></span></span><b>Home</b><span class="n">7</span></div>
+            <div class="orow" style="top: 278px"><span class="chev"><span data-icon="chevron-right"></span></span><b>Other notes</b><span class="n">4</span></div>
+          </div>
+        </div>
+
+        <!-- Map -->
+        <div id="mp">
+          <div class="dots" style="top: 56px; height: 420px"></div>
+          <svg class="stems" id="stems"></svg>
+          <div class="pill" id="pNew" style="left: 16px; top: 66px">New</div>
+          <div class="bub" id="b1" style="left: 62px; top: 106px">Pricing idea</div>
+          <div class="bub" id="b2" style="left: 62px; top: 144px">Call notes</div>
+          <div class="pill" id="pSaxi" style="left: 16px; top: 194px; --c: var(--s2)">Saxi Launch</div>
+          <div class="pill sub" id="pPri" style="left: 62px; top: 236px; --c: var(--s2)">Pricing</div>
+          <div class="bub" id="b3" style="left: 108px; top: 274px; --c: var(--s2)">One plan or two</div>
+          <div class="bub" id="b4" style="left: 62px; top: 314px; --c: var(--s2)">Landing page copy</div>
+          <div class="bub" id="b5" style="left: 62px; top: 352px; --c: var(--s2)">Launch film notes</div>
+          <div class="pill" id="pRead" style="left: 16px; top: 404px; --c: var(--s3)">Reading</div>
+        </div>
+
+        <!-- Recent first -->
+        <div id="ls">
+          <div class="note" style="top: 56px"><b>Pricing idea</b><p>Keep one plan, monthly or yearly. Ask three people…</p><small>Today · <em>New</em></small></div>
+          <div class="note" style="top: 132px"><b>Call notes</b><p>Asha wants the invoice by Friday; the deck after…</p><small>Today · <em>New</em></small></div>
+          <div class="note" style="top: 208px"><b>Landing page copy</b><p>Hero line: Witness the self. Under it, one sentence…</p><small>Wed · <em>Saxi Launch</em></small></div>
+          <div class="note" style="top: 284px"><b>Book notes: Deep Work</b><p>Shallow work grows to fill the day unless…</p><small>Mon · <em>Reading</em></small></div>
+          <div class="note" style="top: 360px"><b>Launch film notes</b><p>Open on the night room, the phone's rim light…</p><small>Mon · <em>Saxi Launch</em></small></div>
+        </div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const chev = kit.at("#chev"), toMap = kit.at("#toMap"), toList = kit.at("#toList"), toOutline = kit.at("#toOutline");
+    const s2 = kit.css("--s2"), br = kit.css("--brand");
+    const stemsNew = kit.stems("#stems", "#pNew", ["#b1", "#b2"], br);
+    const stemsSaxi = kit.stems("#stems", "#pSaxi", ["#pPri", "#b4", "#b5"], s2);
+    const stemsPri = kit.stems("#stems", "#pPri", ["#b3"], s2);
+    const allStems = [...stemsNew, ...stemsSaxi, ...stemsPri];
+
+    gsap.set(["#iM", "#iL", "#mp", "#ls", "#kids"], { opacity: 0 });
+    gsap.set(allStems, { strokeDasharray: 1, strokeDashoffset: 1 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 9;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 225, 2, 0, 0);
+
+    // Outline: a chevron opens a topic in place.
+    kit.fingerIn(tl, { x: 200, y: 420 }, 0.5);
+    kit.tap(tl, chev, 1.3, { move: 0.65 });
+    tl.to("#chev", { rotation: 90, duration: 0.25, ease: "power2.out" }, 1.35);
+    tl.to("#below", { y: 102, duration: 0.4, ease: "power3.inOut" }, 1.35);
+    tl.fromTo("#kids", { opacity: 0, y: -8 }, { opacity: 1, y: 0, duration: 0.35, ease: "power2.out" }, 1.5);
+
+    // The map: same notes as a mind map.
+    kit.tap(tl, toMap, 3.0, { move: 0.75 });
+    tl.to("#ol", { opacity: 0, duration: 0.25 }, 3.1);
+    tl.to("#iO", { opacity: 0, duration: 0.2 }, 3.1);
+    tl.to("#iM", { opacity: 1, duration: 0.2 }, 3.1);
+    tl.to("#mp", { opacity: 1, duration: 0.2 }, 3.2);
+    ["#pNew", "#pSaxi", "#pRead"].forEach((p, i) => tl.fromTo(p, { opacity: 0, scale: 0.7 }, { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2)" }, 3.25 + i * 0.1));
+    tl.to(allStems, { strokeDashoffset: 0, duration: 0.5, ease: "power2.out", stagger: 0.04 }, 3.45);
+    ["#b1", "#b2", "#pPri", "#b3", "#b4", "#b5"].forEach((b, i) => tl.fromTo(b, { opacity: 0, x: -8 }, { opacity: 1, x: 0, duration: 0.3, ease: "power2.out" }, 3.7 + i * 0.07));
+
+    // Recent first: every note, last edited on top.
+    kit.tap(tl, toList, 5.4, { move: 0.6 });
+    tl.to("#mp", { opacity: 0, duration: 0.25 }, 5.5);
+    tl.to("#iM", { opacity: 0, duration: 0.2 }, 5.5);
+    tl.to("#iL", { opacity: 1, duration: 0.2 }, 5.5);
+    tl.fromTo("#ls .note", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out", stagger: 0.06 }, 5.6);
+    gsap.set("#ls .note", { opacity: 0 });
+    tl.set("#ls", { opacity: 1 }, 5.55);
+
+    // Back to the outline.
+    kit.tap(tl, toOutline, 7.3, { move: 0.6 });
+    kit.fingerOut(tl, 7.6);
+    tl.to("#ls", { opacity: 0, duration: 0.25 }, 7.4);
+    tl.to("#iL", { opacity: 0, duration: 0.2 }, 7.4);
+    tl.to(["#iO", "#ol"], { opacity: 1, duration: 0.3 }, 7.45);
+
+    window.__timelines["hive-views"] = tl;
+  </script>
+</body>
+</html>

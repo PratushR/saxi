@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["title", "project_id", "new_project_name", "summary"],
+  "properties": {
+    "title": { "type": "string" },
+    "project_id": { "type": "string", "description": "id from PROJECTS, or empty" },
+    "new_project_name": { "type": "string", "description": "only when project_id is empty, else empty" },
+    "summary": { "type": "string" }
+  }
+}

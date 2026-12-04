@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .hdr { position: absolute; left: 16px; top: 10px; font-size: 26px; font-weight: 700; }
+    .icons { position: absolute; left: 212px; top: 20px; display: flex; gap: 15px; }
+    .icons .ico { width: 21px; height: 21px; }
+    .badge2 { position: absolute; top: -9px; right: -12px; min-width: 24px; height: 22px; padding: 0 6px; border-radius: 999px; background: var(--s2); color: #fff; font-size: 12px; font-weight: 700; display: grid; place-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
+    #topic { position: absolute; left: 0; top: 0; width: 360px; height: 470px; background: var(--bg); }
+    #topic .back { position: absolute; left: 10px; top: 16px; display: flex; align-items: center; gap: 2px; font-size: 15px; color: var(--mfg); }
+    #topic .back .ico { width: 18px; height: 18px; }
+    #topic h1 { position: absolute; left: 16px; top: 52px; font-size: 26px; font-weight: 700; }
+    #topic .sum { position: absolute; left: 16px; top: 98px; width: 328px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--s2) 9%, var(--bg)); border: 1px solid color-mix(in srgb, var(--s2) 28%, transparent); font-size: 14px; line-height: 1.45; }
+    #topic .sum small { display: block; font-size: 11px; font-weight: 600; letter-spacing: 0.08em; color: var(--mfg); margin-bottom: 4px; text-transform: uppercase; }
+    #topic .row { position: absolute; left: 16px; width: 328px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+    #topic .row b { display: block; font-size: 15.5px; font-weight: 600; }
+    #topic .row span { font-size: 12.5px; color: var(--mfg); }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="map-fold" data-start="0" data-duration="8.8" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <div class="hdr">Notes</div>
+        <div class="icons"><span data-icon="list-tree"></span><span data-icon="clock"></span><span data-icon="search"></span><span data-icon="ellipsis"></span></div>
+        <div class="dots" style="top: 56px; height: 600px"></div>
+
+        <svg class="stems" id="stN"></svg>
+        <div class="pill" id="pNew" style="left: 16px; top: 66px">New</div>
+        <div class="bub" id="b1" style="left: 62px; top: 106px">Pricing idea</div>
+
+        <svg class="stems" id="stS"></svg>
+        <div class="pill" id="pSaxi" style="left: 16px; top: 156px; --c: var(--s2)">Saxi Launch<span class="badge2" id="cnt">12</span></div>
+        <div id="kids">
+          <div class="pill sub" id="pPri" style="left: 62px; top: 198px; --c: var(--s2)">Pricing</div>
+          <div class="bub" id="b3" style="left: 108px; top: 236px; --c: var(--s2)">One plan or two</div>
+          <div class="bub" id="b4" style="left: 62px; top: 276px; --c: var(--s2)">Landing page copy</div>
+          <div class="bub" id="b5" style="left: 62px; top: 314px; --c: var(--s2)">Launch film notes</div>
+        </div>
+
+        <div id="rest">
+          <svg class="stems" id="stR"></svg>
+          <div class="pill" id="pRead" style="left: 16px; top: 366px; --c: var(--s3)">Reading</div>
+          <div class="bub" id="b6" style="left: 62px; top: 406px; --c: var(--s3)">Book notes: Deep Work</div>
+          <div class="bub" id="b7" style="left: 62px; top: 444px; --c: var(--s3)">Highlights to keep</div>
+        </div>
+
+        <div id="topic">
+          <div class="back"><span data-icon="chevron-left"></span>Notes</div>
+          <h1>Saxi Launch</h1>
+          <div class="sum"><small>The librarian's summary</small>Pricing is down to one plan, monthly or yearly. The landing page copy is set; the film opens on the night room.</div>
+          <div class="row" style="top: 214px"><b>Landing page copy</b><span>Wed</span></div>
+          <div class="row" style="top: 268px"><b>Launch film notes</b><span>Mon</span></div>
+          <div class="row" style="top: 322px"><b>One plan or two</b><span>Pricing · Sun</span></div>
+        </div>
+
+        <div id="finger"><div class="hold"></div><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    const br = kit.css("--brand"), s2 = kit.css("--s2"), s3 = kit.css("--s3");
+    const sN = kit.stems("#stN", "#pNew", ["#b1"], br);
+    const sS = [...kit.stems("#stS", "#pSaxi", ["#pPri", "#b4", "#b5"], s2), ...kit.stems("#stS", "#pPri", ["#b3"], s2)];
+    kit.stems("#stR", "#pRead", ["#b6", "#b7"], s3);
+    const saxi = kit.at("#pSaxi");
+    const LIFT = 366 - 206;                                  // Reading moves up under the folded pill
+
+    gsap.set("#cnt", { opacity: 0, scale: 0.3 });
+    gsap.set(sS, { strokeDasharray: 1, strokeDashoffset: 0 });
+    gsap.set("#topic", { x: 360 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 8.8;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 235, 2, 0, 0);
+
+    // Hold the pill: the branch folds into it, with how many notes it holds.
+    kit.fingerIn(tl, { x: 250, y: 400 }, 0.5);
+    kit.hold(tl, saxi, 1.4, { move: 0.7, hold: 0.45 });
+    tl.to("#pSaxi", { x: 2, duration: 0.05, yoyo: true, repeat: 3 }, 1.85);
+    tl.to(sS, { strokeDashoffset: 1, duration: 0.35, ease: "power2.in" }, 1.88);
+    tl.to(["#b5", "#b4", "#b3", "#pPri"], { opacity: 0, y: -16, scale: 0.85, duration: 0.3, ease: "power2.in", stagger: 0.04 }, 1.88);
+    tl.to("#rest", { y: -LIFT, duration: 0.5, ease: "power3.inOut" }, 2.1);
+    tl.to("#cnt", { opacity: 1, scale: 1, duration: 0.35, ease: "back.out(2.5)" }, 2.15);
+    tl.to("#finger", { x: saxi.x + 170, y: saxi.y + 40, duration: 0.6, ease: "power2.inOut" }, 2.5);
+
+    // Hold again: it opens.
+    kit.hold(tl, saxi, 3.9, { move: 0.5, hold: 0.45 });
+    tl.to("#pSaxi", { x: 2, duration: 0.05, yoyo: true, repeat: 3 }, 4.35);
+    tl.to("#cnt", { opacity: 0, scale: 0.3, duration: 0.2 }, 4.38);
+    tl.to("#rest", { y: 0, duration: 0.5, ease: "power3.inOut" }, 4.38);
+    tl.to(["#pPri", "#b3", "#b4", "#b5"], { opacity: 1, y: 0, scale: 1, duration: 0.35, ease: "power2.out", stagger: 0.05 }, 4.55);
+    tl.to(sS, { strokeDashoffset: 0, duration: 0.45, ease: "power2.out" }, 4.5);
+    tl.to("#finger", { x: saxi.x + 170, y: saxi.y + 40, duration: 0.6, ease: "power2.inOut" }, 5.0);
+
+    // A tap: the topic, with the librarian's summary.
+    kit.tap(tl, saxi, 6.15, { move: 0.5 });
+    kit.fingerOut(tl, 6.35);
+    tl.to("#topic", { x: 0, duration: 0.5, ease: "power3.out" }, 6.3);
+    tl.fromTo("#topic .sum", { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4 }, 6.6);
+
+    window.__timelines["map-fold"] = tl;
+  </script>
+</body>
+</html>

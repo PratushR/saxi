@@ -1,0 +1,11 @@
+{
+  "name": "By Thursday 11am",
+  "text": "email Ankit about the invoice by Thursday 11am",
+  "expect": [
+    {
+      "title": "Ankit",
+      "due_date": "2026-10-15",
+      "due_time": "11:00"
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+/* Timeline, the Animus (his picks, 31 Oct): HUD type, a faint grid, corner-bracket panels, a DNA strand per week, a
+   trail of waypoints for a month, a year, a life. Motion is his "rich" pick: titles glitch in, nodes pop on in order, rows assemble from
+   slices, a day's panel opens from its corners with a scan line. Transforms, opacity and clip-path only; none of it
+   runs under reduced motion. Colours follow the theme: --brand is purple in light mode, saffron in dark. */
+@property --an-n { syntax: "<integer>"; inherits: false; initial-value: 0; }
+
+.an {
+  --an-glow: color-mix(in srgb, var(--brand) 32%, transparent);
+  --an-grid: color-mix(in srgb, var(--brand) 6%, transparent);
+  --an-c2: #0891b2;                                  /* the glitch's second channel */
+  background-image: linear-gradient(var(--an-grid) 1px, transparent 1px), linear-gradient(90deg, var(--an-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+@media (prefers-color-scheme: dark) { .an { --an-c2: #22d3ee; --an-grid: color-mix(in srgb, var(--brand) 5%, transparent); } }
+
+.an-hud { font-family: var(--font-hud), var(--font-sans); font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
+.an-xs { font-size: 11px; line-height: 1.35; }
+.an-lg { font-size: 22px; line-height: 1.1; letter-spacing: 0.06em; }
+.an-mute { color: var(--muted-foreground); }
+.an-acc { color: var(--brand); }
+
+.an-sync { font-family: var(--font-hud), var(--font-sans); font-size: 24px; font-weight: 700; color: var(--brand); line-height: 1; }
+.an-count { --an-n: var(--to); counter-reset: an-n var(--an-n); }
+.an-count::before { content: counter(an-n) "%"; }
+.an-syncbar { position: relative; height: 3px; margin-top: 6px; background: var(--border); overflow: hidden; }
+.an-syncbar i { position: absolute; inset: 0 auto 0 0; background: var(--brand); box-shadow: 0 0 8px var(--an-glow); transform-origin: left; }
+
+/* The level menu: a triangle at the top left opens Day · Week · Month · Year · Life below it (a native popover, placed by
+   anchor positioning; where that's missing, at the top left of the screen). The triangle turns over while it's open. */
+.an-tri-btn { display: grid; flex: none; place-items: center; width: 30px; height: 34px; margin-left: -6px; border-radius: 8px; anchor-name: --an-levels; }
+.an-tri-btn:hover { background: var(--muted); }
+.an-tri { width: 15px; height: 15px; fill: color-mix(in srgb, var(--brand) 16%, transparent); stroke: var(--brand); stroke-width: 1.8; stroke-linejoin: round;
+  transition: rotate 0.25s cubic-bezier(0.2, 0.7, 0.2, 1), fill 0.2s; }
+header:has(.an-menu:popover-open) .an-tri { rotate: 180deg; fill: var(--brand); }
+/* While it's open, a clear layer over the page takes the tap that closes it, so that tap doesn't also open a day. */
+.an-shield { display: none; }
+header:has(.an-menu:popover-open) .an-shield { display: block; position: fixed; inset: 0; z-index: 30; }
+.an-menu { position-anchor: --an-levels; inset: auto; top: anchor(bottom); left: anchor(left); margin: 4px 0 0; min-width: 170px; padding: 6px;
+  border: 1px solid color-mix(in srgb, var(--brand) 45%, var(--border)); background: var(--background); color: var(--foreground);
+  box-shadow: 0 14px 34px -14px color-mix(in srgb, var(--brand) 55%, transparent); }
+@supports not (anchor-name: --an-levels) { .an-menu { position: fixed; top: 7.5rem; left: 1rem; } }
+.an-menu > * { display: block; width: 100%; padding: 10px 12px; text-align: left; font-family: var(--font-hud), var(--font-sans); font-size: 13.5px;
+  font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-foreground); }
+.an-menu > :hover { background: var(--muted); color: var(--foreground); }
+.an-menu > [aria-current] { color: var(--brand); box-shadow: inset 2px 0 var(--brand); }
+.an-step { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 999px; color: var(--muted-foreground); }
+.an-step:hover { background: var(--muted); color: var(--foreground); }
+
+.an-bar { transform-origin: left; }
+
+/* The strand: a segment per day's row, stretched to the row's height (non-scaling strokes keep the line even) */
+.an-helix { pointer-events: none; overflow: visible; }
+.an-seg { fill: none; stroke: var(--brand); stroke-opacity: 0.5; stroke-width: 1.4; }
+.an-seg-2 { stroke-opacity: 0.22; }
+.an-strands { mask-image: linear-gradient(#000 calc(100% - 30px), transparent); }
+.an-rung { stroke: var(--brand); stroke-opacity: 0.18; stroke-width: 1; transform-box: fill-box; transform-origin: center; }
+.an-node { transform-box: fill-box; transform-origin: center; }
+.an-halo { fill: none; stroke: var(--brand); stroke-opacity: 0.6; stroke-width: 1.2; }
+.an-node-future { fill: var(--background); stroke: var(--muted-foreground); stroke-opacity: 0.55; stroke-width: 1.4; stroke-dasharray: 2 3; }
+.an-node-off { fill: none; stroke: var(--muted-foreground); stroke-opacity: 0.6; stroke-width: 1.4; }
+.an-node-empty { fill: var(--muted-foreground); opacity: 0.5; }
+.an-pulse { filter: drop-shadow(0 0 6px var(--an-glow)); }
+
+.an-obj { display: flex; min-width: 0; gap: 7px; font-size: 12px; line-height: 1.3; color: var(--muted-foreground); }
+.an-obj > span:first-child { flex: none; color: var(--brand); font-weight: 700; }
+.an-obj-big { font-size: 14px; line-height: 1.4; color: var(--foreground); }
+
+/* The sequence map (month, year, life): a helix, a hexagon per period where its strands cross, its beads, a card beside it */
+.an-hex { fill: var(--background); stroke: var(--brand); stroke-width: 1.4; }
+.an-hex.is-current { stroke-width: 2.4; filter: drop-shadow(0 0 6px var(--an-glow)); }
+.an-hex-l { font-family: var(--font-hud), var(--font-sans); font-size: 11.5px; font-weight: 700; letter-spacing: 0.02em; fill: var(--foreground); }
+.an-seq { display: flex; min-width: 0; flex: 1; flex-direction: column; align-self: flex-start; margin: 6px 0; padding: 9px 12px 10px; border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--background) 86%, transparent); }
+.an-seq.is-current { border-color: color-mix(in srgb, var(--brand) 70%, transparent); box-shadow: 0 0 18px -6px var(--brand); }
+
+/* A day's memory panel: corner brackets (::before), a scan line when it loads (::after) */
+.an-panel { position: relative; padding: 14px; border: 1px solid var(--border); background: color-mix(in srgb, var(--background) 86%, transparent); }
+.an-panel::before {
+  content: ""; position: absolute; inset: -2px; pointer-events: none;
+  background:
+    linear-gradient(var(--brand), var(--brand)) top left / 12px 2px no-repeat,
+    linear-gradient(var(--brand), var(--brand)) top left / 2px 12px no-repeat,
+    linear-gradient(var(--brand), var(--brand)) bottom right / 12px 2px no-repeat,
+    linear-gradient(var(--brand), var(--brand)) bottom right / 2px 12px no-repeat;
+}
+.an-panel::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: 0;
+  background: linear-gradient(transparent, color-mix(in srgb, var(--brand) 22%, transparent), transparent) 0 0 / 100% 36px no-repeat;
+}
+.an-dstrip { position: relative; height: 16px; background: var(--muted); }
+.an-dstrip i { position: absolute; top: 3px; bottom: 3px; box-shadow: 0 0 6px var(--an-glow); transform-origin: left; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .an-glitch { animation: an-glitch 0.7s linear 0.05s both; }
+  .an-count { animation: an-count 1.1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
+  .an-syncbar i, .an-bar { animation: an-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) 0.15s both; }
+  .an-syncbar::after { content: ""; position: absolute; inset: 0 auto 0 0; width: 40px; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--foreground) 55%, transparent), transparent);
+    animation: an-glint 1.1s ease-in 0.5s both; }
+  .an-rise { animation: an-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) calc(0.25s + var(--i, 0) * 70ms) both; }
+
+  .an-strands { animation: an-unroll 1s cubic-bezier(0.3, 0.6, 0.2, 1) calc(0.3s + var(--i, 0) * 110ms) both; }
+  .an-menu:popover-open { animation: an-menu-in 0.22s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .an-enter-in { animation: an-zoom-in 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .an-enter-out { animation: an-zoom-out 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .an-rung { animation: an-rung 0.4s ease-out calc(0.35s + var(--i, 0) * 90ms) both; }
+  .an-node { animation: an-pop 0.5s cubic-bezier(0.3, 1.6, 0.5, 1) calc(0.45s + var(--c, 0) * 110ms + var(--i, 0) * 70ms) both; }
+  .an-pulse { animation: an-breathe 2.4s ease-in-out 1.4s infinite; }
+  .an-row { animation: an-assemble 0.55s linear calc(0.4s + var(--i, 0) * 90ms) both; }
+  .an-card-wrap { animation: an-assemble 0.55s linear calc(0.3s + var(--i, 0) * 110ms) both; }
+
+  .an-panel::before { animation: an-corners 0.55s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .an-panel::after { animation: an-scan 0.9s ease-in 0.2s both; }
+  .an-dstrip i { animation: an-fill 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) 0.55s both; }
+}
+
+/* A title comes in as torn slices with its colour channels split, then settles clean. */
+@keyframes an-glitch {
+  0% { opacity: 0; clip-path: inset(40% 0 40% 0); transform: translateX(-6px); text-shadow: 3px 0 var(--brand), -3px 0 var(--an-c2); }
+  15% { opacity: 1; clip-path: inset(10% 0 60% 0); transform: translateX(4px); }
+  30% { clip-path: inset(70% 0 0 0); transform: translateX(-3px); }
+  45% { clip-path: inset(0 0 25% 0); transform: translateX(2px); text-shadow: -2px 0 var(--brand), 2px 0 var(--an-c2); }
+  60% { clip-path: inset(0); transform: none; text-shadow: 1px 0 var(--brand), -1px 0 var(--an-c2); }
+  100% { clip-path: inset(0); transform: none; text-shadow: none; }
+}
+/* A row assembles from slices: top, a middle band, the bottom, then whole. */
+@keyframes an-assemble {
+  0% { opacity: 0; transform: translateX(-10px); clip-path: inset(0 0 100% 0); }
+  30% { opacity: 1; transform: translateX(3px); clip-path: inset(20% 0 45% 0); }
+  45% { transform: translateX(-2px); clip-path: inset(55% 0 5% 0); }
+  60% { transform: translateX(1px); clip-path: inset(0 0 30% 0); }
+  100% { opacity: 1; transform: none; clip-path: inset(0); }
+}
+/* Pinching between levels: going in, the deeper level grows into place from inside; going out, the wider one settles from around. */
+@keyframes an-zoom-in { from { opacity: 0; transform: scale(0.88); } }
+@keyframes an-zoom-out { from { opacity: 0; transform: scale(1.12); } }
+@keyframes an-unroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes an-menu-in { from { opacity: 0; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes an-count { from { --an-n: 0; } }
+@keyframes an-fill { from { transform: scaleX(0); } }
+@keyframes an-glint { from { transform: translateX(-40px); } to { transform: translateX(110vw); } }
+@keyframes an-rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes an-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes an-rung { from { transform: scaleX(0); opacity: 0; } }
+@keyframes an-pop { from { transform: scale(0); opacity: 0; } }
+@keyframes an-breathe { 50% { opacity: 0.55; } }
+@keyframes an-corners { from { inset: 40%; opacity: 0; } }
+@keyframes an-scan { 0% { opacity: 1; background-position: 0 -36px; } 90% { opacity: 1; } 100% { opacity: 0; background-position: 0 calc(100% + 36px); } }

@@ -1,0 +1,13 @@
+{
+  "name": "One task with details stays one task; the details go to notes",
+  "text": "write the GEFN launch post, it should cover the gold extraction idea and the three examples from last week",
+  "expect": [
+    {
+      "title": "GEFN launch post",
+      "title_not": "gold extraction",
+      "notes": "gold extraction",
+      "due_date": null,
+      "project": "p-gefn"
+    }
+  ]
+}

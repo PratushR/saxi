@@ -1,0 +1,16 @@
+{
+  "name": "Quick note: a decision with its reopen condition, and an idea (BUILD_PLAN #2)",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [],
+  "transcript": "Quick one. Decided we're staying on Trello for the content board, not going back to ClickUp, unless file limits become a real problem. Random idea: debriefs could feed GEFN.",
+  "expect": [
+    { "op": "log_decision" },
+    { "op": "capture_idea" }
+  ],
+  "forbid": [
+    { "op": "create_item" },
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

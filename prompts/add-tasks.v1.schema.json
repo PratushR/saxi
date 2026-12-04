@@ -1,0 +1,22 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["tasks"],
+  "properties": {
+    "tasks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["title", "notes", "due_date", "due_time", "project_id"],
+        "properties": {
+          "title": { "type": "string" },
+          "notes": { "type": "string", "description": "details beyond the task itself, or empty" },
+          "due_date": { "type": "string", "description": "YYYY-MM-DD, or empty" },
+          "due_time": { "type": "string", "description": "HH:MM on a 24-hour clock, or empty" },
+          "project_id": { "type": "string", "description": "id from PROJECTS, or empty" }
+        }
+      }
+    }
+  }
+}

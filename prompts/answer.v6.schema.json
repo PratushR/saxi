@@ -1,0 +1,9 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["answer", "only_questions"],
+  "properties": {
+    "answer": { "type": "string", "description": "spoken answer, or empty when he asked nothing" },
+    "only_questions": { "type": "boolean" }
+  }
+}

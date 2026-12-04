@@ -1,0 +1,20 @@
+{
+  "name": "\"Done with X\" closes the right existing item and creates nothing new",
+  "now": "2026-10-10T21:40:00+05:30",
+  "kind": "quick",
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000005", "title": "Send demo video to Northwind client", "project": "Northwind GTM pipeline", "due": "2026-10-15", "kind": "commitment", "committed_to": "Northwind client", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000006", "title": "Record demo video for Content Engine Lab", "project": "Content Engine Lab", "due": "2026-10-17", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "transcript": "Done with the client demo video, sent it to them this afternoon. That's it for now.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000005" }
+  ],
+  "forbid": [
+    { "op": "create_item" },
+    { "op": "log_done" },
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000006" },
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ]
+}

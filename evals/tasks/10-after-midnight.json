@@ -1,0 +1,12 @@
+{
+  "name": "1 a.m. on Tuesday still counts as Monday: tomorrow is Tuesday",
+  "now": "2026-10-13T01:10:00+05:30",
+  "text": "tomorrow send the September invoice to Northwind",
+  "expect": [
+    {
+      "title": "September invoice",
+      "due_date": "2026-10-13",
+      "project": "p-northwind"
+    }
+  ]
+}

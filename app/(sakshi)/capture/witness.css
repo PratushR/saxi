@@ -1,0 +1,56 @@
+/* Witness (his note "Saxi upgrades 2026-10-31"): the mic as an artifact, "futuristic yet ancient", after Assassin's
+   Creed's Pieces of Eden. Engraved rings round the mark: a dial, a Sanskrit inscription, a segmented band, circuit traces.
+   The rings assemble on opening and turn only while recording, when the glow and the band follow his voice (--lvl, 0–1,
+   set by recorder.tsx). Nothing moves under reduced motion. --brand is purple in light mode, saffron in dark. */
+.wt { position: relative; isolation: isolate; --wt-grid: color-mix(in srgb, var(--brand) 7%, transparent); }
+.wt::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background-image: linear-gradient(var(--wt-grid) 1px, transparent 1px), linear-gradient(90deg, var(--wt-grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  mask-image: radial-gradient(circle at 50% 36%, #000, transparent 60%);
+}
+.wt:has(.wt-art.is-on) .wt-idle { visibility: hidden; }
+
+.wt-art {
+  --lvl: 0; --wt-core: color-mix(in srgb, var(--background) 90%, var(--brand));
+  position: relative; display: block; width: 264px; height: 264px; border-radius: 999px;
+  -webkit-tap-highlight-color: transparent; transition: transform 0.2s ease;
+}
+.wt-art:active { transform: scale(0.97); }
+.wt-art:focus-visible { outline: 2px solid var(--brand); outline-offset: 6px; }
+.wt-art .wt-l { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.wt-art .mk { --mk-halo: var(--wt-core); }
+.wt-mark { position: absolute; inset: 0; display: grid; place-items: center; }
+
+.wt-glow {
+  position: absolute; inset: 12%; border-radius: 999px; filter: blur(14px);
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand) 55%, transparent), transparent 68%);
+  opacity: 0.45;
+}
+.wt-art.is-on .wt-glow { opacity: calc(0.4 + var(--lvl) * 0.6); transform: scale(calc(1 + var(--lvl) * 0.22)); }
+
+.wt-line { fill: none; stroke: var(--brand); stroke-width: 1; }
+.wt-core { fill: var(--wt-core); stroke: var(--brand); stroke-opacity: 0.55; stroke-width: 1.2; }
+.wt-fine { fill: none; stroke: var(--brand); stroke-opacity: 0.4; stroke-width: 1; stroke-dasharray: 1 3; }
+.wt-ticks { stroke: var(--brand); stroke-opacity: 0.55; stroke-width: 1.2; }
+.wt-gem { fill: var(--brand); }
+.wt-trace { stroke: var(--brand); stroke-opacity: 0.45; stroke-width: 1; }
+.wt-dot { fill: var(--brand); fill-opacity: 0.7; }
+.wt-script { fill: var(--brand); fill-opacity: 0.7; font-size: 11px; }
+.wt-band { fill: none; stroke: var(--brand); stroke-opacity: 0.7; stroke-width: 4; stroke-dasharray: 13 2 5 2 1 2; }
+.wt-art.is-on .wt-band { stroke-opacity: calc(0.55 + var(--lvl) * 0.45); }
+
+.wt-time { font-family: var(--font-hud), var(--font-sans); font-size: 34px; font-weight: 600; line-height: 1; letter-spacing: 0.08em; font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wt-art .wt-l { animation: wt-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) calc(var(--i, 0) * 110ms) both; }
+  .wt-art .wt-draw { stroke-dasharray: 1; animation: an-draw 1.3s cubic-bezier(0.3, 0.6, 0.2, 1) 0.1s both; }
+  .wt-art:not(.is-on) .wt-glow { animation: wt-breathe 4.5s ease-in-out 1s infinite; }
+  .wt-art.is-on .wt-s1 { animation: wt-turn 80s linear infinite; }
+  .wt-art.is-on .wt-s2 { animation: wt-turn 140s linear infinite reverse; }
+  .wt-art.is-on .wt-s3 { animation: wt-turn 26s linear infinite; }
+}
+/* The rings lock into place like a mechanism: each comes in a little turned and small, then settles. */
+@keyframes wt-in { from { opacity: 0; transform: scale(0.88) rotate(-14deg); } }
+@keyframes wt-turn { to { transform: rotate(360deg); } }
+@keyframes wt-breathe { 50% { opacity: 0.7; } }

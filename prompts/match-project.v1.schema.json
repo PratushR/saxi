@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["matches"],
+  "properties": {
+    "matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["heard", "project_id", "reason"],
+        "properties": {
+          "heard": { "type": "string" },
+          "project_id": { "type": "string", "description": "id of the existing project, or empty" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

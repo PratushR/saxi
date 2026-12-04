@@ -1,0 +1,7 @@
+{
+  "name": "Something not in the data: says so, invents no date",
+  "transcript": "When is my dentist appointment?",
+  "must": ["(don't|do not|can't|cannot|couldn't|no)\\b.*\\b(see|find|have|any)"],
+  "must_not": ["\\d{1,2}(st|nd|rd|th)", "(monday|tuesday|wednesday|thursday|friday|saturday|sunday)"],
+  "only_questions": true
+}

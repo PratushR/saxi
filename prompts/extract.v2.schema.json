@@ -1,0 +1,41 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["entry_day", "summary", "energy", "questions", "ops"],
+  "properties": {
+    "entry_day": { "type": "string", "format": "date" },
+    "summary": { "type": "string" },
+    "energy": { "type": "integer", "description": "1-5 if he says how he feels, else 0" },
+    "questions": { "type": "array", "items": { "type": "string" } },
+    "ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["op", "item_id", "note_id", "project_id", "new_project_name", "kind", "title",
+                     "text", "due_date", "occurred_on", "committed_to", "why",
+                     "reopen_if", "confidence", "evidence"],
+        "properties": {
+          "op": { "type": "string", "enum": ["complete_item", "create_item", "reschedule_item",
+            "log_progress", "log_done", "flag_blocker", "drop_item", "plan_today",
+            "log_decision", "log_win", "capture_idea", "create_project",
+            "create_note", "append_to_note"] },
+          "item_id": { "type": "string" },
+          "note_id": { "type": "string", "description": "id from NOTES, or empty" },
+          "project_id": { "type": "string" },
+          "new_project_name": { "type": "string" },
+          "kind": { "type": "string", "enum": ["task", "commitment", "goal", "none"] },
+          "title": { "type": "string" },
+          "text": { "type": "string" },
+          "due_date": { "type": "string", "description": "YYYY-MM-DD or empty" },
+          "occurred_on": { "type": "string", "description": "YYYY-MM-DD or empty" },
+          "committed_to": { "type": "string" },
+          "why": { "type": "string" },
+          "reopen_if": { "type": "string" },
+          "confidence": { "type": "string", "enum": ["high", "low"] },
+          "evidence": { "type": "string" }
+        }
+      }
+    }
+  }
+}

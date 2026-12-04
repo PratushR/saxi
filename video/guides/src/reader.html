@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en" data-composition-variables='[{"id":"theme","type":"enum","label":"Theme","default":"light","options":[{"value":"light","label":"Light"},{"value":"dark","label":"Dark"}]}]'>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=720, height=900" />
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+  <link rel="stylesheet" href="kit.css" />
+  <style>
+    html, body { width: 720px; height: 900px; }
+    .back { position: absolute; left: 10px; top: 16px; white-space: nowrap; display: flex; align-items: center; gap: 2px; font-size: 15px; color: var(--mfg); }
+    .back .ico { width: 18px; height: 18px; }
+    h1 { position: absolute; left: 16px; top: 50px; font-size: 26px; font-weight: 700; white-space: nowrap; }
+    .para { position: absolute; left: 16px; width: 328px; font-size: 16px; line-height: 1.55; }
+    .tools { position: absolute; left: 0; top: 400px; width: 360px; height: 50px; border-top: 1px solid var(--border); background: var(--bg); display: flex; align-items: center; gap: 16px; padding: 0 16px; color: var(--mfg); }
+    .tools .ico { width: 21px; height: 21px; }
+    .tools .sp { flex: 1; }
+    #play { color: var(--brand); }
+    #reader { position: absolute; left: 0; top: 0; width: 360px; height: 450px; background: var(--bg); }
+    #prog { position: absolute; left: 0; top: 0; height: 3px; width: 360px; background: var(--brand); transform-origin: 0 50%; }
+    #reader .ic { position: absolute; top: 14px; width: 40px; height: 40px; display: grid; place-items: center; color: color-mix(in srgb, var(--mfg) 60%, transparent); }
+    #reader .ic .ico { width: 20px; height: 20px; }
+    .blk { position: absolute; left: 28px; top: 150px; width: 304px; font-size: 22px; line-height: 1.55; }
+    .blk.h { font-size: 28px; font-weight: 600; line-height: 1.2; letter-spacing: -0.01em; }
+    .blk span { opacity: 0; }
+    .breath { position: absolute; left: 28px; top: 300px; display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--mfg); }
+    .breath b { color: var(--brand); font-size: 16px; }
+    .prev { position: absolute; left: 10px; top: 400px; width: 40px; height: 40px; display: grid; place-items: center; color: var(--mfg); }
+    .prev .ico { width: 20px; height: 20px; }
+    #end { position: absolute; left: 0; top: 0; width: 360px; height: 450px; text-align: center; }
+    #end .t1 { position: absolute; left: 0; top: 130px; width: 360px; font-size: 12px; font-weight: 600; letter-spacing: 0.16em; color: var(--brand); }
+    #end .t2 { position: absolute; left: 0; top: 152px; width: 360px; font-size: 18px; font-weight: 600; }
+    #end .st { position: absolute; top: 214px; width: 150px; text-align: left; }
+    #end .st b { font-size: 30px; font-weight: 600; }
+    #end .st b small { font-size: 12px; font-weight: 400; color: var(--mfg); margin-left: 4px; }
+    #end .st p { font-size: 12px; line-height: 1.35; color: var(--mfg); margin-top: 4px; }
+    #end .st p.up { color: var(--brand); }
+  </style>
+</head>
+<body>
+  <div id="root" data-composition-id="reader" data-start="0" data-duration="9.2" data-width="720" data-height="900">
+    <div id="stage">
+      <div id="cam">
+        <!-- The note, with its toolbar -->
+        <div class="back"><span data-icon="chevron-left"></span>Saxi Launch</div>
+        <h1>Launch week</h1>
+        <div class="para" style="top: 98px">Pricing is down to one plan, monthly or yearly.</div>
+        <div class="para" style="top: 158px">Ask three people what they'd pay before the page goes up.</div>
+        <div class="para" style="top: 218px; font-weight: 600">Next</div>
+        <div class="para" style="top: 248px">Record the film on Friday, then the shorts.</div>
+        <div class="tools"><span data-icon="a-large-small"></span><span data-icon="list"></span><span data-icon="link-2"></span><i class="sp"></i><span id="play" data-icon="play"></span><i class="sp"></i><span data-icon="undo-2"></span></div>
+
+        <!-- The reader -->
+        <div id="reader">
+          <div id="prog"></div>
+          <span class="ic" style="left: 12px" data-icon="volume-2"></span>
+          <span class="ic" style="right: 12px" data-icon="x"></span>
+          <div class="blk" id="k1"></div>
+          <div class="blk" id="k2"></div>
+          <div class="blk" id="k3"></div>
+          <div class="breath" id="br1"><b>✦</b>inner stillness · tap to flow</div>
+          <div class="breath" id="br2"><b>✦</b>effortless presence · tap to flow</div>
+          <span class="prev" data-icon="chevron-left"></span>
+          <div id="end">
+            <div class="t1">✦ READING COMPLETE</div>
+            <div class="t2">Launch week</div>
+            <div class="st" style="left: 40px"><b>286<small>wpm</small></b><p class="up">▲ +6% vs last session</p></div>
+            <div class="st" style="left: 200px"><b>84<small>/ 100</small></b><p>🌊 Radiant Bliss · Centered Flow</p></div>
+          </div>
+        </div>
+
+        <div id="finger"><div class="rip"></div><div class="tip"></div></div>
+      </div>
+    </div>
+  </div>
+  <script src="kit.js"></script>
+  <script>
+    // Each block's words as spans, so they can fade in one by one (reader-word in the app).
+    const BLOCKS = { k1: "Pricing is down to one plan, monthly or yearly.", k2: "Ask three people what they'd pay before the page goes up.", k3: "Record the film on Friday, then the shorts." };
+    for (const [id, text] of Object.entries(BLOCKS)) document.getElementById(id).innerHTML = text.split(" ").map((w) => `<span>${w} </span>`).join("");
+    const play = kit.at("#play"), centre = { x: 190, y: 250 };
+
+    gsap.set(["#reader", "#k2", "#k3", "#br1", "#br2", "#end"], { opacity: 0 });
+    gsap.set("#prog", { scaleX: 0 });
+
+    const tl = gsap.timeline({ paused: true });
+    const END = 9.2;
+    kit.loop(tl, END);
+    kit.shot(tl, 180, 225, 2, 0, 0);
+    const words = (id, t, ms) => tl.to(`#${id} span`, { opacity: 1, duration: 0.18, stagger: ms }, t);
+
+    // ▶ in the note's toolbar: the reader takes the screen.
+    kit.fingerIn(tl, { x: 250, y: 470 }, 0.4);
+    kit.tap(tl, play, 1.1, { move: 0.55 });
+    tl.to("#play", { scale: 0.85, duration: 0.1, yoyo: true, repeat: 1 }, 1.1);
+    tl.to("#finger", { x: 260, y: 360, duration: 0.5, ease: "power2.inOut" }, 1.3);
+    tl.to("#reader", { opacity: 1, duration: 0.4 }, 1.25);
+
+    // A block at a time, its words at your pace; then a breath.
+    words("k1", 1.7, 0.12);
+    tl.to("#br1", { opacity: 1, duration: 0.4 }, 2.85);
+    kit.tap(tl, centre, 3.45, { move: 0.4 });
+    tl.to(["#k1", "#br1"], { opacity: 0, duration: 0.2 }, 3.5);
+    tl.to("#prog", { scaleX: 0.34, duration: 0.3 }, 3.5);
+    tl.set("#k2", { opacity: 1 }, 3.55);
+    words("k2", 3.6, 0.13);
+    // A tap while the words still come shows the whole block.
+    kit.tap(tl, centre, 4.05, { move: 0.3, dx: 0 });
+    tl.to("#k2 span", { opacity: 1, duration: 0.15 }, 4.1);
+    tl.to("#br2", { opacity: 1, duration: 0.4 }, 4.4);
+    // The next tap moves on.
+    kit.tap(tl, centre, 5.15, { move: 0.4 });
+    tl.to(["#k2", "#br2"], { opacity: 0, duration: 0.2 }, 5.2);
+    tl.to("#prog", { scaleX: 0.67, duration: 0.3 }, 5.2);
+    tl.set("#k3", { opacity: 1 }, 5.25);
+    words("k3", 5.3, 0.12);
+    kit.tap(tl, centre, 6.5, { move: 0.4 });
+    kit.fingerOut(tl, 6.7);
+    tl.to("#k3", { opacity: 0, duration: 0.2 }, 6.55);
+    tl.to("#prog", { scaleX: 1, duration: 0.3 }, 6.55);
+    tl.to(".prev", { opacity: 0, duration: 0.2 }, 6.55);
+
+    // The end: the pace and the Flow Score.
+    tl.to("#end", { opacity: 1, duration: 0.4 }, 6.75);
+    tl.fromTo("#end .st", { opacity: 0, y: 10 }, { opacity: 1, y: 0, duration: 0.45, stagger: 0.15, ease: "power3.out" }, 6.95);
+
+    window.__timelines["reader"] = tl;
+  </script>
+</body>
+</html>
