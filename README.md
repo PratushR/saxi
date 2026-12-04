@@ -2,7 +2,7 @@
 
 **Effortless accountability, a self-organizing second brain and automatic time tracking.**
 
-[![Watch the film (96 seconds): a night, witnessed](docs/film.jpg)](https://www.saxi.me)
+https://github.com/user-attachments/assets/99abf441-cd46-41d1-839c-6165edf9a6f4
 
 Saxi is a productivity app you talk to. You record a short debrief of your day, and Saxi turns it into tasks, notes,
 a timeline and a weekly review. It tracks your time, keeps your notes in order at night, and answers questions about
