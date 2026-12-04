@@ -1,5 +1,7 @@
 # Saxi
 
+**Effortless accountability, a self-organizing second brain and automatic time tracking.**
+
 Saxi is a productivity app you talk to. You record a short debrief of your day, and Saxi turns it into tasks, notes,
 a timeline and a weekly review. It tracks your time, keeps your notes in order at night, and answers questions about
 your own work. It is built for people who lose more time organising than doing.
