@@ -7,6 +7,10 @@
 //      -- --runs 10            every question 10 times: a small model's answers vary, so judge a change by many runs
 //      -- --client Acme        the made-up client "Northwind" under another name, in the data and the checks: an answer
 //                              must not lean on what a project happens to be called (found 2026-12-04)
+//      -- --extra 4            the first 4 tasks of evals/answers/_extra.json added to the data (up to 8): open tasks
+//                              due on days no question asks about, or with no date, so every right answer stays the
+//                              same. An answer must not lean on what else is in the data either: two tasks due
+//                              eleven days out turned "what's due on Friday?" into "nothing" (found 2026-12-04)
 //      -- --model <id>         that model only (the owner's account answers on OWNER_MODEL)
 // Exits 1 below 90% of checks. Results land in .tmp/evals/ for diffing between runs.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,13 +32,15 @@ const model = arg("--model");
 const client = arg("--client");
 const thinking = arg("--thinking") as "minimal" | "low" | "medium" | "high" | undefined;
 const runs = Math.max(1, Number(arg("--runs") ?? 1));
+const extra = Math.max(0, Number(arg("--extra") ?? 0));
 const load = (path: string) => JSON.parse(client ? readFileSync(path, "utf8").replaceAll("Northwind", client) : readFileSync(path, "utf8"));
 
 async function main() {
   const dir = "evals/answers";
   const shared = load(`${dir}/_data.json`);
-  const data: AnswerData = { ...shared, now: new Date(shared.now) };
-  const files = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_") && (!only || f.startsWith(only)));
+  const data: AnswerData = { ...shared, tasks: [...shared.tasks, ...load(`${dir}/_extra.json`).slice(0, extra)], now: new Date(shared.now) };
+  // --only 01,04: those questions.
+  const files = readdirSync(dir).filter((f) => f.endsWith(".json") && !f.startsWith("_") && (!only || only.split(",").some((o) => f.startsWith(o))));
 
   let passed = 0;
   let total = 0;
@@ -73,11 +79,11 @@ async function main() {
   }
 
   const rate = total ? passed / total : 0;
-  const how = [provider, model, client && `client ${client}`, runs > 1 && `${runs} runs`].filter(Boolean).join(", ");
+  const how = [provider, model, client && `client ${client}`, extra && `${extra} extra tasks`, runs > 1 && `${runs} runs`].filter(Boolean).join(", ");
   console.log(`\n${passed}/${total} = ${(rate * 100).toFixed(0)}% (${how}) — target 90%`);
   mkdirSync(".tmp/evals", { recursive: true });
   const out = `.tmp/evals/${new Date().toISOString().replace(/[:.]/g, "-")}-answers-${provider}.json`;
-  writeFileSync(out, JSON.stringify({ provider, model, client, runs, rate, results }, null, 2));
+  writeFileSync(out, JSON.stringify({ provider, model, client, extra, runs, rate, results }, null, 2));
   console.log(`details: ${out}`);
   process.exitCode = rate >= 0.9 ? 0 : 1;
 }

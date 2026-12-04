@@ -8,7 +8,7 @@ export type Person = { name: string; about: string };
 const TTL_MS = 5 * 60_000;                                    // a changed name reaches prompts within 5 minutes
 const known = new Map<string, { at: number; who: Person }>();
 
-const firstName = (display: string | null | undefined) => (display ?? "").trim().split(/\s+/)[0] ?? "";
+export const firstName = (display: string | null | undefined) => (display ?? "").trim().split(/\s+/)[0] ?? "";
 
 export async function currentPerson(): Promise<Person> {
   const id = currentUser()?.id;

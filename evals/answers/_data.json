@@ -60,6 +60,26 @@
       "kind": "task",
       "committed_to": "",
       "times_pushed": 0
+    },
+    {
+      "title": "Draft the GenAI workshop outline",
+      "list": "Content Engine Lab",
+      "due": "2026-10-21",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
+    },
+    {
+      "title": "Compare AI note-takers for the team",
+      "list": "RDC operations",
+      "due": "2026-10-21",
+      "time": "",
+      "starred": false,
+      "kind": "task",
+      "committed_to": "",
+      "times_pushed": 0
     }
   ],
   "picks": [

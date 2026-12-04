@@ -47,14 +47,14 @@ describe("buildAnswerMessage", () => {
   it("names today's and tomorrow's picks, and says when none are set", () => {
     expect(msg).toContain([
       "2026-10-09 Fri (yesterday)",
-      "2026-10-10 Sat (today): nothing on this Saturday",
-      "2026-10-11 Sun (tomorrow): picked to work on: Deploy scoring step",
-      "2026-10-12 Mon: meetings: 11 am to 11:30 am Call with Northwind client",
-      "2026-10-13 Tue: nothing on this Tuesday",
-      "2026-10-14 Wed: nothing on this Wednesday",
-      "2026-10-15 Thu: nothing on this Thursday",
-      "2026-10-16 Fri: tasks due: Send demo video (promised to client)",
-      "2026-10-17 Sat: nothing on this Saturday",
+      "2026-10-10 Sat (today): nothing on Saturday the 10th",
+      "2026-10-11 Sun (tomorrow): tasks picked for Sunday the 11th: Deploy scoring step",
+      "2026-10-12 Mon: meetings on Monday the 12th: 11 am to 11:30 am Call with Northwind client",
+      "2026-10-13 Tue: nothing on Tuesday the 13th",
+      "2026-10-14 Wed: nothing on Wednesday the 14th",
+      "2026-10-15 Thu: nothing on Thursday the 15th",
+      "2026-10-16 Fri: tasks due on Friday the 16th: Send demo video (promised to client)",
+      "2026-10-17 Sat: nothing on Saturday the 17th",
     ].join("\n"));
   });
 
@@ -68,8 +68,14 @@ describe("buildAnswerMessage", () => {
 
   it("names a picked task that is also due that day once, with the picks; past days stay bare", () => {
     const lines = agenda({ ...data, picks: [{ day: "2026-10-16", title: "Send demo video" }, { day: "2026-10-16", title: "Buy a lamp" }] }, "2026-10-16").split("\n");
-    expect(lines.find((l) => l.startsWith("2026-10-16"))).toBe("2026-10-16 Fri (today): picked to work on: Send demo video (due that day); Buy a lamp");
+    expect(lines.find((l) => l.startsWith("2026-10-16"))).toBe("2026-10-16 Fri (today): tasks picked for Friday the 16th: Send demo video (due that day); Buy a lamp");
     expect(lines.find((l) => l.startsWith("2026-10-12"))).toBe("2026-10-12 Mon");                 // a past day stays bare
+  });
+
+  it("names the open tasks whose date has passed, worked out here and not by the model", () => {
+    expect(msg).toContain("OPEN TASKS PAST THEIR DATE (0): none\n");
+    expect(buildAnswerMessage({ ...data, now: new Date("2026-10-18T10:00:00+05:30") }, "hi")).toContain("OPEN TASKS PAST THEIR DATE (1): Send demo video (was due 2026-10-16 Fri)\n");
+    expect(buildAnswerMessage({ ...data, now: new Date("2026-10-16T23:00:00+05:30") }, "hi")).toContain("OPEN TASKS PAST THEIR DATE (0): none\n");   // due today isn't past
   });
 
   it("lists the calendar's meetings by day and time, and says when there are none", () => {

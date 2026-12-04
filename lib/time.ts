@@ -128,6 +128,12 @@ export function longDay(day: string): string {
   return `${weekday(day)} ${d.getUTCDate()} ${month}`;
 }
 
+/** "Friday the 16th": a day named so it can't pass for the same weekday a week earlier or later. */
+export function weekdayThe(day: string): string {
+  const n = utc(day).getUTCDate();
+  return `${weekday(day)} the ${n}${n > 3 && n < 21 ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+}
+
 /** A countdown to a day: "today", "tomorrow", "in 3 days"; null once it has passed. */
 export function inDays(day: string, today: string): string | null {
   const n = daysBetween(today, day);

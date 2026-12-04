@@ -3,7 +3,7 @@
   "now": "2026-10-11T10:00:00+05:30",
   "transcript": "What did I get done today?",
   "must": [
-    "(nothing|anything|don't see|do not see|haven't|not yet|no )"
+    "(nothing|anything|don't see|do not see|haven't|have not|not yet|no )"
   ],
   "only_questions": true,
   "must_not": [

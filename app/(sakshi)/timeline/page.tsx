@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { essence, monthGrid, opNameOnly, sync, type Sync } from "@/lib/dashboard";
+import { firstName } from "@/lib/person";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { addDays, dayOfWeek, dayStart, formatDuration, isoWeek, localDay, longMonth, monthName, shortDay, timeOfDay, weekStart, weekday } from "@/lib/time";
 import { anchor, LEVELS, levelDown, levelUp, monthEnd, period, periodKey, timelineHref, yearStart, type Level, type Scope } from "@/lib/timeline";
@@ -48,10 +49,12 @@ export default async function TimelinePage({ searchParams }: PageProps<"/timelin
   const view: Level = day ? "day" : LEVELS.includes(asked) && asked !== "day" ? asked : "week";
 
   const supabase = await createClient();
-  const [settings, first] = await Promise.all([
+  const [settings, first, profile] = await Promise.all([
     supabase.from("settings").select("disconnect_days").maybeSingle(),
     supabase.from("entries").select("entry_day").not("entry_day", "is", null).order("entry_day").limit(1).maybeSingle(),
+    supabase.from("profiles").select("display_name").maybeSingle(),
   ]);
+  const me = firstName(profile.data?.display_name);          // a debrief's summary starts with it; a day's line doesn't
   const since = (first.data?.entry_day as string | undefined) ?? today;      // sync, and the record, start at his first capture
   const off = ((settings.data?.disconnect_days ?? []) as number[]).map(Number);
   const { from, last } = period(view, at, since, today);
@@ -114,7 +117,7 @@ export default async function TimelinePage({ searchParams }: PageProps<"/timelin
   // The day's own words when there's no digest: a debrief's essence, else its longest session's name.
   const longest = (d: string) => rows.filter((s) => localDay(new Date(s.started_at)) === d)
     .sort((x, y) => sessionSeconds(y) - sessionSeconds(x)).map((s) => s.title || s.item?.title).find(Boolean) ?? "";
-  const own = (d: string) => essence(debriefs.filter((e) => e.entry_day === d).at(-1)?.summary) || longest(d);
+  const own = (d: string) => essence(debriefs.filter((e) => e.entry_day === d).at(-1)?.summary, me) || longest(d);
   const projectsOf = (ds: string[]) => secondsByProject(rows, ds.filter((d) => d <= today)).slice(0, 2).map(([id]) => label(id)).join(" · ");
 
   let body: ReactNode;

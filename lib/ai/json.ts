@@ -19,8 +19,13 @@ const forOwner = (name: "OWNER_MODEL" | "OWNER_DEBRIEF_MODEL") => (currentUser()
 /** The debrief's first model (extraction and the notes written from it). */
 export const debriefModel = () => forOwner("OWNER_DEBRIEF_MODEL") || process.env.DEBRIEF_MODEL;
 
-/** `thinking`: the thinking level, for calls where quality matters more than speed (default: minimal on Flash-Lite and Haiku). */
-export type JsonCall = { system: string; user: string; schema: object; thinking?: "minimal" | "low" | "medium" | "high" };
+/**
+ * `thinking`: the thinking level on whichever model answers, for calls where quality matters more than speed (default:
+ * minimal on Flash-Lite and Haiku, low on the others). `liteThinking`: the level on Flash-Lite alone, for a job the
+ * larger models already get right at their own default.
+ */
+type Thinking = "minimal" | "low" | "medium" | "high";
+export type JsonCall = { system: string; user: string; schema: object; thinking?: Thinking; liteThinking?: Thinking };
 /** "first": the first model only, no fallback (a screen that can't wait, or an eval of that model). */
 export type Provider = "auto" | "first";
 

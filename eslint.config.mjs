@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Disposable intermediates, e.g. tools/ui-shots.ts keeps a Chrome profile (with extension code) here.
     ".tmp/**",
+    // Finished outputs kept on one PC only (not in git): films' own scripts, copies of audited code.
+    "deliverables/**",
   ]),
 ]);
 

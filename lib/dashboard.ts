@@ -45,10 +45,14 @@ export const since = (day: string | undefined, today: string) => (day ? daysBetw
 /** A receipt saved before CP-44 whose title came back empty kept the op's name ("log_done"): nothing to show. */
 export const opNameOnly = (text: string) => /^[a-z]+_[a-z_]+$/.test(text.trim());
 
-/** A debrief summary's first sentence, without his name in front: "Pratush spent the day on X. He…" → "Spent the day on X." */
-export function essence(summary: string | null | undefined): string {
+/**
+ * A debrief summary's first sentence, without the person's own first name in front: "Pat spent the day on X. They…" →
+ * "Spent the day on X." A summary written before they gave a name starts with "The user", which goes the same way.
+ */
+export function essence(summary: string | null | undefined, name = ""): string {
   const first = (summary ?? "").trim().match(/^.+?[.!?](?=\s|$)/)?.[0] ?? (summary ?? "").trim();
-  const bare = first.replace(/^Praty?ush\s+/, "");
+  const lead = [name.trim(), "The user"].find((n) => n && first.toLowerCase().startsWith(`${n.toLowerCase()} `));
+  const bare = lead ? first.slice(lead.length).trimStart() : first;
   return bare ? bare[0].toUpperCase() + bare.slice(1) : "";
 }
 

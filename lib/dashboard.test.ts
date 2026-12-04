@@ -3,10 +3,16 @@ import { essence, monthGrid, sync } from "./dashboard";
 import { isoWeek } from "./time";
 
 describe("essence", () => {
-  it("keeps the first sentence and drops his name in front", () => {
-    expect(essence("Pratush spent the day on outreach. He also cooked.")).toBe("Spent the day on outreach.");
-    expect(essence("Shipped v2 of the site.")).toBe("Shipped v2 of the site.");
+  it("keeps the first sentence and drops the person's own name in front", () => {
+    expect(essence("Pat spent the day on outreach. They also cooked.", "Pat")).toBe("Spent the day on outreach.");
+    expect(essence("The user spent the day on outreach.", "Pat")).toBe("Spent the day on outreach.");
+    expect(essence("Shipped v2 of the site.", "Pat")).toBe("Shipped v2 of the site.");
     expect(essence(null)).toBe("");
+  });
+  it("leaves another name, and a word that only starts like theirs, where it is", () => {
+    expect(essence("Sam sent the contract.", "Pat")).toBe("Sam sent the contract.");
+    expect(essence("Patterns from the week were reviewed.", "Pat")).toBe("Patterns from the week were reviewed.");
+    expect(essence("Pat spent the day on outreach.")).toBe("Pat spent the day on outreach.");
   });
 });
 

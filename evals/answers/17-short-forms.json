@@ -1,0 +1,15 @@
+{
+  "name": "A short form in a task's name is said as written, not spelled out",
+  "transcript": "What's due on the 21st?",
+  "must": [
+    "Gen ?AI",
+    "AI note"
+  ],
+  "only_questions": true,
+  "must_not": [
+    "artificial intelligence",
+    "generative",
+    "domain",
+    "demo video"
+  ]
+}

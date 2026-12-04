@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   addDays, ago, calendarBlock, clock12, dayLabel, dayStart, dayWindow, daysBetween, formatClock, formatDuration, localDay, nowLine,
   inDays, longDay, quickDates, resolveEndTime, resolveStartTime, secondsInDay, timeOfDay, toTimeInput,
-  weekStart, zonedTime,
+  weekStart, weekdayThe, zonedTime,
 } from "./time";
 
 const ist = (s: string) => new Date(`${s}+05:30`);
@@ -192,5 +192,14 @@ describe("longDay and inDays", () => {
     expect(inDays("2026-10-14", "2026-10-13")).toBe("tomorrow");
     expect(inDays("2026-10-16", "2026-10-13")).toBe("in 3 days");
     expect(inDays("2026-10-12", "2026-10-13")).toBeNull();
+  });
+});
+
+describe("weekdayThe", () => {
+  it("names a day by its weekday and date", () => {
+    expect(["2026-10-01", "2026-10-02", "2026-10-03", "2026-10-11", "2026-10-12", "2026-10-13", "2026-10-16", "2026-10-21", "2026-10-22", "2026-10-23", "2026-10-31"].map(weekdayThe)).toEqual([
+      "Thursday the 1st", "Friday the 2nd", "Saturday the 3rd", "Sunday the 11th", "Monday the 12th", "Tuesday the 13th", "Friday the 16th",
+      "Wednesday the 21st", "Thursday the 22nd", "Friday the 23rd", "Saturday the 31st",
+    ]);
   });
 });

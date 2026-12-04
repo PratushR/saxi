@@ -98,6 +98,7 @@ export async function speak(text: string, voice = VOICE.name, language?: string)
 /** One structured-output call. Returns the raw JSON text; the caller validates it. */
 export async function generateJson(opts: {
   system: string; user: string; schema: object; model?: string; thinking?: "minimal" | "low" | "medium" | "high";
+  liteThinking?: "minimal" | "low" | "medium" | "high";
 }): Promise<{ text: string; usage: Usage }> {
   const chars = opts.system.length + opts.user.length;
   if (chars > MAX_PROMPT) throw new Told("That's more than Saxi can read at once.");
@@ -109,7 +110,7 @@ export async function generateJson(opts: {
     store: false,
     system_instruction: opts.system,
     input: opts.user,
-    generation_config: { thinking_level: opts.thinking ?? (model.includes("flash-lite") ? "minimal" : "low") },
+    generation_config: { thinking_level: opts.thinking ?? (model.includes("flash-lite") ? opts.liteThinking ?? "minimal" : "low") },
     response_format: { type: "text", mime_type: "application/json", schema: opts.schema as Record<string, unknown> },
   });
   const usage = (res as { usage?: { total_input_tokens?: number; total_output_tokens?: number; total_thought_tokens?: number } }).usage;

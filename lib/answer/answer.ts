@@ -15,8 +15,12 @@ export async function answer(
   opts: { provider?: Provider; model?: string; thinking?: JsonCall["thinking"] } = {},
 ): Promise<{ reply: Reply; usage: Usage; promptId: string }> {
   const prompt = await personalPrompt("answer.v7");
+  // Flash-Lite thinks before it answers (medium). With its thinking off it was quick (~1 s) and right on one set of
+  // data, but two more tasks in the list turned "what's due on Friday?" into "nothing" in most runs, and every change
+  // to the layout moved the wrong answers elsewhere. Thinking: 2,550 of 2,550 runs right over 17 questions, 6 client
+  // names and 5 data sizes, at ~2.2 s (evals, 2026-12-04). The larger models are right at their own default.
   const r = await generateJsonWithFallback(
-    { system: prompt.body, user: buildAnswerMessage(data, transcript), schema: loadJson<object>("answer.v5.schema.json"), thinking: opts.thinking },
+    { system: prompt.body, user: buildAnswerMessage(data, transcript), schema: loadJson<object>("answer.v5.schema.json"), thinking: opts.thinking, liteThinking: "medium" },
     (text) => Reply.parse(JSON.parse(text.trim().replace(/^```(?:json)?\s*|\s*```$/g, ""))),
     { provider: opts.provider, model: opts.model },
   );
