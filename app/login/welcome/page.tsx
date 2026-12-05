@@ -8,6 +8,7 @@ import { GuideVideo } from "@/components/guides";
 import { InviteCode } from "@/components/invite-code";
 import { guide, installGuideFor, type GuideId } from "@/lib/guides";
 import { LEGAL, TERMS_VERSION } from "@/lib/legal";
+import { inApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
@@ -63,8 +64,9 @@ export default function WelcomePage() {
   const [invited, setInvited] = useState(false);              // joined through a friend's link: no code to ask for
   // Read once in the browser; the last step that uses them is never server-rendered.
   const [device] = useState<GuideId | null>(() => (typeof navigator === "undefined" ? null : installGuideFor(navigator.userAgent, navigator.maxTouchPoints)));
+  // Inside the iPhone app there is nothing to add to a home screen: it counts as installed.
   const [installed] = useState(() => typeof window !== "undefined"
-    && (matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true));
+    && (inApp() || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true));
 
   const zone = tz || (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return "UTC"; } })();
   const zones = useMemo(() => { try { return Intl.supportedValuesOf("timeZone"); } catch { return []; } }, []);

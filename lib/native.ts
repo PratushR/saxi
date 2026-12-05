@@ -5,7 +5,7 @@ type Bridge = { nativePromise?: (plugin: string, method: string, options: object
 
 export const inApp = () => typeof navigator !== "undefined" && /\bSaxiApp\//.test(navigator.userAgent);
 /**
- * The app has its own recorder: builds from 5 on add "SaxiMic/1" to the browser's name. Asked this way because a call
+ * The app has its own recorder: builds from 6 on add "SaxiMic/1" to the browser's name. Asked this way because a call
  * to a native piece an older build doesn't have is never answered, and the page would wait for good.
  */
 export const hasAppMic = () => typeof navigator !== "undefined" && /\bSaxiMic\//.test(navigator.userAgent);
