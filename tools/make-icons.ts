@@ -5,9 +5,10 @@
 // usage: npx tsx tools/make-icons.ts             writes the icons
 //        npx tsx tools/make-icons.ts --preview   a sheet of every mark, both themes → .tmp/icons/preview.png
 //        npx tsx tools/make-icons.ts --ios       the iPhone app's icon and launch image only (mobile/ios)
+//        npx tsx tools/make-icons.ts --android   the Android app's icons and launch image only (android/)
 import { spawn } from "node:child_process";
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { markInner, yantraPetals, type MarkKind } from "../components/mark/geometry";
 
 const CHROME = process.env.CHROME_PATH ?? "C:/Program Files/Google/Chrome/Application/chrome.exe";
@@ -33,6 +34,19 @@ const IOS_ICONS = [
   ...["", "-1", "-2"].map((n) => ({ file: `${IOS_ASSETS}/Splash.imageset/splash-2732x2732${n}.png`, px: 2732, radius: 0, scale: 0.12 })),
 ];
 
+// The Android app (android/). The launcher icon at each screen density, for phones before Android 8. For later ones
+// the mark alone, which the phone cuts to its own shape: the same size on the icon as the installed web app's (its
+// maskable icon is drawn at 91 of the layer's 108 units). The line mark in white is the tinted icon (Android 13) and
+// the status-bar icon of a reminder. The launch image is 300 units wide at the densest screen, the mark small in it.
+const RES = "android/app/src/main/res";
+const ANDROID_ICONS: { file: string; px: number; radius: number; scale: number; bg?: string; line?: boolean }[] = [
+  ...Object.entries({ mdpi: 48, hdpi: 72, xhdpi: 96, xxhdpi: 144, xxxhdpi: 192 }).map(([d, px]) => ({ file: `${RES}/mipmap-${d}/ic_launcher.png`, px, radius: 0.22, scale: 0.9 })),
+  { file: `${RES}/drawable-xxxhdpi/ic_launcher_foreground.png`, px: 432, radius: 0, scale: 0.69, bg: "transparent" },
+  { file: `${RES}/drawable-xxxhdpi/ic_launcher_monochrome.png`, px: 432, radius: 0, scale: 0.5, bg: "transparent", line: true },
+  { file: `${RES}/drawable-xxxhdpi/ic_notification_icon.png`, px: 96, radius: 0, scale: 0.875, bg: "transparent", line: true },
+  { file: `${RES}/drawable-xxxhdpi/splash.png`, px: 1200, radius: 0, scale: 0.4 },
+];
+
 const svg = (kind: MarkKind, px: number, cls = "mk mk-dark", style = "") =>
   `<svg class="${cls}" style="${style}" viewBox="0 0 200 200" width="${px}" height="${px}">${markInner(kind, `w${px}${kind}`, px)}</svg>`;
 
@@ -56,6 +70,7 @@ function previewSheet(): string {
 async function main() {
   const preview = process.argv.includes("--preview");
   const ios = process.argv.includes("--ios");
+  const android = process.argv.includes("--android");
   const dir = resolve(".tmp", "icons");
   mkdirSync(dir, { recursive: true });
   const profile = join(dir, "profile");
@@ -87,6 +102,7 @@ async function main() {
       await send("Page.navigate", { url: `data:text/html;base64,${Buffer.from(html).toString("base64")}` });
       await sleep(600);
       const shot = await send<{ data: string }>("Page.captureScreenshot", { format: "png", clip: { x: 0, y: 0, width, height, scale: 1 } });   // scale is CSS px; dpr sets the pixel density
+      mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, Buffer.from(shot.data, "base64"));
       console.log("wrote", out);
     };
@@ -94,13 +110,14 @@ async function main() {
     if (preview) {
       await shoot(page(previewSheet()), 1204, 520, join(dir, "preview.png"), 2);   // phones draw at 2-3x
     } else {
-      for (const icon of ios ? IOS_ICONS : ICONS) {
-        const body = `<div style="width:${icon.px}px;height:${icon.px}px;border-radius:${icon.px * icon.radius}px;background:${BG};display:grid;place-items:center">${svg("sakshi", Math.round(icon.px * icon.scale))}</div>`;
+      for (const icon of ios ? IOS_ICONS : android ? ANDROID_ICONS : ICONS) {
+        const mark = "line" in icon && icon.line ? svg("line", Math.round(icon.px * icon.scale), "mk") : svg("sakshi", Math.round(icon.px * icon.scale));
+        const body = `<div style="width:${icon.px}px;height:${icon.px}px;border-radius:${icon.px * icon.radius}px;background:${("bg" in icon && icon.bg) || BG};display:grid;place-items:center;color:#fff">${mark}</div>`;
         await shoot(page(body), icon.px, icon.px, icon.file);
         // ponytail: sharp comes in with Next, not from package.json; if it is ever gone, strip the alpha another way.
         if (ios) writeFileSync(icon.file, await (await import("sharp")).default(readFileSync(icon.file)).removeAlpha().png().toBuffer());
       }
-      if (!ios) await shoot(page(`<div style="width:96px;height:96px;display:grid;place-items:center;color:#fff">${svg("line", 84, "mk")}</div>`), 96, 96, "public/icons/badge-96.png");
+      if (!ios && !android) await shoot(page(`<div style="width:96px;height:96px;display:grid;place-items:center;color:#fff">${svg("line", 84, "mk")}</div>`), 96, 96, "public/icons/badge-96.png");
     }
     ws.close();
   } finally {

@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { flushPending } from "@/lib/capture/upload";
 import { guardUser } from "@/lib/device";
+import { inPlayApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 import { flushOutbox } from "@/lib/notes/store";
 
@@ -75,6 +76,7 @@ export function AppBoot() {
     const t = setTimeout(preloadData, 300);
     return () => clearTimeout(t);
   }, []);
+  useEffect(() => { inPlayApp(); }, []);                        // the Play app's first page: remembered before the address changes
   useEffect(() => {
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "none" }).catch(() => {});

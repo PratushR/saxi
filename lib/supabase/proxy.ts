@@ -32,10 +32,10 @@ export async function updateSession(request: NextRequest) {
   const { data } = await supabase.auth.getClaims();
   const signedIn = Boolean(data?.claims);
   const path = request.nextUrl.pathname;
-  const go = (pathname: string) => {
+  const go = (pathname: string, search = "") => {
     const url = request.nextUrl.clone();
     url.pathname = pathname;
-    url.search = "";
+    url.search = search;
     return NextResponse.redirect(url);
   };
 
@@ -48,7 +48,7 @@ export async function updateSession(request: NextRequest) {
       if (ref && /^[0-9a-f]{8}$/.test(ref)) response.cookies.set("ref", ref, { path: "/", maxAge: 30 * 86_400, sameSite: "lax", secure: true, httpOnly: true });
       return response;
     }
-    const res = go("/login");
+    const res = go("/login", request.nextUrl.searchParams.has("play") ? "?play" : "");   // the Play app's mark (lib/native.ts) survives the trip
     // Saxi Watcher opened /link?code=… on a computer that isn't signed in: the code waits in a cookie through sign-in.
     const code = path === LINK ? request.nextUrl.searchParams.get("code") : null;
     if (code && /^[A-Za-z0-9]{8}$/.test(code)) res.cookies.set("link", code, { path: "/", maxAge: 900, sameSite: "lax", secure: true, httpOnly: true });

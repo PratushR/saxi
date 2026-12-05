@@ -8,6 +8,7 @@ import { InviteCode } from "@/components/invite-code";
 import { priceLabel, trialDaysLeft, type Access, type Plan as PlanName } from "@/lib/billing/plans";
 import { signOut, unsent } from "@/lib/device";
 import { LEGAL, SOURCE, SUPPORT_EMAIL } from "@/lib/legal";
+import { inPlayApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 import { ago, localDay, longDay, timeOfDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -251,6 +252,9 @@ type PlanState = {
  * carried out with tools/withdraw.ts. Plans billed in the EU, the EEA or the UK also get "Withdraw from contract
  * here" for their 14 days (`withdraw_until`): the law there asks for the button.
  * The section shows only when /api/billing answers: while billing is in test mode that is admins and the test account.
+ * Inside the Android app from Google Play (lib/native.ts → inPlayApp) it sells nothing (his call, 2026-12-04): what
+ * they have and one line naming saxi.me, no button and no link. Google lets an app without Play billing show a plan
+ * bought elsewhere; it may not lead to another way of paying.
  */
 function PlanSection() {
   const [s, setS] = useState<PlanState | null>(null);
@@ -317,6 +321,7 @@ function PlanSection() {
   const choosing = !p || p.status === "cancelled";
   const days = trialDaysLeft(s.trial_ends_at, now);
   const period = pick === "yearly" ? "year" : "month";
+  const play = inPlayApp();
 
   return (
     <Section id="plan" title="Plan">
@@ -327,8 +332,8 @@ function PlanSection() {
             {p.plan === "yearly" ? "Yearly" : "Monthly"}
             <span className="text-muted-foreground"> · {ending ? `ends ${day(p.ends_at)}` : held ? "your payment didn't go through" : `renews ${day(p.renews_at ?? p.ends_at)}`}</span>
           </p>
-          {held && <p className="text-sm text-muted-foreground">Update your card in Manage billing and Saxi carries on.</p>}
-          {asking ? (
+          {held && !play && <p className="text-sm text-muted-foreground">Update your card in Manage billing and Saxi carries on.</p>}
+          {play ? null : asking ? (
             <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
               <p className="text-sm">Withdraw from your plan? It ends now, and everything you paid for it is refunded to the way you paid. What you made stays yours.</p>
               <div className="flex gap-2">
@@ -342,11 +347,12 @@ function PlanSection() {
               <button type="button" disabled={busy} onClick={() => void post("/api/billing/portal")} className={cn(button, "bg-muted")}>{!p.cancel_at_period_end && spinner}Manage billing</button>
             </div>
           )}
-          {!asking && s.withdraw_until && (
+          {!play && !asking && s.withdraw_until && (
             <button type="button" disabled={busy} onClick={() => setAsking(true)} className="w-fit text-sm text-muted-foreground underline underline-offset-4">
               Withdraw from contract here
             </button>
           )}
+          {play && <p className="text-sm text-muted-foreground">Plans are managed on saxi.me.</p>}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="w-fit text-sm text-muted-foreground underline underline-offset-4">Contact support</a>
         </>
       )}
@@ -357,7 +363,8 @@ function PlanSection() {
               {days > 0 ? `Trial · ${days} ${days === 1 ? "day" : "days"} left` : `Your trial ended on ${day(s.trial_ends_at)}. Everything you made is here; Saxi's AI waits for a plan.`}
             </p>
           )}
-          <div className="grid grid-cols-2 gap-2">
+          {play && !p && <p className="text-sm text-muted-foreground">Plans are managed on saxi.me.</p>}
+          {!play && <div className="grid grid-cols-2 gap-2">
             {(["monthly", "yearly"] as const).map((x) => (
               <button key={x} type="button" aria-pressed={pick === x} onClick={() => { setPick(x); setAgreed(false); }}
                 className={cn("rounded-xl border p-3 text-left", pick === x ? "border-primary bg-primary/5" : "border-transparent bg-muted")}>
@@ -365,7 +372,7 @@ function PlanSection() {
                 <span className="block text-sm text-muted-foreground">{priceLabel(x, s.inr)} a {x === "yearly" ? "year" : "month"}</span>
               </button>
             ))}
-          </div>
+          </div>}
           {pick && (
             <div className="flex flex-col gap-2 rounded-xl bg-muted p-3 text-sm">
               <p className="font-medium">
@@ -397,6 +404,7 @@ function PlanSection() {
 /**
  * Invite (DEPLOY_PLAN §3.6): their link (Share on a phone, Copy on a computer), what friends get and what they earn,
  * and once someone has joined, how many and the days earned. A friend's code can be added in the first 7 days.
+ * Hidden inside the Android app from Google Play (mine, 2026-12-05; the iPhone app will hide it too).
  */
 function Invite() {
   const [s, setS] = useState<{ link: string; friends: number; days: number; can_add: boolean } | null>(null);
@@ -406,7 +414,8 @@ function Invite() {
     call("/api/invite").then((x) => current && setS(x)).catch(() => {});
     return () => { current = false; };
   }, []);
-  if (!s) return null;
+  // Not in the Android app from Google Play: the reward is tied to a friend's payment, and that app may not point to one.
+  if (!s || inPlayApp()) return null;
   const phone = typeof navigator !== "undefined" && "share" in navigator && matchMedia("(pointer: coarse)").matches;
   const share = async () => {
     if (phone) {
