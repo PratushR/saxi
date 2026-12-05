@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
+import { AiMark } from "@/components/ai-mark";
 import { AskAnswer } from "@/components/ask-answer";
 import { Mark } from "@/components/mark/mark";
 import { MindfulWait } from "@/components/mindful";
@@ -359,7 +360,7 @@ function ReplyCard({ id, text, autoPlay }: { id: string; text: string; autoPlay:
           : state === "playing" ? <SquareIcon className="size-4" /> : <Volume2Icon className="size-5" />}
       </button>
       <div className="min-w-0">
-        <p className="text-xs font-medium text-muted-foreground" aria-label="Saxi, an AI answer">Saxi<span title="Written and spoken by AI" className="ml-1.5 rounded border px-1 text-[10px] font-semibold tracking-wide">AI</span></p>   {/* EU AI Act Art. 50 */}
+        <p className="text-xs font-medium text-muted-foreground" aria-label="Saxi, an AI answer">Saxi<AiMark place="answer" shown={text} entryId={id} /></p>   {/* EU AI Act Art. 50 */}
         <p>{text}</p>
         {state === "error" && <p className="mt-1 text-xs text-muted-foreground">The voice didn&apos;t come through this time.</p>}
       </div>

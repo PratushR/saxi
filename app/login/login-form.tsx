@@ -10,6 +10,10 @@ import { appSignIn } from "./in-app";
 import { plain } from "./plain";
 import { Turnstile } from "./turnstile";
 
+// The store reviewers' account (tools/review-account.ts). A reviewer can't receive a code, so this one address gets no
+// email and its code is a fixed one, checked as the account's password. Empty: no such account.
+const REVIEWER = process.env.NEXT_PUBLIC_REVIEW_EMAIL?.toLowerCase();
+
 const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } };
 
 function GoogleMark() {
@@ -59,16 +63,21 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
     if (error) { setBusy(false); setError(plain(error.message)); }
   };
 
+  // A tap right after the page opens, or right after the last token was used, can beat Cloudflare's next one: wait up to 5 s.
+  const captcha = async () => {
+    for (let i = 0; i < 25 && !captchaRef.current && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY; i++) await new Promise((r) => setTimeout(r, 200));
+    return captchaRef.current || undefined;
+  };
+
   const sendCode = async () => {
     const address = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return setError("That email doesn't look right.");
+    if (address === REVIEWER) { setError(""); setCode(""); setStep("code"); return; }
     setBusy(true); setError("");
-    // A tap right after the page opens can beat Cloudflare's token: wait for it up to 5 s.
-    for (let i = 0; i < 25 && !captchaRef.current && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY; i++) await new Promise((r) => setTimeout(r, 200));
     const { error } = await createClient().auth.signInWithOtp({
       email: address,
       // emailRedirectTo: where the link in Supabase's own email lands (a copy with no mailer of its own gets a link, not a code).
-      options: { shouldCreateUser: true, captchaToken: captchaRef.current || undefined, data: { timezone: zone() }, emailRedirectTo: `${location.origin}/auth/callback` },
+      options: { shouldCreateUser: true, captchaToken: await captcha(), data: { timezone: zone() }, emailRedirectTo: `${location.origin}/auth/callback` },
     });
     setBusy(false);
     setResetCaptcha((n) => n + 1);                              // a token works once
@@ -78,7 +87,12 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
 
   const verify = async (token: string) => {
     setBusy(true); setError("");
-    const { error } = await createClient().auth.verifyOtp({ email: email.trim().toLowerCase(), token, type: "email" });
+    const address = email.trim().toLowerCase();
+    const auth = createClient().auth;
+    const { error } = address === REVIEWER
+      ? await auth.signInWithPassword({ email: address, password: token, options: { captchaToken: await captcha() } })
+      : await auth.verifyOtp({ email: address, token, type: "email" });
+    if (address === REVIEWER) setResetCaptcha((n) => n + 1);    // a token works once
     if (error) { setBusy(false); setError(plain(error.message)); return; }
     location.replace("/capture");                               // the proxy shows Before we start to new people
   };

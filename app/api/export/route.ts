@@ -54,7 +54,7 @@ export async function GET(request: Request) {
     if (format === "json") {
       const admin = createAdminClient();                       // two tables the browser's key can't read; by their id only
       const theirs = (table: string, columns: string, order: string) => all((from, to) => admin.from(table).select(columns).eq("user_id", userId).order(order).range(from, to));
-      const [focus, notes, topics, meta, reviews, digests, activity, settings, profile, consents, account, plans, credits, feedback, review] = await Promise.all([
+      const [focus, notes, topics, meta, reviews, digests, activity, settings, profile, consents, account, plans, credits, feedback, reports, review] = await Promise.all([
         own("focus", "day, rank, item_id", "day", "rank"),
         own("notes", "id, title, body, archived, trashed_at, created_at, updated_at", "created_at", "id"),
         own("note_topics", "id, kind, name, summary, parent_id, archived", "id"),
@@ -69,9 +69,10 @@ export async function GET(request: Request) {
         own("entitlements", "source, plan, status, ends_at, renews_at, currency, amount, first_paid_at, last_paid_at, created_at", "created_at", "id"),
         own("credits", "reason, days, landed, created_at", "created_at", "id"),
         theirs("feedback", "rating, words, created_at", "created_at"),
+        theirs("ai_reports", "place, shown, created_at", "created_at"),
         theirs("testimonials", "words, name, status, consented_at, decided_at, created_at", "created_at"),
       ]);
-      rest = { focus, notes, note_topics: topics, note_meta: meta, reviews, timeline_digests: digests, pc_activity: activity, settings, profile, consents, account, plans, referral_days: credits, feedback, review };
+      rest = { focus, notes, note_topics: topics, note_meta: meta, reviews, timeline_digests: digests, pc_activity: activity, settings, profile, consents, account, plans, referral_days: credits, feedback, ai_reports: reports, review };
     }
   } catch (e) {
     return oops("export", e);

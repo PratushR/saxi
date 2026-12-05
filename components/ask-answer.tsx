@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { LoaderCircleIcon, MicIcon, SendIcon, SquareIcon, Volume2Icon } from "lucide-react";
+import { AiMark } from "@/components/ai-mark";
 import { useDictation } from "@/components/dictate-button";
 import { MindfulLine } from "@/components/mindful";
 import { formatClock } from "@/lib/time";
@@ -81,7 +82,7 @@ export function AskAnswer({ questions, speakUrl, autoPlay = true, onSend, label 
           </button>
         )}
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium text-muted-foreground" aria-label={`${label}, written by AI`}>{label}<span title="Written and spoken by AI" className="ml-1.5 rounded border px-1 text-[10px] font-semibold tracking-wide">AI</span></p>
+          <p className="text-xs font-medium text-muted-foreground" aria-label={`${label}, written by AI`}>{label}<AiMark place="question" shown={said} /></p>
           {questions.map((q) => <p key={q} className="leading-snug">{q}</p>)}
         </div>
       </div>
