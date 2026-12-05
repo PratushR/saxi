@@ -119,7 +119,7 @@ export default function WelcomePage() {
               I&apos;m 18 or older and I agree to the {link(LEGAL.terms, "Terms")}. I&apos;ve read the {link(LEGAL.privacy, "Privacy Policy")}.
             </Box>
             <Box checked={ai} onChange={setAi}>
-              <b>Health details and AI.</b> I explicitly consent to Saxi&apos;s AI processing what I record and write, including any health details I share (such as focus, sleep, mood, medication or ADHD), so it can transcribe and organise it for me. I can withdraw this any time in Settings → Privacy: capture keeps working, the AI work stops.
+              <b>Health details and AI.</b> I explicitly consent to Saxi&apos;s AI, run for Saxi by Google and Anthropic, processing what I record and write, including any health details I share (such as focus, sleep, mood, medication or ADHD), so it can transcribe and organise it for me. I can withdraw this any time in Settings → Privacy: capture keeps working, the AI work stops.
             </Box>
             <Box checked={marketing} onChange={setMarketing}>Send me occasional tips and offers by email. Unsubscribe any time. <span className="text-muted-foreground">(optional)</span></Box>
           </div>

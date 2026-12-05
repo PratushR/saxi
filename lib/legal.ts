@@ -1,7 +1,7 @@
 // The version of saxi.me/terms and saxi.me/privacy that the "Before we start" screen asks people to agree to.
 // Change it (the date of the new text, with .2, .3 for a second change that day) whenever either page changes in substance: everyone sees the screen again
 // on their next page load (lib/supabase/proxy.ts compares it with the login token's "consent" claim).
-export const TERMS_VERSION = "2026-11-28.2";
+export const TERMS_VERSION = "2026-12-05.1";
 
 /** Where "Contact support" writes to (Settings → Plan), and what every email from Saxi replies to. */
 export const SUPPORT_EMAIL = "hello@saxi.me";
