@@ -26,6 +26,6 @@ export function AccessLine() {
     return () => data.subscription.unsubscribe();
   }, []);
   if (!text) return null;
-  // The top padding clears an iPhone's status bar in the installed app (the page draws under it: black-translucent).
-  return <Link href="/settings#plan" className="block border-b bg-muted px-4 pb-1.5 pt-[calc(env(safe-area-inset-top)+0.375rem)] text-center text-sm">{text}</Link>;
+  // The body already starts below an iPhone's status bar (app/layout.tsx).
+  return <Link href="/settings#plan" className="block border-b bg-muted px-4 py-1.5 text-center text-sm">{text}</Link>;
 }

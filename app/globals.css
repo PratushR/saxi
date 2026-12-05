@@ -274,6 +274,18 @@
   body {
     @apply bg-background text-foreground;
   }
+  /* An iPhone draws the page under its status bar (the iPhone app, and the web app added to a home screen), so the
+     body starts below it (app/layout.tsx), and this strip keeps scrolled content from showing behind the clock.
+     Everywhere else the inset is 0 and nothing changes. Full-screen layers (z 70) cover it and mind the inset themselves. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: env(safe-area-inset-top);
+    background: var(--background);
+    z-index: 60;
+    pointer-events: none;
+  }
   html {
     @apply font-sans;
   }

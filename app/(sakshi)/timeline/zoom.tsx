@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { buzz } from "@/lib/native";
 
 let arriving: "in" | "out" | null = null;                    // how the next Timeline page comes in
 
@@ -31,7 +32,7 @@ export function Zoom({ out, into, children }: { out: string | null; into: string
       if (!href || gone) return false;
       gone = true;
       arriving = dir;
-      navigator.vibrate?.(8);
+      buzz(8);
       el.style.transition = "transform 0.2s ease-in, opacity 0.2s ease-in";
       el.style.transform = `scale(${dir === "out" ? 0.86 : 1.14})`;
       el.style.opacity = "0.35";

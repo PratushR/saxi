@@ -7,6 +7,7 @@ import { useSessions } from "@/app/time/use-sessions";
 import { bellAt, boxPhase, type Snooze } from "@/lib/timer/breaks";
 import type { Session } from "@/lib/timer/session";
 import { formatClock } from "@/lib/time";
+import { buzz } from "@/lib/native";
 
 export type Running = { id: string; started_at: string; item_id: string | null } | null;
 export type Breaks = { after: number; length: number } | null;
@@ -21,7 +22,7 @@ const writeSnooze = (id: string, s: Snooze) => { try { localStorage.setItem(key(
 /** A soft bell: three sine partials fading over a few seconds (Web Audio, nothing to download), and a buzz on a phone. */
 function chime() {
   try {
-    navigator.vibrate?.(180);
+    buzz(180);
     const ctx = new AudioContext();
     const now = ctx.currentTime;
     for (const [freq, gain] of [[528, 0.16], [792, 0.05], [1056, 0.03]]) {

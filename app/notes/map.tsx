@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { Ctx } from "./home";
 import { Markdown } from "./markdown-view";
 import { dayWord } from "./ui";
+import { buzz } from "@/lib/native";
 
 // Which branches are folded (held shut), kept on this device like the outline's open rows. Everything starts open.
 const CLOSED = "saxi:notes-map-closed";
@@ -172,7 +173,7 @@ export function MapView({ ctx, className }: { ctx: Ctx; className?: string }) {
             clearTimeout(timer.current);
             timer.current = window.setTimeout(() => {
               if (hubPress.current) hubPress.current.held = true;
-              navigator.vibrate?.(12);
+              buzz(12);
               folds.toggle(id);
             }, HOLD_MS);
           }}
@@ -219,7 +220,7 @@ export function MapView({ ctx, className }: { ctx: Ctx; className?: string }) {
                       clearTimeout(timer.current);
                       timer.current = window.setTimeout(() => {
                         if (press.current) press.current.held = true;
-                        navigator.vibrate?.(12);
+                        buzz(12);
                         show(n, leaf, true);
                       }, HOLD_MS);
                     }}

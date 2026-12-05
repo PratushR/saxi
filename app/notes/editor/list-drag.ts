@@ -7,6 +7,7 @@ import { EditorSelection, Text } from "@codemirror/state";
 import { ViewPlugin, type EditorView } from "@codemirror/view";
 import { dragging, holdTaps } from "./live-preview";
 import { diff, dropGaps, listItems, moveItem, type Gap, type Item, type Moved } from "./outline";
+import { buzz } from "@/lib/native";
 
 const HOLD_MS = 280;       // a finger still on a bullet this long picks the item up
 const SLOP_PX = 8;         // a finger moving further first is a scroll; a mouse moving further is a drag
@@ -97,7 +98,7 @@ export const listDrag = (readOnly: () => boolean) => ViewPlugin.fromClass(class 
     const d = items.findIndex((it) => it.first === line);
     if (d < 0) return this.end(false);
     holdTaps();                                                  // the tap that ends this gesture isn't a tick
-    if (p.touch) navigator.vibrate?.(12);
+    if (p.touch) buzz(12);
     const make = (cls: string) => document.body.appendChild(Object.assign(document.createElement("div"), { className: cls }));
     this.drag = {
       doc, items, d, gaps: dropGaps(doc, items, d), x0: p.x, x: p.x, y: p.y, touch: p.touch, choice: null,

@@ -36,6 +36,16 @@ export function native(plugin: string, method: string, options: object = {}): Pr
   return call ? call(plugin, method, options) : Promise.reject(new Error("This needs the Saxi app."));
 }
 
+/**
+ * A small tap under the finger: the phone's vibration where the browser has one (Android), a haptic inside the iPhone
+ * app (an iPhone's browser has none). Never waited on: a build without the native piece simply doesn't answer.
+ */
+export function buzz(ms: number) {
+  if (typeof navigator === "undefined") return;
+  if (inApp()) void native("SaxiHaptics", "tap", { strong: ms > 50 }).catch(() => {});
+  else navigator.vibrate?.(ms);
+}
+
 /** Where the app keeps this iPhone's reminders address (its row in push_subscriptions) while reminders are on. */
 export const APP_PUSH_KEY = "saxi.push";
 

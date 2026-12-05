@@ -9,6 +9,7 @@ import {
 import { cn } from "@/lib/utils";
 import type { Format, LineKind } from "./editor/format";
 import type { EditorHandle, History } from "./editor/markdown-editor";
+import { buzz } from "@/lib/native";
 
 const HOLD_MS = 450;
 
@@ -30,7 +31,7 @@ function Tool({ label, keys, hold, onClick, onHold, active, disabled, dim, child
       onPointerDown={(e) => {
         e.preventDefault();
         held.current = false;
-        if (onHold) timer.current = window.setTimeout(() => { held.current = true; navigator.vibrate?.(12); onHold(); }, HOLD_MS);
+        if (onHold) timer.current = window.setTimeout(() => { held.current = true; buzz(12); onHold(); }, HOLD_MS);
       }}
       onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop}
       onContextMenu={(e) => { if (onHold) e.preventDefault(); }}
