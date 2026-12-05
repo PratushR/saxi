@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { apnsEndpoint } from "@/lib/apns";
 import { isPushEndpoint } from "@/lib/push";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getUserId } from "@/lib/supabase/server";
@@ -9,13 +10,21 @@ const Subscribe = z.object({
   keys: z.object({ p256dh: z.string().min(20).max(200), auth: z.string().min(8).max(100) }),
   device: z.string().trim().max(80).optional(),
 });
+// The iPhone app has no browser subscription: it sends the push token iOS gave it, and the row holds Apple's address
+// for that phone with no keys (lib/apns.ts signs each send with Saxi's own key).
+const FromApp = z.object({ token: z.string().max(200), device: z.string().trim().max(80).optional() }).transform((b, ctx) => {
+  const endpoint = apnsEndpoint(b.token);
+  if (!endpoint) { ctx.addIssue({ code: "custom", message: "That isn't an iPhone's push token" }); return z.NEVER; }
+  return { endpoint, keys: {}, device: b.device };
+});
 
 /** This phone (or browser) turns reminders on: its push subscription is stored (again, if it changed). */
 export async function POST(request: Request) {
   const supabase = await createClient();
   const userId = await getUserId(supabase);
   if (!userId) return Response.json({ error: "Sign in first" }, { status: 401 });
-  const body = Subscribe.safeParse(await request.json().catch(() => null));
+  const sent: unknown = await request.json().catch(() => null);
+  const body = (sent && typeof sent === "object" && "token" in sent ? FromApp : Subscribe).safeParse(sent);
   if (!body.success) return Response.json({ error: body.error.issues[0]?.message ?? "Bad request" }, { status: 400 });
   const { endpoint, keys, device } = body.data;
   // The device belongs to whoever is signed in: a row the last person here left would refuse this upsert (RLS).
@@ -23,7 +32,7 @@ export async function POST(request: Request) {
   if (stale.error) return oops("push", stale.error);
   const { error } = await supabase.from("push_subscriptions").upsert({ endpoint, keys, device: device ?? null }, { onConflict: "endpoint" });
   if (error) return oops("push", error);
-  return Response.json({ ok: true });
+  return Response.json({ ok: true, endpoint });               // the app keeps it: it is what turning reminders off names
 }
 
 /** Reminders off on this phone. */

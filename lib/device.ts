@@ -5,6 +5,7 @@ import { listPending } from "@/lib/capture/store";
 import { flushPending } from "@/lib/capture/upload";
 import { flushOutbox, waitingIds } from "@/lib/notes/store";
 import { DEVICE_USER_KEY as USER_KEY } from "@/lib/device-user";
+import { appPushOff, inApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 
 const DATABASES = ["sakshi-notes", "sakshi"];                 // lib/notes/store.ts, lib/capture/store.ts
@@ -24,6 +25,9 @@ export async function wipeDevice() {
   // Reminders go with the person: left on, the next person here would get the last one's morning brief. The push
   // service then answers 410 for the old subscription and lib/push.ts deletes its row.
   try { await (await (await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription())?.unsubscribe(); } catch { /* no push here */ }
+  // The iPhone app has no subscription to end: iOS is told to stop showing Saxi's reminders here. The row itself goes
+  // in signOut below, or when the next person on this phone turns reminders on (/api/push).
+  if (inApp()) await appPushOff();
   const listed = (await indexedDB.databases?.().catch(() => [])) ?? [];
   const names = new Set([...DATABASES, ...listed.map((d) => d.name ?? "")].filter(Boolean));
   await Promise.all([...names].map((name) => new Promise<void>((done) => {
@@ -41,6 +45,7 @@ export async function wipeDevice() {
 }
 
 export async function signOut(to = "/login") {
+  if (inApp()) await appPushOff();                            // before the session ends: after it, the row can't be deleted
   await createClient().auth.signOut({ scope: "local" }).catch(() => {});
   await wipeDevice();
   location.replace(to);

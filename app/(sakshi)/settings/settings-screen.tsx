@@ -12,7 +12,7 @@ import { createClient } from "@/lib/supabase/client";
 import { ago, localDay, longDay, timeOfDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { Markdown } from "@/app/notes/markdown-view";
-import { currentSubscription, pushSupport, turnOff, turnOn, type Support } from "./push";
+import { isOn, pushSupport, turnOff, turnOn, type Support } from "./push";
 
 type Run = { job: string; ok: boolean; stats: Record<string, unknown> | null; error: string | null; started_at: string };
 type Board = { id: string; name: string; done_lists: string[]; project_id: string | null };
@@ -612,7 +612,7 @@ function Reminders({ d, save, onError }: { d: Data; save: (p: Partial<Data["sett
     void Promise.resolve().then(async () => {
       const s = pushSupport();
       setSupport(s);
-      setHere(s === "ok" ? Boolean(await currentSubscription()) : false);
+      setHere(s === "ok" ? await isOn() : false);
     });
   }, []);
 

@@ -11,5 +11,20 @@ export function native(plugin: string, method: string, options: object = {}): Pr
   return call ? call(plugin, method, options) : Promise.reject(new Error("This needs the Saxi app."));
 }
 
+/** Where the app keeps this iPhone's reminders address (its row in push_subscriptions) while reminders are on. */
+export const APP_PUSH_KEY = "saxi.push";
+
+/**
+ * Reminders off on this iPhone: its row goes (only while its own person is still signed in), and iOS stops showing
+ * Saxi's reminders here until they are turned on again. Never throws, and doesn't wait for the server: the request
+ * leaves with the session it was made under (keepalive), so signing out right after is fine.
+ */
+export async function appPushOff() {
+  let endpoint: string | null = null;
+  try { endpoint = localStorage.getItem(APP_PUSH_KEY); localStorage.removeItem(APP_PUSH_KEY); } catch { /* storage blocked */ }
+  if (endpoint) void fetch("/api/push", { method: "DELETE", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint }) }).catch(() => {});
+  await native("SaxiPush", "unregister").catch(() => {});
+}
+
 /** The person closed a native sheet: nothing to tell them. */
 export const cancelled = (e: unknown) => (e as { code?: unknown } | null)?.code === "CANCELLED";

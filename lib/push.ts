@@ -1,8 +1,10 @@
 // Web push to every phone or browser that turned reminders on (push_subscriptions). VAPID keys from env; the
 // subject is the app's address, so no email goes to the push services. A subscription the push service says is
-// gone (404/410: uninstalled, cleared, permission revoked) is deleted.
+// gone (404/410: uninstalled, cleared, permission revoked) is deleted. The iPhone app's rows hold Apple's own address
+// for that phone and go out through lib/apns.ts instead.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import webpush, { type WebPushError } from "web-push";
+import { isApnsEndpoint, sendApns } from "@/lib/apns";
 
 export type PushMessage = { title: string; body?: string; url: string; tag: string };
 
@@ -39,8 +41,11 @@ export async function pushTo(db: SupabaseClient, userId: string, message: PushMe
   for (const sub of data ?? []) {
     if (!isPushEndpoint(sub.endpoint)) { result.failed += 1; continue; }   // a row written straight into the table
     try {
-      // `timeout` is the socket's idle time; the race is the whole send's limit.
-      await Promise.race([
+      if (isApnsEndpoint(sub.endpoint)) {
+        // Apple says "gone" two ways: 410, and 400 BadDeviceToken. Both become the 410 the catch below deletes on.
+        const r = await sendApns(sub.endpoint, message, ttl, SEND_MS);
+        if (r.status !== 200) throw Object.assign(new Error(r.reason || "Apple's push service refused it"), { statusCode: r.status === 400 && r.reason === "BadDeviceToken" ? 410 : r.status });
+      } else await Promise.race([   // `timeout` is the socket's idle time; the race is the whole send's limit.
         webpush.sendNotification(sub as webpush.PushSubscription, JSON.stringify(message), { TTL: ttl, urgency: "normal", topic: message.tag, timeout: SEND_MS }),
         new Promise<never>((_, no) => setTimeout(() => no(new Error("The push service didn't answer in time")), SEND_MS * 1.5).unref()),
       ]);
