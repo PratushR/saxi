@@ -404,7 +404,8 @@ function PlanSection() {
 /**
  * Invite (DEPLOY_PLAN §3.6): their link (Share on a phone, Copy on a computer), what friends get and what they earn,
  * and once someone has joined, how many and the days earned. A friend's code can be added in the first 7 days.
- * Hidden inside the Android app from Google Play (mine, 2026-12-05; the iPhone app will hide it too).
+ * Inside the Android app from Google Play it stays (his call, 2026-12-05), without the words about a friend's payment:
+ * that app may not point to paying anywhere but Play. The reward itself is the same.
  */
 function Invite() {
   const [s, setS] = useState<{ link: string; friends: number; days: number; can_add: boolean } | null>(null);
@@ -414,8 +415,7 @@ function Invite() {
     call("/api/invite").then((x) => current && setS(x)).catch(() => {});
     return () => { current = false; };
   }, []);
-  // Not in the Android app from Google Play: the reward is tied to a friend's payment, and that app may not point to one.
-  if (!s || inPlayApp()) return null;
+  if (!s) return null;
   const phone = typeof navigator !== "undefined" && "share" in navigator && matchMedia("(pointer: coarse)").matches;
   const share = async () => {
     if (phone) {
@@ -426,7 +426,7 @@ function Invite() {
   };
   return (
     <Section id="invite" title="Invite">
-      <p className="text-sm text-muted-foreground">Friends get 21 days free. You get 7 days when one starts, and 30 two weeks after their first payment.</p>
+      <p className="text-sm text-muted-foreground">Friends get 21 days free. You get 7 days when one starts{inPlayApp() ? "." : ", and 30 two weeks after their first payment."}</p>
       <div className="flex gap-2">
         <input readOnly value={s.link.replace(/^https:\/\//, "")} aria-label="Your invite link" onFocus={(e) => e.target.select()} className={cn(field, "flex-1")} />
         <button type="button" onClick={() => void share()} className={cn(button, "bg-primary text-primary-foreground")}>{phone ? "Share" : copied ? "Copied" : "Copy"}</button>
