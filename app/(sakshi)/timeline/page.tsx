@@ -236,7 +236,7 @@ function Head({ eyebrow, title, view, nav, sync: s }: { eyebrow: string; title: 
           <p className="flex shrink-0 items-baseline gap-1.5" title={s.pct === null ? "" : `${s.done} of ${s.of} days with a debrief`}>
             <span className="an-hud an-xs an-mute">Sync</span>
             {s.pct === null ? <b className="an-sync">—</b>
-              : <b className="an-sync an-count" style={vars({ "--to": s.pct })}><span className="sr-only">{s.pct}%</span></b>}
+              : <b className="an-sync an-count" data-to={s.pct} style={vars({ "--to": s.pct })}><span className="sr-only">{s.pct}%</span></b>}
           </p>
         )}
         {view !== "life" && <span className="-mr-2 flex shrink-0">

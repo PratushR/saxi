@@ -20,8 +20,12 @@
 .an-acc { color: var(--brand); }
 
 .an-sync { font-family: var(--font-hud), var(--font-sans); font-size: 24px; font-weight: 700; color: var(--brand); line-height: 1; }
-.an-count { --an-n: var(--to); counter-reset: an-n var(--an-n); }
-.an-count::before { content: counter(an-n) "%"; }
+/* The number keeps the room its last value needs from the first frame (an unseen copy of it holds the width), and runs
+   up on top of that. Before, it grew as it counted and the title beside it went from one line to two and back, moving
+   everything below (his note, 5 Dec 2026; seen on a 360-wide phone). */
+.an-count { --an-n: var(--to); counter-reset: an-n var(--an-n); position: relative; display: inline-block; }
+.an-count::before { content: counter(an-n) "%"; position: absolute; top: 0; right: 0; }
+.an-count::after { content: attr(data-to) "%"; visibility: hidden; }
 .an-syncbar { position: relative; height: 3px; margin-top: 6px; background: var(--border); overflow: hidden; }
 .an-syncbar i { position: absolute; inset: 0 auto 0 0; background: var(--brand); box-shadow: 0 0 8px var(--an-glow); transform-origin: left; }
 
