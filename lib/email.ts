@@ -322,15 +322,16 @@ Saxi`,
 }
 
 /** The account and everything in it is gone (lib/account.ts). `plan`: a plan was cancelled with it. */
-export function accountDeletedEmail(name: string, plan: boolean) {
+/** `apple`: they hold a plan bought in the iPhone app. Only they can cancel it, in their Apple account. */
+export function accountDeletedEmail(name: string, plan: boolean, apple = false) {
   const hi = name ? `Hi ${name},` : "Hi,";
   return {
     subject: "Your Saxi account is deleted",
     text: `${hi}
 
 Your Saxi account is deleted, with everything in it: recordings, transcripts, notes, tasks, timer sessions, connections and settings. Backups are cleared within 30 days.
-${plan ? "\nYour plan was cancelled with it. Nothing more will be charged.\n" : ""}
-What stays: payment records at Dodo Payments, which tax law asks them to keep; security logs for up to 180 days; and, for 12 months, a scrambled code of your email address with the date your trial ended, so a new account with the same address doesn't start a second trial. None of them holds recordings or notes.
+${plan ? "\nYour plan was cancelled with it. Nothing more will be charged.\n" : ""}${apple ? "\nYour plan from the iPhone app is billed by Apple, and deleting the account doesn't cancel it. Cancel it on your iPhone: Settings → your name → Subscriptions → Saxi. Until then Apple keeps charging for it.\n" : ""}
+What stays: payment records at Dodo Payments or Apple, which tax law asks them to keep; security logs for up to 180 days; and, for 12 months, a scrambled code of your email address with the date your trial ended, so a new account with the same address doesn't start a second trial. None of them holds recordings or notes.
 
 If you didn't ask for this, reply to this email straight away.
 

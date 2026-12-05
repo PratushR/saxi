@@ -1,6 +1,7 @@
 // Deleting an account (saxi.me/delete-account; DEPLOY_PLAN §3.1). Asked for in Settings → Privacy, or by email and
 // carried out with tools/delete-account.ts. The order matters: the plan is cancelled first (someone who is gone must
-// never be charged again; if Dodo doesn't answer, nothing is deleted), then the recordings (Storage doesn't go with
+// never be charged again; if Dodo doesn't answer, nothing is deleted; a plan from the iPhone app is Apple's to
+// cancel, by the person, and the screen and the email say so), then the recordings (Storage doesn't go with
 // the account), then what is kept by email address, then the account, which takes every table's rows with it.
 // One thing outlives the account for 12 months: where its trial ended, under a scrambled code of the email address
 // (`past_trials`), so the same address signing up again gets that end back, not a second trial (W5, D3).
@@ -82,6 +83,8 @@ export async function deleteAccount(db: SupabaseClient, userId: string, now = ne
     db.from("accounts").select("dodo_customer_id, trial_ends_at").eq("user_id", userId).maybeSingle(),
   ]);
   if (admin.error ?? account.error) throw admin.error ?? account.error;
+  const apple = await db.from("entitlements").select("subscription_id").eq("user_id", userId).eq("source", "apple").eq("status", "active").eq("cancel_at_period_end", false);
+  if (apple.error) throw apple.error;
   if (admin.data) throw new OwnerAccount();
 
   // Dodo is asked, not Saxi's own rows: a plan Saxi hasn't heard of yet (a webhook on its way) is cancelled too.
@@ -121,12 +124,13 @@ export async function deleteAccount(db: SupabaseClient, userId: string, now = ne
   // lives up to an hour) goes with the daily cleanup (lib/tick/run.ts, orphan_audio).
   recordings += await emptyFolder(db, userId).catch((e) => { console.error("account deleted: second sweep", e); return 0; });
 
-  const m = accountDeletedEmail(who.name, plans > 0);
+  const m = accountDeletedEmail(who.name, plans > 0, apple.data.length > 0);
   await sendEmail(who.email, m.subject, m.text, undefined, true).catch((e) => console.error("account deleted email", e));
   // The record of the deletion lives outside the database on purpose: a restored backup brings the account back, and
   // the database's own list of deletions would be rolled back with it.
   await sendEmail("hello@saxi.me", `Account deleted: ${userId}`, [
     `Deleted at ${now.toISOString()}: ${recordings} recordings, ${plans} plans cancelled at Dodo.`,
+    ...(apple.data.length ? [`An Apple plan was still renewing (${apple.data.map((a) => String(a.subscription_id)).join(", ")}). Only they can cancel it; the email told them how.`] : []),
     "If a backup from before this moment is ever restored, delete it again:",
     `npx tsx --env-file=.env tools/delete-account.ts --id ${userId} --send`,
   ].join("\n"), undefined, true).catch((e) => console.error("account deleted record", e));

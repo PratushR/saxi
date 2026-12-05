@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   const db = createAdminClient();
   const [account, open, profile, withdrew] = await Promise.all([
     db.from("accounts").select("trial_ends_at, country, dodo_customer_id").eq("user_id", userId).maybeSingle(),
-    db.from("entitlements").select("id").eq("user_id", userId).eq("source", "dodo").in("status", OPEN).limit(1),
+    db.from("entitlements").select("id").eq("user_id", userId).in("source", ["dodo", "apple"]).in("status", OPEN).limit(1),   // one plan, whoever bills it
     db.from("profiles").select("display_name").eq("user_id", userId).maybeSingle(),
     db.from("email_sends").select("key").eq("user_id", userId).like("key", "withdrawal:%").limit(2),
   ]);

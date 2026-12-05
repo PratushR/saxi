@@ -5,13 +5,15 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { ChevronLeftIcon, DownloadIcon, ExternalLinkIcon, LoaderCircleIcon } from "lucide-react";
 import { useLoading } from "@/components/corner-mark";
 import { InviteCode } from "@/components/invite-code";
+import { buy, manage, restore, storePrices, type Outcome } from "@/lib/billing/app-store";
 import { priceLabel, trialDaysLeft, type Access, type Plan as PlanName } from "@/lib/billing/plans";
 import { signOut, unsent } from "@/lib/device";
 import { LEGAL, SOURCE, SUPPORT_EMAIL } from "@/lib/legal";
-import { inPlayApp } from "@/lib/native";
+import { cancelled, hasAppStore, inApp, inPlayApp, native } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 import { ago, localDay, longDay, timeOfDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
+import { appleCode } from "@/app/login/in-app";
 import { Markdown } from "@/app/notes/markdown-view";
 import { isOn, pushSupport, turnOff, turnOn, type Support } from "./push";
 
@@ -165,6 +167,9 @@ function Account({ timezone, about, save }: { timezone: string; about: string; s
  * Privacy (DEPLOY_PLAN §3.3): the AI consent is withdrawn here as easily as it was given (GDPR Art. 7(3), DPDP).
  * Withdrawn, every AI call for this person stops (lib/usage.ts spend), and capture keeps saving.
  * Delete account: the word "delete", then everything goes at once (lib/account.ts) and this device is wiped.
+ * A plan Apple bills can't be cancelled from here: the box says so and, in the iPhone app, opens Apple's sheet.
+ * In the iPhone app an account that signs in with Apple is asked for one more Apple sign-in first; its one-time code
+ * lets the server end Apple's link to the account (App Store guideline 5.1.1(v)).
  */
 function Privacy() {
   const [c, setC] = useState<{ ai: boolean; marketing: boolean } | null>(null);
@@ -172,12 +177,21 @@ function Privacy() {
   const [message, setMessage] = useState("");
   const [word, setWord] = useState<string | null>(null);      // null: not asked; else what they've typed to confirm
   const [deleting, setDeleting] = useState(false);
+  const [applePlan, setApplePlan] = useState(false);          // a plan Apple bills is still renewing
+  const [appleSignIn, setAppleSignIn] = useState(false);      // the iPhone app, an account that signs in with Apple
+  const ask = () => {
+    setWord("");
+    void fetch("/api/billing", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
+      .then((x: PlanState | null) => setApplePlan(x?.plan?.source === "apple" && x.plan.status === "active" && !x.plan.cancel_at_period_end)).catch(() => {});
+    if (inApp()) void createClient().auth.getUser().then(({ data }) => setAppleSignIn(Boolean(data.user?.identities?.some((i) => i.provider === "apple")))).catch(() => {});
+  };
   const remove = async () => {
     setDeleting(true); setMessage("");
     try {
-      await call("/api/account", "DELETE", { confirm: "delete" });
+      const apple_code = appleSignIn ? await appleCode() : null;
+      await call("/api/account", "DELETE", { confirm: "delete", ...(apple_code && { apple_code }) });
       await signOut("/login?deleted");
-    } catch (e) { setMessage(why(e)); setDeleting(false); }
+    } catch (e) { if (!cancelled(e)) setMessage(why(e)); setDeleting(false); }
   };
   useEffect(() => {
     let current = true;
@@ -213,7 +227,16 @@ function Privacy() {
       )}
       {word !== null && (
         <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
-          <p className="text-sm">Delete your account? Everything goes, for good: recordings, notes, tasks and time. A plan is cancelled with it. To keep a copy, export first.</p>
+          <p className="text-sm">Delete your account? Everything goes, for good: recordings, notes, tasks and time. {!applePlan && "A plan is cancelled with it. "}To keep a copy, export first.</p>
+          {applePlan && (
+            <p className="text-sm">
+              Your plan is billed by Apple and keeps renewing after the account is gone. Cancel it first
+              {inApp() && hasAppStore()
+                ? <>: <button type="button" onClick={() => void native("SaxiStore", "manage").catch(() => {})} className="underline underline-offset-4">Manage</button></>
+                : ", on your iPhone: Settings → your name → Subscriptions."}
+            </p>
+          )}
+          {appleSignIn && <p className="text-sm text-muted-foreground">Apple will ask you to sign in once more, so Saxi can end its link to your Apple account.</p>}
           <input value={word} onChange={(e) => setWord(e.target.value)} placeholder="Type delete" aria-label="Type the word delete to confirm"
             autoCapitalize="none" autoCorrect="off" autoComplete="off" className={cn(field, "bg-background")} />
           <div className="flex gap-2">
@@ -228,7 +251,7 @@ function Privacy() {
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         {link(LEGAL.terms, "Terms")}{link(LEGAL.privacy, "Privacy Policy")}{link(LEGAL.notice, "Legal notice")}
         {SOURCE.url && link(SOURCE.url, SOURCE.version ? `Source code · ${SOURCE.version}` : "Source code")}
-        {word === null && <button type="button" onClick={() => setWord("")} className="underline-offset-4 hover:underline">Delete account</button>}
+        {word === null && <button type="button" onClick={ask} className="underline-offset-4 hover:underline">Delete account</button>}
       </p>
     </Section>
   );
@@ -238,7 +261,8 @@ type PlanState = {
   trial_ends_at: string | null;
   inr: boolean;
   access: Access;
-  plan: { plan: PlanName; status: string; renews_at: string | null; ends_at: string; cancel_at_period_end: boolean } | null;
+  account: string;
+  plan: { source: "dodo" | "apple"; plan: PlanName; status: string; renews_at: string | null; ends_at: string; cancel_at_period_end: boolean } | null;
   withdraw_until: string | null;
 };
 
@@ -255,6 +279,12 @@ type PlanState = {
  * Inside the Android app from Google Play (lib/native.ts → inPlayApp) it sells nothing (his call, 2026-12-04): what
  * they have and one line naming saxi.me, no button and no link. Google lets an app without Play billing show a plan
  * bought elsewhere; it may not lead to another way of paying.
+ * Inside the iPhone app (APPLE_PLAN A3, step 9) Apple sells the plan: the two plans at the prices Apple reports for
+ * this person's App Store (never the web's), what they get, how long, that it renews, Terms and Privacy, then
+ * Subscribe (Apple's own sheet) and Restore purchases. No tick box and no refund line there: Apple's sheet is the
+ * agreement, and Apple decides its refunds. A plan Apple bills is changed in Apple's sheet (Manage); a web plan
+ * shows there as it does in the Play app, with nothing that leads to paying on the web. Everywhere else a plan Apple
+ * bills says where it is managed.
  */
 function PlanSection() {
   const [s, setS] = useState<PlanState | null>(null);
@@ -264,6 +294,9 @@ function PlanSection() {
   const [asking, setAsking] = useState(false);                // "Withdraw from contract here" → confirm
   const [confirming, setConfirming] = useState(false);
   const [message, setMessage] = useState("");
+  const [note, setNote] = useState("");                       // good news or a plain fact (the red line is `message`)
+  const [prices, setPrices] = useState<Partial<Record<PlanName, string>> | null>(null);   // the iPhone app: Apple's prices; null until asked
+  const [other, setOther] = useState(false);                  // the iPhone's subscription is another Saxi account's
 
   const load = useCallback(async () => {
     const res = await fetch("/api/billing", { cache: "no-store" });
@@ -273,11 +306,30 @@ function PlanSection() {
     return x;
   }, []);
 
+  // What a purchase or a restore came to. The login token carries access, so a new plan renews it.
+  const landed = useCallback(async (how: Outcome) => {
+    setOther(how === "other");
+    if (how !== "plan") return;
+    setPick(null);
+    await load().catch(() => null);
+    await createClient().auth.refreshSession().catch(() => {});
+  }, [load]);
+
+  useEffect(() => {
+    if (!hasAppStore()) return;
+    let current = true;
+    storePrices().then((x) => current && setPrices(x)).catch(() => current && setPrices({}));
+    return () => { current = false; };
+  }, []);
+
   useEffect(() => {
     let current = true;
     const back = new URLSearchParams(location.search).get("plan") === "back";
     void (async () => {
       let x = await load().catch(() => null);
+      // The iPhone app, no plan on the account: a subscription the phone already holds (bought before a reinstall, or
+      // its report never reached the server) becomes this account's plan without a tap. Quiet when there is none.
+      if (current && x && !x.plan && hasAppStore()) void restore(false).then((how) => { if (current) void landed(how); }).catch(() => {});
       if (!back || !current || !x) return;
       // Back from Dodo's checkout or portal: the webhook decides, so wait for it (it lands within seconds), then
       // renew the login token, which carries access.
@@ -295,7 +347,7 @@ function PlanSection() {
     const seen = () => { if (document.visibilityState === "visible") void load().then((y) => y?.plan && createClient().auth.refreshSession()).catch(() => {}); };
     document.addEventListener("visibilitychange", seen);
     return () => { current = false; document.removeEventListener("visibilitychange", seen); };
-  }, [load]);
+  }, [load, landed]);
 
   if (!s) return null;
   const now = new Date();
@@ -322,6 +374,24 @@ function PlanSection() {
   const days = trialDaysLeft(s.trial_ends_at, now);
   const period = pick === "yearly" ? "year" : "month";
   const play = inPlayApp();
+  const app = inApp();                                        // the iPhone app
+  const shut = play || app;                                   // inside a store's app nothing leads to paying on the web
+  const apple = p?.source === "apple";
+  const store = async (work: () => Promise<Outcome>) => {
+    setBusy(true); setMessage(""); setNote("");
+    try {
+      const how = await work();
+      await landed(how);
+      if (how === "pending") setNote("Waiting for approval. Your plan starts by itself once the purchase is approved.");
+      if (how === "none") setNote("No Saxi plan on this Apple account.");
+    } catch (e) { if (!cancelled(e)) setMessage(why(e)); }
+    setBusy(false);
+  };
+  // Apple's sheet, then what the server has heard: a cancel made there reaches it a few seconds later.
+  const manageApple = async () => {
+    await manage().catch(() => {});
+    for (const wait of [0, 4000]) { await new Promise((r) => setTimeout(r, wait)); await load().catch(() => null); }
+  };
 
   return (
     <Section id="plan" title="Plan">
@@ -332,8 +402,13 @@ function PlanSection() {
             {p.plan === "yearly" ? "Yearly" : "Monthly"}
             <span className="text-muted-foreground"> · {ending ? `ends ${day(p.ends_at)}` : held ? "your payment didn't go through" : `renews ${day(p.renews_at ?? p.ends_at)}`}</span>
           </p>
-          {held && !play && <p className="text-sm text-muted-foreground">Update your card in Manage billing and Saxi carries on.</p>}
-          {play ? null : asking ? (
+          {held && apple && <p className="text-sm text-muted-foreground">Update how you pay in your Apple account and Saxi carries on.</p>}
+          {held && !apple && !shut && <p className="text-sm text-muted-foreground">Update your card in Manage billing and Saxi carries on.</p>}
+          {apple ? (
+            app && hasAppStore()
+              ? <button type="button" onClick={() => void manageApple()} className={cn(button, "w-fit bg-muted")}>Manage</button>
+              : <p className="text-sm text-muted-foreground">Billed by Apple. To change or cancel it, on your iPhone: Settings → your name → Subscriptions.</p>
+          ) : shut ? null : asking ? (
             <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
               <p className="text-sm">Withdraw from your plan? It ends now, and everything you paid for it is refunded to the way you paid. What you made stays yours.</p>
               <div className="flex gap-2">
@@ -347,12 +422,12 @@ function PlanSection() {
               <button type="button" disabled={busy} onClick={() => void post("/api/billing/portal")} className={cn(button, "bg-muted")}>{!p.cancel_at_period_end && spinner}Manage billing</button>
             </div>
           )}
-          {!play && !asking && s.withdraw_until && (
+          {!shut && !asking && s.withdraw_until && (
             <button type="button" disabled={busy} onClick={() => setAsking(true)} className="w-fit text-sm text-muted-foreground underline underline-offset-4">
               Withdraw from contract here
             </button>
           )}
-          {play && <p className="text-sm text-muted-foreground">Plans are managed on saxi.me.</p>}
+          {shut && !apple && <p className="text-sm text-muted-foreground">{play ? "Plans are managed on saxi.me." : "This plan is managed on saxi.me."}</p>}
           <a href={`mailto:${SUPPORT_EMAIL}`} className="w-fit text-sm text-muted-foreground underline underline-offset-4">Contact support</a>
         </>
       )}
@@ -364,16 +439,41 @@ function PlanSection() {
             </p>
           )}
           {play && !p && <p className="text-sm text-muted-foreground">Plans are managed on saxi.me.</p>}
-          {!play && <div className="grid grid-cols-2 gap-2">
-            {(["monthly", "yearly"] as const).map((x) => (
+          {app && other && (
+            <>
+              <p className="text-sm text-muted-foreground">This iPhone&apos;s Apple account already pays for Saxi, on another Saxi account. Sign in to that one, or write to us.</p>
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="w-fit text-sm text-muted-foreground underline underline-offset-4">Contact support</a>
+            </>
+          )}
+          {app && !other && prices && !prices.monthly && !prices.yearly && <p className="text-sm text-muted-foreground">Plans can&apos;t be shown right now. Try again in a minute.</p>}
+          {!play && (!app || (!other && prices)) && <div className="grid grid-cols-2 gap-2">
+            {(["monthly", "yearly"] as const).filter((x) => !app || prices?.[x]).map((x) => (
               <button key={x} type="button" aria-pressed={pick === x} onClick={() => { setPick(x); setAgreed(false); }}
                 className={cn("rounded-xl border p-3 text-left", pick === x ? "border-primary bg-primary/5" : "border-transparent bg-muted")}>
                 <span className="block font-medium">{x === "yearly" ? "Yearly" : "Monthly"}</span>
-                <span className="block text-sm text-muted-foreground">{priceLabel(x, s.inr)} a {x === "yearly" ? "year" : "month"}</span>
+                <span className="block text-sm text-muted-foreground">{app ? prices?.[x] : priceLabel(x, s.inr)} a {x === "yearly" ? "year" : "month"}</span>
               </button>
             ))}
           </div>}
-          {pick && (
+          {app && pick && prices?.[pick] && !other && (
+            <div className="flex flex-col gap-2 rounded-xl bg-muted p-3 text-sm">
+              <p className="font-medium">Saxi {pick === "yearly" ? "Yearly" : "Monthly"} · {prices[pick]} a {period}, from today</p>
+              <p className="text-muted-foreground">
+                Everything in Saxi. Renews every {period} until you cancel it in your Apple account.{" "}
+                <a href={LEGAL.terms} target="_blank" rel="noreferrer" className="underline underline-offset-4">Terms</a>{" · "}
+                <a href={LEGAL.privacy} target="_blank" rel="noreferrer" className="underline underline-offset-4">Privacy Policy</a>
+              </p>
+              <button type="button" disabled={busy} onClick={() => void store(() => buy(pick, s.account))} className={cn(button, "bg-primary text-primary-foreground")}>
+                {spinner}Subscribe
+              </button>
+            </div>
+          )}
+          {app && hasAppStore() && !other && (
+            <button type="button" disabled={busy} onClick={() => void store(() => restore(true))} className="w-fit text-sm text-muted-foreground underline underline-offset-4">
+              Restore purchases
+            </button>
+          )}
+          {!app && pick && (
             <div className="flex flex-col gap-2 rounded-xl bg-muted p-3 text-sm">
               <p className="font-medium">
                 {days > 0 && `Free until ${day(new Date(now.getTime() + days * 86_400_000).toISOString())}, then `}
@@ -396,6 +496,7 @@ function PlanSection() {
           )}
         </>
       )}
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
       {message && <p className="text-sm text-destructive">{message}</p>}
     </Section>
   );
@@ -406,6 +507,8 @@ function PlanSection() {
  * and once someone has joined, how many and the days earned. A friend's code can be added in the first 7 days.
  * Inside the Android app from Google Play it stays (his call, 2026-12-05), without the words about a friend's payment:
  * that app may not point to paying anywhere but Play. The reward itself is the same.
+ * Inside the iPhone app the whole section is left out (APPLE_PLAN, after the outside review): Apple reads free days
+ * for inviting people as a way to unlock paid features outside its purchase. Days earned on the web still count.
  */
 function Invite() {
   const [s, setS] = useState<{ link: string; friends: number; days: number; can_add: boolean } | null>(null);
@@ -415,7 +518,7 @@ function Invite() {
     call("/api/invite").then((x) => current && setS(x)).catch(() => {});
     return () => { current = false; };
   }, []);
-  if (!s) return null;
+  if (!s || inApp()) return null;
   const phone = typeof navigator !== "undefined" && "share" in navigator && matchMedia("(pointer: coarse)").matches;
   const share = async () => {
     if (phone) {

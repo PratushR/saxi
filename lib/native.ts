@@ -9,6 +9,8 @@ export const inApp = () => typeof navigator !== "undefined" && /\bSaxiApp\//.tes
  * to a native piece an older build doesn't have is never answered, and the page would wait for good.
  */
 export const hasAppMic = () => typeof navigator !== "undefined" && /\bSaxiMic\//.test(navigator.userAgent);
+/** The app can sell a plan (Apple's in-app purchase): builds that add "SaxiStore/1". Asked this way for the same reason. */
+export const hasAppStore = () => typeof navigator !== "undefined" && /\bSaxiStore\//.test(navigator.userAgent);
 
 // The Android app from Google Play (android/) is this site shown full screen by the phone's browser. On the way in the
 // browser names the app as the page's referrer, and the app's own start address carries "?play" for browsers that

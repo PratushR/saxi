@@ -1,10 +1,11 @@
 // The two plans and the words about them. No server imports: the Settings screen and the app's one line use this too.
 
 // Prices in the smallest unit; tax is included. India pays the fixed ₹ price (Dodo applies it by billing country);
-// everyone else pays dollars (his call, 2026-11-16).
+// everyone else pays dollars (his call, 2026-11-16). `apple`: the same plan's id in the iPhone app's store, where
+// Apple sets each country's price and the app shows what Apple reports, never these.
 export const PLANS = {
-  monthly: { name: "Saxi Monthly", interval: "Month", usd: 900, inr: 29300 },
-  yearly: { name: "Saxi Yearly", interval: "Year", usd: 7200, inr: 299500 },
+  monthly: { name: "Saxi Monthly", interval: "Month", usd: 900, inr: 29300, apple: "me.saxi.app.monthly" },
+  yearly: { name: "Saxi Yearly", interval: "Year", usd: 7200, inr: 299500, apple: "me.saxi.app.yearly" },
 } as const;
 export type Plan = keyof typeof PLANS;
 

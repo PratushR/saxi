@@ -1,7 +1,8 @@
-// The emails around a trial's end and a plan's renewal, and the daily check of Saxi's plan rows against Dodo
-// (DEPLOY_PLAN §3.4a step 4). 3 days before a trial ends: one email and, after a debrief, one line from Saxi.
+// The emails around a trial's end and a plan's renewal, and the daily check of Saxi's plan rows against Dodo and
+// Apple (DEPLOY_PLAN §3.4a step 4; APPLE_PLAN A3 step 8). 3 days before a trial ends: one email and, after a debrief, one line from Saxi.
 // Once billing is live: also the last day, the day after, and renewal reminders.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { envOfRow, syncApple } from "@/lib/billing/apple";
 import { syncPaidDates, syncSubscription } from "@/lib/billing/apply";
 import { billingMode, billingOpen, dodo, SubscriptionList } from "@/lib/billing/dodo";
 import { sendOnce } from "@/lib/billing/notify";
@@ -26,7 +27,7 @@ export async function trialNotice(db: SupabaseClient, userId: string, now: Date)
   if (error) throw error;
   const ends = endingSoon(a?.trial_ends_at, now);
   if (!a || !ends || a.trial_notice_at) return null;
-  const plan = await db.from("entitlements").select("id").eq("user_id", userId).eq("source", "dodo").in("status", OPEN).limit(1);
+  const plan = await db.from("entitlements").select("id").eq("user_id", userId).in("source", ["dodo", "apple"]).in("status", OPEN).limit(1);
   if (plan.error) throw plan.error;
   if (plan.data.length) return null;                            // they chose a plan during the trial
   const agreed = await db.from("consents").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "terms");
@@ -56,13 +57,14 @@ export async function trialNotice(db: SupabaseClient, userId: string, now: Date)
 /**
  * Billing live only. A trial without a plan: an email on its last day and one the day after it ended (not later, so
  * a trial that ran out long before go-live gets nothing out of the blue). A plan: a reminder 30 days before a yearly
- * renewal and a week before every 6th monthly one. Each goes once (`email_sends`). Null: nothing was due.
+ * renewal and a week before every 6th monthly one (web plans only: Apple sends its own for the plans it bills).
+ * Each goes once (`email_sends`). Null: nothing was due.
  */
 export async function planEmails(db: SupabaseClient, userId: string, now: Date) {
   if (!billingOpen()) return null;
   const [account, plans, agreed] = await Promise.all([
     db.from("accounts").select("trial_ends_at").eq("user_id", userId).maybeSingle(),
-    db.from("entitlements").select("plan, status, renews_at, cancel_at_period_end, created_at").eq("user_id", userId).eq("source", "dodo").in("status", OPEN),
+    db.from("entitlements").select("source, plan, status, renews_at, cancel_at_period_end, created_at").eq("user_id", userId).in("source", ["dodo", "apple"]).in("status", OPEN),
     db.from("consents").select("id", { count: "exact", head: true }).eq("user_id", userId).eq("kind", "terms"),
   ]);
   const error = account.error ?? plans.error ?? agreed.error;
@@ -78,7 +80,7 @@ export async function planEmails(db: SupabaseClient, userId: string, now: Date) 
     if (left <= 0 && left > -2 * DAY && (await sendOnce(db, userId, `trial-ended:${end}`, trialEndedEmail))) sent++;
   }
   for (const p of plans.data ?? []) {
-    if (p.status !== "active" || p.cancel_at_period_end || !p.renews_at) continue;
+    if (p.source !== "dodo" || p.status !== "active" || p.cancel_at_period_end || !p.renews_at) continue;
     const left = Date.parse(p.renews_at) - now.getTime();
     const yearly = p.plan === "yearly";
     const months = Math.round((Date.parse(p.renews_at) - Date.parse(p.created_at)) / (30.44 * DAY));
@@ -89,9 +91,11 @@ export async function planEmails(db: SupabaseClient, userId: string, now: Date) 
 }
 
 /**
- * Once a day for everyone who has ever opened a checkout: Dodo's subscriptions for their customer are read again and
- * written through the same path as a webhook, so a delivery that never arrived can't leave access wrong for more than
- * a day. A change it had to make is drift: hello@saxi.me hears about it. Null: no customer, or already done today.
+ * Once a day for everyone who has ever opened a checkout or bought in the iPhone app: Dodo's subscriptions for their
+ * customer, and their Apple ones that ended less than 60 days ago (Apple keeps trying a payment for that long), are
+ * read again and written through the same path as a webhook, so a delivery that never arrived can't leave access
+ * wrong for more than a day. A change it had to make is drift: hello@saxi.me hears about it. Null: neither, or
+ * already done today.
  */
 export async function billingCheck(db: SupabaseClient, userId: string, now: Date) {
   const mode = billingMode();
@@ -99,27 +103,31 @@ export async function billingCheck(db: SupabaseClient, userId: string, now: Date
   const account = await db.from("accounts").select("dodo_customer_id").eq("user_id", userId).maybeSingle();
   if (account.error) throw account.error;
   const customer = account.data?.dodo_customer_id as string | null | undefined;
-  if (!customer) return null;
+  const apple = await db.from("entitlements").select("subscription_id, note").eq("user_id", userId).eq("source", "apple")
+    .gt("ends_at", new Date(now.getTime() - 60 * DAY).toISOString());
+  if (apple.error) throw apple.error;
+  if (!customer && !apple.data.length) return null;
   const ran = await db.from("job_runs").select("id").eq("user_id", userId).eq("job", "billing").eq("ok", true)
     .gte("started_at", dayStart(localDay(now)).toISOString()).limit(1);
   if (ran.error) throw ran.error;
   if (ran.data.length) return null;
   const rows = async () => {
-    const r = await db.from("entitlements").select("subscription_id, status, ends_at, cancel_at_period_end, first_paid_at, last_paid_at").eq("user_id", userId).eq("source", "dodo").order("subscription_id");
+    const r = await db.from("entitlements").select("subscription_id, status, ends_at, cancel_at_period_end, first_paid_at, last_paid_at").eq("user_id", userId).in("source", ["dodo", "apple"]).order("subscription_id");
     if (r.error) throw r.error;
     return JSON.stringify(r.data);
   };
   const before = await rows();
-  const list = await dodo(mode, "GET", `/subscriptions?customer_id=${encodeURIComponent(customer)}&page_size=100`, SubscriptionList);
+  const list = customer ? await dodo(mode, "GET", `/subscriptions?customer_id=${encodeURIComponent(customer)}&page_size=100`, SubscriptionList) : { items: [] };
   for (const s of list.items) {
     await syncSubscription(db, mode, s.subscription_id);
     await syncPaidDates(db, mode, s.subscription_id);
   }
+  for (const a of apple.data) await syncApple(db, envOfRow(a.note as string | null), a.subscription_id as string);
   const after = await rows();
   if (after !== before) {
-    await sendEmail("hello@saxi.me", `${mode === "test" ? "[test] " : ""}Saxi's plan rows were out of step with Dodo`,
+    await sendEmail("hello@saxi.me", `${mode === "test" ? "[test] " : ""}Saxi's plan rows were out of step with Dodo or Apple`,
       `The daily check changed the rows of user ${userId} (a webhook didn't arrive or wasn't finished).\n\nBefore: ${before}\n\nAfter: ${after}`)
       .catch((e) => console.error("billing drift email", e));
   }
-  return { subscriptions: list.items.length, changed: after !== before };
+  return { subscriptions: list.items.length + apple.data.length, changed: after !== before };
 }

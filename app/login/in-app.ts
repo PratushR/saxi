@@ -15,6 +15,16 @@ export async function sha256Hex(text: string) {
   return [...new Uint8Array(hash)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
+/**
+ * One more Apple sign-in, for its one-time code: the server trades it to end Apple's link to an account that is being
+ * deleted (lib/apple-signin.ts). Null from a build whose sheet doesn't hand the code over. Closing the sheet throws
+ * with code CANCELLED.
+ */
+export async function appleCode(): Promise<string | null> {
+  const { code } = z.object({ code: z.string().optional() }).parse(await native("SaxiAuth", "apple", {}));
+  return code || null;
+}
+
 /** Signs in through the app's native side and returns the page to open next. Throws what went wrong. */
 export async function appSignIn(provider: "google" | "apple"): Promise<string> {
   const supabase = createClient();

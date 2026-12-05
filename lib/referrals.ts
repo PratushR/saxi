@@ -6,6 +6,7 @@
 // days land, so none lands twice. Server code and tools only.
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
+import { envOfRow, extendApple, flagApple, syncApple } from "@/lib/billing/apple";
 import { flag, requeueWaiting, syncSubscription } from "@/lib/billing/apply";
 import { billingMode, dodo } from "@/lib/billing/dodo";
 import { sendOnce } from "@/lib/billing/notify";
@@ -22,7 +23,7 @@ export const BANK_DAYS = 365;
 const KEPT_DAYS = 14;                                          // a first payment counts once its 14 days to withdraw are over
 
 export type Reason = "invited" | keyof typeof REWARDS;
-export type Landed = { days: number; landed: "trial" | "comp" | "dodo" | "capped"; until: Date | null };
+export type Landed = { days: number; landed: "trial" | "comp" | "dodo" | "apple" | "capped"; until: Date | null };
 export type Applied = { ok: true; until: Date | null } | { ok: false; error: string };
 
 /** The code in what someone typed or pasted: the code alone, or a link that carries it (saxi.me/r/…, ?ref=…). */
@@ -48,6 +49,7 @@ export function fitDays(days: number, until: number, now: Date): number {
 /**
  * Adds free days where this person's access runs from now:
  *  - a Dodo plan that renews: its next charge moves `days` later (Dodo's next_billing_date), so a charge is skipped;
+ *  - an Apple plan that renews: the same, through Apple (twice a year per person at most; past that, free time);
  *  - a trial still running with nothing after it: the trial's end moves (its emails follow it);
  *  - otherwise (free time, an ended trial or plan, a payment that didn't go through): free time from the later of now
  *    and the current end.
@@ -81,6 +83,21 @@ export async function grantDays(db: SupabaseClient, userId: string, days: number
       }
       await syncSubscription(db, mode, sub).catch((e) => console.error("referral: plan not re-read", e));   // the daily check reads it again too
       return { days: n, landed: "dodo", until: next };
+    }
+    const apple = await db.from("entitlements").select("subscription_id, note").eq("user_id", userId).eq("source", "apple")
+      .eq("status", "active").eq("cancel_at_period_end", false).order("renews_at", { ascending: false }).limit(1).maybeSingle();
+    if (apple.error) throw apple.error;
+    if (apple.data) {
+      const sub = apple.data.subscription_id as string;
+      const env = envOfRow(apple.data.note as string | null);
+      const next = await extendApple(env, sub, n, crypto.randomUUID());
+      if (next) {
+        await syncApple(db, env, sub).catch((e) => console.error("referral: Apple plan not re-read", e));   // the daily check reads it again too
+        return { days: n, landed: "apple", until: next };
+      }
+      // Apple said no (its two a year are used): the days land as free time below, which only counts once the plan ends.
+      await flagApple(env, "referral days: a next payment wasn't moved", [`User ${userId}, Apple subscription ${sub}: ${n} free days were due.`,
+        "They landed as free time after the paid period, so they only show if the plan ends. Nothing more can be done from here: Apple allows two moves a year."]);
     }
   }
 
@@ -176,7 +193,7 @@ const EARNED: Record<keyof typeof REWARDS, (db: SupabaseClient, id: string, now:
   },
   /** A plan whose first charge is 14 days old and wasn't refunded, disputed or withdrawn from. */
   async paid(db, id, now) {
-    const plans = await db.from("entitlements").select("subscription_id").eq("user_id", id).eq("source", "dodo").is("void_renews_at", null)
+    const plans = await db.from("entitlements").select("subscription_id").eq("user_id", id).in("source", ["dodo", "apple"]).is("void_renews_at", null)
       .lte("first_paid_at", new Date(now.getTime() - KEPT_DAYS * DAY).toISOString());
     if (plans.error) throw plans.error;
     for (const p of plans.data ?? []) {
