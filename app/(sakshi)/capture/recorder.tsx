@@ -4,8 +4,10 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { SquareIcon } from "lucide-react";
 import { Mark } from "@/components/mark/mark";
 import { openMic, pickMime, type Mic } from "@/lib/capture/mic";
-import { addChunk, putPending, type Pending } from "@/lib/capture/store";
+import { collect, NATIVE_MIME, nativeLevel, startNativeMic, stopNativeMic } from "@/lib/capture/native-mic";
+import { addChunk, putPending, removePending, type Pending } from "@/lib/capture/store";
 import { flushPending, setActiveRecording } from "@/lib/capture/upload";
+import { hasAppMic } from "@/lib/native";
 
 const PROMPTS = [
   "What got done?",
@@ -98,6 +100,7 @@ export function Recorder({ kind, onSaved, children }: { kind: Pending["kind"]; o
   const stopRef = useRef<() => void>(() => {});
   const startRef = useRef<() => void>(() => {});
   const gone = useRef(false);                       // the screen closed mid-recording: save it, don't open its review
+  const began = useRef(0);                          // when this recording started: the clock is read off it
   useEffect(() => { startRef.current = start; });
   // Leaving Witness while recording stops and keeps it (it used to go on recording, unseen, with the mic on).
   useEffect(() => {
@@ -107,7 +110,8 @@ export function Recorder({ kind, onSaved, children }: { kind: Pending["kind"]; o
 
   useEffect(() => {
     if (!recording) return;
-    const t = setInterval(() => setSeconds((s) => s + 1), 1000);
+    // Not a count of ticks: inside the iPhone app the page sleeps while the phone is locked, and the recording goes on.
+    const t = setInterval(() => setSeconds(Math.round((Date.now() - began.current) / 1000)), 1000);
     return () => clearInterval(t);
   }, [recording]);
 
@@ -119,8 +123,47 @@ export function Recorder({ kind, onSaved, children }: { kind: Pending["kind"]; o
     setTimeout(() => startRef.current(), 0);
   }, []);
 
+  // Inside the iPhone app the app records, not the page: the page's microphone ends when Saxi leaves the screen
+  // (lib/capture/native-mic.ts). The capture, its review and its upload are the same as below.
+  async function startInApp() {
+    const id = crypto.randomUUID();
+    const startedAt = Date.now();
+    const pending: Pending = { id, kind, source: "voice", state: "recording", createdAt: startedAt, mime: NATIVE_MIME };
+    setActiveRecording(id);
+    await putPending(pending);
+    try {
+      await startNativeMic(id);
+    } catch (e) {
+      setActiveRecording(null);
+      await removePending(id);
+      setError((e as { code?: unknown } | null)?.code === "DENIED"
+        ? "Saxi needs the microphone. Allow it in the iPhone's Settings, under Saxi, or type instead."
+        : "The recording didn't start. Try again in a moment.");
+      return;
+    }
+    const meter = setInterval(() => void nativeLevel().then((lvl) => art.current?.style.setProperty("--lvl", lvl.toFixed(3))), 120);
+    let stopping = false;
+    stopRef.current = async () => {
+      if (stopping) return;
+      stopping = true;
+      clearInterval(meter);
+      art.current?.style.setProperty("--lvl", "0");
+      // If this doesn't finish, the file stays in the app and the next upload round collects it (collectLeftovers).
+      try { await collect(id, (await stopNativeMic()).bytes); } catch { /* collected later */ }
+      await putPending({ ...pending, state: "ready", seconds: Math.round((Date.now() - startedAt) / 1000) });
+      setActiveRecording(null);
+      if (gone.current) return void flushPending();
+      setRecording(false);
+      onSaved(id);
+    };
+    began.current = startedAt;
+    setSeconds(0);
+    setRecording(true);
+  }
+
   async function start() {
     setError(null);
+    if (hasAppMic()) return startInApp();
     let mic: Mic;
     try {
       mic = await openMic();                       // survives the phone turning (lib/capture/mic.ts)
@@ -161,6 +204,7 @@ export function Recorder({ kind, onSaved, children }: { kind: Pending["kind"]; o
 
     stopRef.current = () => rec.state !== "inactive" && rec.stop();
     rec.start(5000);
+    began.current = startedAt;
     setSeconds(0);
     setRecording(true);
   }

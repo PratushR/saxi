@@ -3,6 +3,8 @@
 import { createClient } from "@/lib/supabase/client";
 import { getAudio, listPending, removePending, type Pending } from "./store";
 import { isDeviceUser } from "@/lib/device-user";
+import { hasAppMic } from "@/lib/native";
+import { collectLeftovers } from "./native-mic";
 
 let activeRecording: string | null = null;
 let running: Promise<string[]> | null = null;
@@ -12,7 +14,8 @@ export function setActiveRecording(id: string | null) {
   activeRecording = id;
 }
 
-const extFor = (mime: string) => (mime.includes("mp4") || mime.includes("m4a") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm");
+const extFor = (mime: string) =>
+  mime.includes("mp4") || mime.includes("m4a") ? "m4a" : mime.includes("aac") ? "aac" : mime.includes("ogg") ? "ogg" : "webm";
 
 async function uploadOne(supabase: ReturnType<typeof createClient>, userId: string, p: Pending): Promise<boolean> {
   let row: Record<string, unknown>;
@@ -57,6 +60,9 @@ export function flushPending(): Promise<string[]> {
       const { data } = await supabase.auth.getSession();
       const userId = data.session?.user.id;
       if (!userId || !isDeviceUser(userId)) return sent;
+      // Inside the iPhone app a recording is the app's file until it is collected: one cut short (the app was closed,
+      // the page reloaded) joins its capture here, before the captures are looked at.
+      if (hasAppMic()) await collectLeftovers(activeRecording).catch(() => {});
       for (const p of await listPending()) {
         if (p.id === activeRecording) continue;          // still recording; an interrupted one counts as ready
         // throws on network trouble: stop here, retry on the next trigger

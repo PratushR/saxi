@@ -62,10 +62,15 @@ export async function getAudio(entryId: string, mime: string): Promise<Blob> {
   return new Blob(rows.sort((a, b) => a.seq - b.seq).map((r) => r.blob), { type: mime });
 }
 
-/** Forget a capture once the server has it (or if it was empty). */
-export async function removePending(id: string) {
-  await done((await store("pending", "readwrite")).delete(id));
+/** Drops a capture's audio and keeps the capture (the iPhone app hands its recording over again: native-mic.ts). */
+export async function clearChunks(id: string) {
   const chunks = await store("chunks", "readwrite");
   const keys = await done(chunks.index("byEntry").getAllKeys(id));
   await Promise.all(keys.map((k) => done(chunks.delete(k))));
+}
+
+/** Forget a capture once the server has it (or if it was empty). */
+export async function removePending(id: string) {
+  await done((await store("pending", "readwrite")).delete(id));
+  await clearChunks(id);
 }
