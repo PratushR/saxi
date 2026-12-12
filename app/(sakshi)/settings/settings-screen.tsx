@@ -166,7 +166,8 @@ function Account({ timezone, about, save }: { timezone: string; about: string; s
 /**
  * Privacy (DEPLOY_PLAN §3.3): the AI consent is withdrawn here as easily as it was given (GDPR Art. 7(3), DPDP).
  * Withdrawn, every AI call for this person stops (lib/usage.ts spend), and capture keeps saving.
- * Delete account: the word "delete", then everything goes at once (lib/account.ts) and this device is wiped.
+ * Delete account: a button, not a footer link (a tester on a real iPhone missed the link, 2026-12-12; App Store
+ * guideline 5.1.1(v) wants it easy to find). The word "delete", then everything goes at once (lib/account.ts) and this device is wiped.
  * A plan Apple bills can't be cancelled from here: the box says so and, in the iPhone app, opens Apple's sheet.
  * In the iPhone app an account that signs in with Apple is asked for one more Apple sign-in first; its one-time code
  * lets the server end Apple's link to the account (App Store guideline 5.1.1(v)).
@@ -225,6 +226,7 @@ function Privacy() {
           <Toggle on={c.marketing} label="Tips and offers by email" onChange={(on) => void change({ marketing: on })} />
         </>
       )}
+      {word === null && <button type="button" onClick={ask} className={cn(button, "w-fit bg-muted")}>Delete account</button>}
       {word !== null && (
         <div className="flex flex-col gap-2 rounded-xl bg-muted p-3">
           <p className="text-sm">Delete your account? Everything goes, for good: recordings, notes, tasks and time. {!applePlan && "A plan is cancelled with it. "}To keep a copy, export first.</p>
@@ -251,7 +253,6 @@ function Privacy() {
       <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted-foreground">
         {link(LEGAL.terms, "Terms")}{link(LEGAL.privacy, "Privacy Policy")}{link(LEGAL.notice, "Legal notice")}
         {SOURCE.url && link(SOURCE.url, SOURCE.version ? `Source code · ${SOURCE.version}` : "Source code")}
-        {word === null && <button type="button" onClick={ask} className="underline-offset-4 hover:underline">Delete account</button>}
       </p>
     </Section>
   );
