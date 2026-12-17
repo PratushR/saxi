@@ -1,5 +1,5 @@
 import { handleEvent, NoAccountError } from "@/lib/billing/apply";
-import { billingMode, dodoEnv, verifyWebhook, WebhookEvent } from "@/lib/billing/dodo";
+import { anotherBrand, billingMode, dodoEnv, verifyWebhook, WebhookEvent } from "@/lib/billing/dodo";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { oops } from "@/lib/oops";
 
@@ -25,6 +25,7 @@ export async function POST(request: Request) {
   try { json = JSON.parse(raw); } catch { /* refused below */ }
   const event = WebhookEvent.safeParse(json);
   if (!event.success) return Response.json({ error: "Not a Dodo event" }, { status: 400 });
+  if (anotherBrand(event.data)) return Response.json({ ok: true, note: "another brand" });   // not Saxi's customer: nothing of it is kept here
 
   const db = createAdminClient();
   const webhookId = headers.id!;

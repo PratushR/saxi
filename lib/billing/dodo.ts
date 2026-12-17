@@ -143,6 +143,13 @@ export const Refund = z.object({ refund_id: z.string(), status: z.string().nulli
 // A webhook delivery: Dodo's envelope around the object the event is about.
 export const WebhookEvent = z.object({ business_id: z.string(), type: z.string(), timestamp: z.string(), data: z.record(z.string(), z.unknown()) });
 
+/**
+ * Is this delivery about something else the same Dodo business sells? Dodo sends every brand's events to every webhook.
+ * Saxi is the business's main brand, whose id is the business's own. An event without a brand (a dispute has none)
+ * is kept: it is matched on the customer further on.
+ */
+export const anotherBrand = (e: z.infer<typeof WebhookEvent>) => typeof e.data.brand_id === "string" && e.data.brand_id !== e.business_id;
+
 /** What Dodo should hold for a plan: a tax-inclusive USD price that renews until cancelled, with country prices on. */
 export function productBody(plan: Plan) {
   const p = PLANS[plan];
