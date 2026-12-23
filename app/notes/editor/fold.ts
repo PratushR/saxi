@@ -1,7 +1,7 @@
 // Headings fold, as in Obsidian and Google Docs: a small chevron before each heading that has something under it
 // tucks its section away (up to the next heading of the same or a higher level) and brings it back. The section
 // itself comes from @codemirror/lang-markdown's own fold service.
-import { codeFolding, foldable, foldEffect, foldedRanges, syntaxTree, unfoldEffect } from "@codemirror/language";
+import { codeFolding, ensureSyntaxTree, foldable, foldEffect, foldedRanges, forceParsing, syntaxTree, unfoldEffect } from "@codemirror/language";
 import type { EditorState, Line, Range } from "@codemirror/state";
 import { Decoration, EditorView, ViewPlugin, WidgetType, type DecorationSet, type ViewUpdate } from "@codemirror/view";
 import { onTap } from "./live-preview";
@@ -54,8 +54,51 @@ function chevrons(view: EditorView): DecorationSet {
   return Decoration.set(out, true);
 }
 
+/** Every heading's line, named by its words and which one of those words it is, so an edit above doesn't rename it. */
+function headings(state: EditorState): { name: string; line: Line }[] {
+  const out: { name: string; line: Line }[] = [];
+  const seen = new Map<string, number>();
+  (ensureSyntaxTree(state, state.doc.length, 200) ?? syntaxTree(state)).iterate({
+    enter(n) {
+      if (!/^ATXHeading\d$/.test(n.name)) return;
+      const line = state.doc.lineAt(n.from);
+      const nth = (seen.get(line.text) ?? 0) + 1;
+      seen.set(line.text, nth);
+      out.push({ name: `${line.text}|${nth}`, line });
+      return false;
+    },
+  });
+  return out;
+}
+
+/** Folded sections stay folded when he comes back to the note: kept on this device (a per-device convenience, so localStorage). */
+const keepFolds = (noteId: string) => {
+  const key = `saxi:folds:${noteId}`;
+  return ViewPlugin.fromClass(class {
+    constructor(view: EditorView) {
+      let shut: string[] = [];
+      try { shut = JSON.parse(localStorage.getItem(key) ?? "[]"); } catch { /* private window: nothing kept */ }
+      // After the editor's own setup, and with the whole note parsed (at first only its top is): a section ends at the next
+      // heading. A note too long for that opens unfolded.
+      if (shut.length) queueMicrotask(() => {
+        if (!forceParsing(view, view.state.doc.length, 500)) return;
+        const ranges = headings(view.state).filter((h) => shut.includes(h.name)).map(({ line }) => foldable(view.state, line.from, line.to));
+        view.dispatch({ effects: ranges.flatMap((r) => (r ? [foldEffect.of(r)] : [])) });
+      });
+    }
+    update(u: ViewUpdate) {
+      if (!u.transactions.some((t) => t.effects.some((e) => e.is(foldEffect) || e.is(unfoldEffect)))) return;
+      const shut = headings(u.state).filter((h) => foldedAt(u.state, h.line)).map((h) => h.name);
+      try {
+        if (shut.length) localStorage.setItem(key, JSON.stringify(shut));
+        else localStorage.removeItem(key);
+      } catch { /* private window */ }
+    }
+  });
+};
+
 /** Folding, the chevrons, and what a folded section shows: a quiet "…" that opens it on a tap. */
-export const headingFolds = () => [
+export const headingFolds = (noteId: string) => [
   codeFolding({
     placeholderDOM(view) {
       const el = document.createElement("span");
@@ -76,4 +119,5 @@ export const headingFolds = () => [
       }
     }
   }, { decorations: (p) => p.decorations }),
+  keepFolds(noteId),
 ];

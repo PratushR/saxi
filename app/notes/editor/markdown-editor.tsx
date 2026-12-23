@@ -13,7 +13,7 @@ import { applyMove, listDrag } from "./list-drag";
 import { livePreview, type PreviewOptions } from "./live-preview";
 import { notesMarkdown } from "./markdown-lang";
 import { diff, shiftItem } from "./outline";
-import { tables } from "./tables";
+import { reshapeSoon, tables } from "./tables";
 
 /** What the note page asks of the editor: the toolbar, the mic and the [[ suggestions. */
 export type EditorHandle = {
@@ -118,7 +118,9 @@ export function warmEditor() {
  * a transcript arriving, Restore) replaces the text without being echoed back, and Undo never takes it back.
  * List items move as an outline: dragged by their bullet, checkbox or number (list-drag.ts), or with the list keys.
  */
-export function MarkdownEditor({ value, onChange, readOnly, placeholder, autoFocus, preview, onFocusChange, onLinkQuery, onHistory, onFormat, ref }: {
+export function MarkdownEditor({ noteId, value, onChange, readOnly, placeholder, autoFocus, preview, onFocusChange, onLinkQuery, onHistory, onFormat, ref }: {
+  /** Its folded headings are kept under this id, on this device (fold.ts). */
+  noteId: string;
   value: string;
   onChange: (text: string) => void;
   readOnly: boolean;
@@ -158,10 +160,11 @@ export function MarkdownEditor({ value, onChange, readOnly, placeholder, autoFoc
           placeholderText(placeholder),
           theme,
           livePreview(() => latest.current.preview()),
-          tables(),
-          headingFolds(),
+          tables((target) => latest.current.preview().open(target)),
+          headingFolds(noteId),
           listDrag(() => latest.current.readOnly),
-          EditorView.inputHandler.of((view, _from, _to, text) => {   // ` over a selection wraps it (format.ts)
+          EditorView.inputHandler.of((view, from, _to, text) => {   // ` over a selection wraps it (format.ts)
+            if (text.includes("\n")) reshapeSoon(view, from, text);      // the phone keyboard's clipboard: no paste event
             const spec = text === "`" ? backtick(view.state) : null;
             if (spec) view.dispatch(spec);
             return spec !== null;

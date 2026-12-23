@@ -320,7 +320,7 @@ export function timelineInput(pull: TimelinePull) {
 
 export async function thinkTimeline(pull: TimelinePull, o: Opts = {}) {
   const { wanted, ...input } = timelineInput(pull);
-  const { value, meta } = await ask("night-timeline.v1", json("TO WRITE", { today: pull.today, ...input }), Loose("digests").parse, "low", o);
+  const { value, meta } = await ask("night-timeline.v2", json("TO WRITE", { today: pull.today, ...input }), Loose("digests").parse, "low", o);
   const seen = new Set<string>();
   const digests: Digest[] = [];
   let dropped = 0;

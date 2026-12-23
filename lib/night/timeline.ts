@@ -46,6 +46,7 @@ export async function pullTimeline(db: SupabaseClient, userId: string, opts: { a
   const fromReps = (e: { source: string; external_ref: string | null }) => e.source === "system" && Boolean(e.external_ref?.startsWith("reps:"));
   const practice = (events.data ?? []).filter(fromReps);
   const ledger = (events.data ?? []).filter((e) => !opNameOnly(e.text) && !fromReps(e));
+  const ledgerLine = (e: (typeof ledger)[number]) => `${e.type}: ${e.text}${e.project_id ? ` [${name.get(e.project_id)}]` : ""}`;
 
   const days: string[] = [];
   for (let d = since; d <= today; d = addDays(d, 1)) days.push(d);
@@ -53,7 +54,7 @@ export async function pullTimeline(db: SupabaseClient, userId: string, opts: { a
     const reps = practice.filter((e) => e.occurred_on === d).map((e) => e.text);
     return {
       debriefs: (entries.data ?? []).filter((e) => e.entry_day === d).map((e) => ({ kind: e.kind, summary: e.summary })),
-      ledger: ledger.filter((e) => e.occurred_on === d).map((e) => `${e.type}: ${e.text}${e.project_id ? ` [${name.get(e.project_id)}]` : ""}`),
+      ledger: ledger.filter((e) => e.occurred_on === d).map(ledgerLine),
       ...(reps.length > 0 && { practice: reps }),
       sessions: rows.filter((s) => localDay(new Date(s.started_at)) === d).map((s) =>
         `${timeOfDay(s.started_at)} ${Math.round(sessionSeconds(s) / 60)}m ${s.title || s.item?.title || "(untitled)"} [${name.get(s.project_id ?? "") ?? "No project"}]${s.auto && s.summary ? ` — ${clip(s.summary, 160)}` : ""}`),
@@ -78,7 +79,11 @@ export async function pullTimeline(db: SupabaseClient, userId: string, opts: { a
       const need = !empty(m) && needs("day", d);
       return { period: d, need, have: digest("day", d), hours: byProject([d]), ...(need ? m : {}) };
     }).filter((d) => d.need || d.have || Object.keys(d.hours).length),
-    week: keys("week").map((k) => ({ period: k, need: needs("week", k), have: digest("week", k), hours: byProject(daysOf("week", k)) })),
+    week: keys("week").map((k) => ({
+      period: k, need: needs("week", k), have: digest("week", k), hours: byProject(daysOf("week", k)),
+      // What got done and decided: its days' words alone made every week read day by day.
+      ledger: ledger.filter((e) => periodKey("week", e.occurred_on) === k && ["done", "win", "decision"].includes(e.type)).map(ledgerLine),
+    })),
     month: keys("month").map((k) => ({
       period: k, need: needs("month", k), have: digest("month", k), hours: byProject(daysOf("month", k)),
       wins: ledger.filter((e) => monthStart(e.occurred_on) === k && (e.type === "win" || e.type === "decision")).map((e) => `${e.occurred_on} ${e.type}: ${e.text}`),

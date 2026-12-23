@@ -172,7 +172,7 @@ export function NotePage({ ctx, note, focusOnOpen, onChange, onRestore, onDelete
           className="field-sizing-content w-full resize-none bg-transparent text-[26px] leading-tight font-semibold tracking-tight outline-none placeholder:text-muted-foreground/50 disabled:opacity-100" />
         <StatusLine note={note} canRetry={ctx.canRetry(note.id)} onRetry={ctx.retry} />
         <div className="mt-2">
-          <MarkdownEditor ref={editor} value={note.body} readOnly={trashed} autoFocus={focusOnOpen}
+          <MarkdownEditor ref={editor} noteId={note.id} value={note.body} readOnly={trashed} autoFocus={focusOnOpen}
             placeholder={trashed ? "" : "Write, paste, or tap the mic"}
             onChange={(body) => set({ body })}
             onFocusChange={(f) => { setTyping(f); if (f) lastField.current = "body"; }}

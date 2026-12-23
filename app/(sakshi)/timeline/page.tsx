@@ -317,7 +317,7 @@ function Week({ days, today, node, secs, digest, own, isOff, best, href }: {
       {days.map((d, i) => {
         const g = digest(d);
         const top = g ? undefined : best(d);
-        const title = g?.title ?? (own(d) || (isOff(d) ? "Disconnected" : d >= today ? "Not yet" : "Nothing recorded"));
+        const title = g?.title ?? (own(d) || (isOff(d) ? "Disconnected from matrix" : d >= today ? "Not yet" : "Nothing recorded"));
         const x = (dir: 1 | -1) => 30 + 18 * (i % 2 ? -dir : dir);
         const row = (
           <>
@@ -418,7 +418,7 @@ function Day({ day, today, rows, off, debriefs, ledger, byProject, digest, line,
   const secs = total(byProject);
   const of = (...types: string[]) => ledger.filter((e) => types.includes(e.type)).sort((a, b) => types.indexOf(a.type) - types.indexOf(b.type));
   const str = (v: unknown) => (typeof v === "string" ? v : "");
-  const state = debriefs.length ? "synced ✓" : off ? "disconnected" : day === today ? "not yet" : "no debrief";
+  const state = debriefs.length ? "synced ✓" : off ? "disconnected from matrix" : day === today ? "not yet" : "no debrief";
   const sessions = rows.filter((s) => localDay(new Date(s.started_at)) === day);
   let k = 0;                                                       // stagger for the sections as the memory loads
   const list = (title: string, items: LedgerEvent[], mark: (e: LedgerEvent) => string) => items.length > 0 && (
@@ -444,7 +444,7 @@ function Day({ day, today, rows, off, debriefs, ledger, byProject, digest, line,
     <>
       <section className="an-panel mt-4">
         <p className="an-hud an-xs an-acc">Memory</p>
-        <h2 className="an-glitch mt-1.5 text-[18px] leading-snug font-semibold">{digest?.title || line || (off ? "Disconnected" : day === today ? "Nothing yet today" : "Nothing recorded")}</h2>
+        <h2 className="an-glitch mt-1.5 text-[18px] leading-snug font-semibold">{digest?.title || line || (off ? "Disconnected from matrix" : day === today ? "Nothing yet today" : "Nothing recorded")}</h2>
         {digest?.story && <p className="mt-1.5 text-[14.5px] leading-relaxed text-foreground/85">{digest.story}</p>}
         <p className="an-hud an-xs an-mute mt-2">{secs >= 60 ? formatDuration(secs) : "No time tracked"} · {state}</p>
         {strip.blocks.length > 0 && (

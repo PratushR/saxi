@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { describe, expect, it } from "vitest";
 import { addDays, localDay } from "@/lib/time";
+import { periodKey } from "@/lib/timeline";
 import { pullTimeline } from "./timeline";
 
 // A fake database: each table answers its rows (or, after maybeSingle, its one row).
@@ -36,4 +37,15 @@ describe("the Timeline's words and Reps' counts", () => {
       need: true, ledger: ["done: Shipped the reps route", "note: Call the bank"], practice: ["Affirmations: 108 reps"],
     });
   });
+});
+
+it("a week gets its own done, win and decision lines, and no notes or Reps counts", async () => {
+  const day = addDays(localDay(), -1);
+  const event = (type: string, text: string, extra = {}) => ({ occurred_on: day, type, text, project_id: null, source: "debrief", external_ref: null, ...extra });
+  const pull = await pullTimeline(fake({
+    projects: [{ id: "p1", name: "Northwind" }],
+    events: [event("done", "Sent the offer", { project_id: "p1" }), event("note", "Call the bank"), event("decision", "One offer until March"),
+      event("note", "Affirmations: 50 reps", { source: "system", external_ref: "reps:affirmations" })],
+  }, { entries: { entry_day: day } }), "u1");
+  expect(pull.week.find((w) => w.period === periodKey("week", day))?.ledger).toEqual(["done: Sent the offer [Northwind]", "decision: One offer until March"]);
 });
