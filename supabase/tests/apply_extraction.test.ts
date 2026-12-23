@@ -263,13 +263,16 @@ describe.skipIf(!hasDb)("apply_extraction", { timeout: 30_000 }, () => {
     }]);
   });
 
-  it("three new picks take a later day: its old ones go, no task is there twice, a fourth gets the day as its date", async () => {
+  it("three new picks take a later day: no task is there twice, and a fourth or an old one without a place gets the day as its date", async () => {
     const day = "2099-02-01";
     const [old, a, b] = [await task("zz later, old"), await task("zz later a"), await task("zz later b")];
+    const promised = await task("zz later, promised", { kind: "commitment", due_date: "2099-03-01" });
     const [c, d] = [await task("zz later c"), await task("zz later d")];
-    await run(pick(old, day));
+    await run(pick(old, day), pick(promised, day));
     const entry = await run(pick(a, day), pick(b, day), pick(a, day), pick(c, day), pick(d, day));
     expect(await picks(day)).toEqual([[1, a], [2, b], [3, c]]);
+    expect(await row(old)).toMatchObject({ due_date: day, first_due_date: day, times_pushed: 0 });
+    expect((await row(promised)).due_date).toBe("2099-03-01");
     expect(await row(d)).toMatchObject({ due_date: day, first_due_date: day, times_pushed: 0 });
     expect(await logged(entry)).toEqual([]);
   });
@@ -329,7 +332,19 @@ describe.skipIf(!hasDb)("apply_extraction", { timeout: 30_000 }, () => {
     expect(await picks("2000-02-04")).toHaveLength(2);
   });
 
-  it("a pick's text goes into the task's details, and nothing there is lost or doubled", async () => {
+  it("a new task with the words of one made since the debrief was said is that one; an older one, a promise or another project's stays its own", async () => {
+    const title = "zz email video", older = await task("zz older", { started_at: "2000-01-01T10:00:00Z" });
+    const [first, second] = [await newEntry(), await newEntry()];                 // both said before either is applied
+    expect((await apply(first, [op({ op: "create_item", title }), op({ op: "plan_today", title, occurred_on: "2000-02-15" })])).error).toBeNull();
+    expect((await apply(second, [op({ op: "create_item", title: "ZZ email video ", due_date: "2000-03-01" }), op({ op: "plan_today", title: "ZZ email video ", text: "1. hook", occurred_on: "2000-02-15" }),
+      op({ op: "create_item", title: "zz older" }), op({ op: "create_item", title, kind: "commitment", committed_to: "Sam" })])).error).toBeNull();
+    const { data } = await admin.from("items").select("title, kind, due_date, notes").in("created_from_entry", [first, second]).order("title").order("kind");
+    expect(data).toEqual([{ title, kind: "commitment", due_date: null, notes: null }, { title, kind: "task", due_date: "2000-03-01", notes: "1. hook" }, { title: "zz older", kind: "task", due_date: null, notes: null }]);
+    expect(await picks("2000-02-15")).toHaveLength(1);
+    expect((await row(older)).status).toBe("open");
+  });
+
+  it("a pick's text goes on top of the task's details, and nothing there is lost or doubled", async () => {
     const points = "1. hook\n2. the offer";
     const after = async (notes: string | null, card: Record<string, string>) => {
       const id = await task("zz details", { notes });
@@ -337,7 +352,7 @@ describe.skipIf(!hasDb)("apply_extraction", { timeout: 30_000 }, () => {
       return (await row(id)).notes;
     };
     expect(await after(null, { text: `${points}\n` })).toBe(points);
-    expect(await after("Script: in Drive\n", { text: points })).toBe(`Script: in Drive\n\n${points}`);
+    expect(await after("Script: in Drive\n", { text: points })).toBe(`${points}\n\nScript: in Drive\n`);   // said again, the latest are the ones that count
     expect(await after(`${points}\n3. the end`, { text: points })).toBe(`${points}\n3. the end`);
     expect(await after(null, { text: "ZZ details" })).toBeNull();                              // only the title again
     expect(await after(null, { title: "zz other words", text: "zz other words" })).toBeNull();

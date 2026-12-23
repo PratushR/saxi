@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, doneTasks, dueLabel, needsDecision, openTree, repeatLabel, sections, steps, type Task } from "./tasks";
+import { clock, doneTasks, dueLabel, needsDecision, openTree, repeatLabel, sections, steps, type Order, type Task } from "./tasks";
 
 let n = 0;
 const task = (o: Partial<Task>): Task => ({
@@ -80,6 +80,95 @@ describe("needs a decision: moved 3 times", () => {
     const s = sections([moved], [], today);
     expect(s.decide.map((t) => t.title)).toEqual(["moved"]);
     expect(s.upcoming.map((t) => t.title)).toEqual(["moved"]);
+  });
+});
+
+describe("sections with an order", () => {
+  const today = "2026-10-14";                                                   // a Wednesday
+  const t = (title: string, o: Partial<Task> = {}) => task({ id: title, title, ...o });
+  const video = (title: string, o: Partial<Task> = {}) => t(title, { project_id: "videos", ...o });
+  const goal = (due_date: string, o: Partial<Task> = {}) =>
+    video("order", { kind: "goal", repeat: { every: 1, unit: "week" }, due_date, ...o });
+  const rest = [
+    video("Record video 2", { due_date: "2026-10-12", times_pushed: 4 }),
+    video("Record video 3", { due_date: "2026-10-20", times_pushed: 3 }),
+    video("Record the shorts", { position: 1 }),
+    t("invoice", { project_id: "northwind", due_date: "2026-10-13" }),
+    t("call", { due_date: today }),
+  ];
+  const open = [goal("2026-10-16"), ...rest];
+  const row = (day: string, item_id: string, rank = 1) => ({ day, rank, item_id });
+  const titles = (x: Task[]) => x.map((y) => y.title);
+  const view = (tasks: Task[], picks: string[], order?: Order | null, day = today) => {
+    const s = sections(tasks, picks, day, order);
+    return { decide: titles(s.decide), today: titles(s.today), upcoming: titles(s.upcoming), anytime: titles(s.anytime) };
+  };
+
+  it("without one, or with the switch on and no such goal, nothing changes", () => {
+    const before = { decide: ["Record video 2", "invoice", "Record video 3"], today: ["Record the shorts", "call"], upcoming: ["order", "Record video 3"], anytime: [] };
+    expect(view(open, ["Record the shorts"])).toEqual(before);
+    expect(view(open, ["Record the shorts"], null)).toEqual(before);
+    const { upcoming, ...same } = view(rest, ["Record the shorts"], { picks: [row(today, "Record the shorts")] });
+    expect({ ...same, upcoming: ["order", ...upcoming] }).toEqual(before);
+  });
+  it("the week isn't won: its row, then the piece they do next, moved up from the picks, then the other picks and what's due", () =>
+    expect(view(open, ["invoice", "Record the shorts"], { picks: [row(today, "invoice"), row(today, "Record the shorts", 2)] })).toEqual(
+      { decide: [], today: ["order", "Record the shorts", "invoice", "call"], upcoming: ["Record video 3"], anytime: ["Record video 2"] }));
+  it("a piece that isn't picked today is added, and shows nowhere else", () => {
+    expect(view(open, ["invoice"], { picks: [row("2026-10-13", "Record video 2"), row(today, "invoice")] })).toEqual(
+      { decide: [], today: ["order", "Record video 2", "invoice", "call"], upcoming: ["Record video 3"], anytime: ["Record the shorts"] });
+    expect(view([goal("2026-10-16"), rest[1]], [], { picks: [] })).toEqual({ decide: [], today: ["order", "Record video 3"], upcoming: [], anytime: [] });
+  });
+  it("an outline, a script or an edit is never the piece: picked, it keeps its place among the picks, and with no piece the order's row leads alone", () => {
+    const others = [video("Flesh out the video 2 outline", { due_date: "2026-10-12" }), video("Finalize the script"), video("Edit the shorts", { position: 1 })];
+    const picks = ["invoice", "Flesh out the video 2 outline", "Finalize the script"];
+    const picked = { picks: picks.map((id, i) => row(today, id, i + 1)) };
+    expect(view([...open, ...others], picks, picked).today).toEqual(["order", "Record video 2", ...picks, "call"]);
+    expect(view([goal("2026-10-16"), ...rest.slice(3), ...others], picks, picked)).toEqual({ decide: [], today: ["order", ...picks, "call"], upcoming: [], anytime: ["Edit the shorts"] });
+  });
+  it("a publishing waits in Upcoming for its day and in Anytime for its own recording; then it is the piece", () => {
+    const all = [...open, video("Publish video 1", { due_date: "2026-10-15" }), video("Publish the shorts", { position: 2 })];
+    expect(view(all, [], { picks: [] })).toEqual(
+      { decide: ["invoice"], today: ["order", "Record video 2", "call"], upcoming: ["Publish video 1", "Record video 3"], anytime: ["Record the shorts", "Publish the shorts"] });
+    expect(view(all, [], { picks: [] }, "2026-10-15").today).toEqual(["order", "Publish video 1"]);
+    expect(view(all.filter((x) => x.id !== "Record the shorts"), [], { picks: [] }).today).toEqual(["order", "Publish the shorts", "call"]);
+  });
+  it("a promise in its project keeps asking: past its day, and moved 3 times whatever its day; as the piece it leads Today and isn't asked about", () => {
+    const promise = (title: string, o: Partial<Task>) => video(title, { kind: "commitment", committed_to: "Sam", ...o });
+    const promises = [promise("Send Sam the video", { due_date: "2026-10-12" }), promise("Send Sam the plan", { due_date: "2026-10-21", times_pushed: 3 }), promise("Call Sam", { times_pushed: 3 })];
+    expect(view([...open, ...promises], ["invoice"], { picks: [row(today, "invoice")] })).toEqual({
+      decide: ["Send Sam the video", "Send Sam the plan", "Call Sam"], today: ["order", "Record video 2", "invoice", "call"],
+      upcoming: ["Record video 3", "Send Sam the plan"], anytime: ["Call Sam", "Record the shorts"] });
+    const piece = [goal("2026-10-16"), promise("Publish Sam's video", { due_date: "2026-10-13" })];
+    expect(view(piece, [], { picks: [] })).toEqual({ decide: [], today: ["order", "Publish Sam's video"], upcoming: [], anytime: [] });
+    expect(view(piece, ["Publish Sam's video"], { picks: [row(today, "Publish Sam's video")] })).toEqual({ decide: [], today: ["order", "Publish Sam's video"], upcoming: [], anytime: [] });
+  });
+  it.each([["on time", "2026-10-16"], ["days late", "2026-10-09"]])("ticked %s, it leaves Today at once and stays away when the copy for the week after comes; its work still never asks", (_, due) => {
+    const ticked = goal(due, { id: "ticked", status: "done", completed_at: "2026-10-14T08:00:00Z" });
+    const won = { decide: [], today: ["invoice", "call"], upcoming: ["Record video 3"], anytime: ["Record video 2", "Record the shorts"] };
+    const picks = { picks: [row(today, "invoice")] };
+    expect(view([ticked, ...rest], ["invoice"], picks)).toEqual(won);                              // before the reload: no copy yet
+    expect(view([ticked, goal("2026-10-23"), ...rest], ["invoice"], picks)).toEqual({ ...won, upcoming: ["Record video 3", "order"] });
+  });
+  it("a piece they have begun stays the one: its picked step done, it doesn't give way to another", () => {
+    const step = (o: Partial<Task>) => video("Set up the light", { parent_id: "Record the shorts", ...o });
+    const picks = { picks: [row(today, "Set up the light")] };
+    for (const o of [{}, { status: "done" as const, completed_at: "2026-10-14T08:00:00Z" }])
+      expect(view([...open, step(o)], ["Set up the light"], picks).today.slice(0, 2)).toEqual(["order", "Record the shorts"]);
+  });
+  it("follows an untick and a pick at once, before the reload brings the new rows", () => {
+    const picks = [row(today, "Record the shorts")];
+    expect(view([...open, goal("2026-10-23", { id: "copy", title: "copy" })], ["Record the shorts"], { picks })).toEqual(
+      { decide: ["invoice"], today: ["order", "Record the shorts", "call"], upcoming: ["Record video 3", "copy"], anytime: ["Record video 2"] });
+    expect(view(open, ["Record video 2"], { picks }).today).toEqual(["order", "Record video 2", "call"]);       // picked just now, instead of the shorts
+    expect(view(open.map((x) => (x.id === "Record the shorts" ? { ...x, status: "done" } : x)), ["Record the shorts"], { picks }).today).toEqual(["order", "Record video 2", "call"]);
+  });
+  it("last week's order, never ticked, still leads and never needs a decision", () =>
+    expect(view([goal("2026-10-09", { times_pushed: 5 })], [], { picks: [] })).toEqual({ decide: [], today: ["order"], upcoming: [], anytime: [] }));
+  it("a step of its work is never the piece: picked, it keeps its place; on its own past its day, it waits in Anytime", () => {
+    const steps = [video("Record the hook", { parent_id: "Record the shorts" }), video("old step", { parent_id: "Record video 1", due_date: "2026-10-12" })];
+    expect(view([goal("2026-10-16"), rest[2], ...steps, rest[3]], ["invoice", "Record the hook"], { picks: [row(today, "invoice"), row(today, "Record the hook", 2)] })).toEqual(
+      { decide: [], today: ["order", "Record the shorts", "invoice", "Record the hook"], upcoming: [], anytime: ["old step"] });
   });
 });
 

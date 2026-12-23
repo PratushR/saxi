@@ -1,5 +1,6 @@
 // Tasks as the app sees them: Sakshi's items. Lists are projects; "My Tasks" is items with no project.
 // Pure and client-safe.
+import { isWon, nextPiece, orderOf, type PickRow } from "@/lib/order";
 import { dayLabel, daysBetween, localDay, weekStart } from "@/lib/time";
 
 export type Repeat = { every: number; unit: "day" | "week" | "month" | "year" };
@@ -67,14 +68,19 @@ export function doneTasks(tasks: Task[], list: string | null): Task[] {
 }
 
 export type Sections = { decide: Task[]; today: Task[]; upcoming: Task[]; anytime: Task[]; doneToday: Task[]; doneThisWeek: number };
+/** What putting the order first takes (lib/order.ts): the last 14 days' picks. Null while the switch is off (settings.order_on). */
+export type Order = { picks: PickRow[] };
 
 /**
  * All tasks, by when: Needs a decision (needsDecision: its day has passed, or it moved 3 times), Today (the day's picks
  * in their order, then what's due today), Upcoming (dated, soonest first), Anytime (no date, newest first), and what
  * got done. A task moved 3 times keeps its place in Upcoming too. Subtasks live inside their task, unless that task
  * isn't open or the subtask itself is a pick.
+ * With an order: until this week's is ticked, Today begins with its row, then the piece of its work that is next (a
+ * recording or a publishing; without one its row leads alone). Work in its project never needs a decision: past its day
+ * it waits in Anytime. A promise there keeps asking, also as that piece, unless it is a pick.
  */
-export function sections(tasks: Task[], picks: string[], today: string): Sections {
+export function sections(tasks: Task[], picks: string[], today: string, order: Order | null = null): Sections {
   const open = tasks.filter((t) => t.status === "open");
   const ids = new Set(open.map((t) => t.id));
   const picked = new Set(picks);
@@ -82,15 +88,26 @@ export function sections(tasks: Task[], picks: string[], today: string): Section
   const byDate = compareTasks("date");
   const done = tasks.filter((t) => t.status === "done" && t.completed_at);
   const doneOn = (t: Task) => localDay(new Date(t.completed_at!));
+  const doneToday = done.filter((t) => doneOn(t) === today).sort((a, b) => b.completed_at!.localeCompare(a.completed_at!));
+
+  // Next week's copy comes with the reload after a tick: until then the one just ticked says which project it is.
+  const goal = order ? orderOf(open) ?? orderOf(doneToday.map((t): Task => ({ ...t, status: "open" }))) : null;
+  const lead = goal && ids.has(goal.id) && !isWon(goal, today) ? goal : null;
+  // Today's picks as they are on the screen, so a new pick counts before the reload too.
+  const recent = [...(order?.picks ?? []).filter((p) => p.day < today), ...picks.map((item_id, i) => ({ day: today, rank: i + 1, item_id }))];
+  const first = [lead, lead && nextPiece(tasks, lead, recent, today)].flatMap((t) => (t ? [t.id] : []));
+  const front = [...first, ...picks.filter((id) => !first.includes(id))];
+  const rest = tops.filter((t) => !first.includes(t.id));
+  const quiet = (t: Task) => goal !== null && t.kind !== "commitment" && t.project_id === goal.project_id;
   return {
-    decide: tops.filter((t) => needsDecision(t, today)).sort(byDate),
+    decide: rest.filter((t) => needsDecision(t, today) && !quiet(t)).sort(byDate),
     today: [
-      ...picks.map((id) => open.find((t) => t.id === id)).filter((t): t is Task => !!t),
-      ...tops.filter((t) => t.due_date === today).sort(byDate),
+      ...front.map((id) => open.find((t) => t.id === id)).filter((t): t is Task => !!t),
+      ...rest.filter((t) => t.due_date === today).sort(byDate),
     ],
-    upcoming: tops.filter((t) => t.due_date !== null && t.due_date > today).sort(byDate),
-    anytime: tops.filter((t) => t.due_date === null).sort(compareTasks("mine")),
-    doneToday: done.filter((t) => doneOn(t) === today).sort((a, b) => b.completed_at!.localeCompare(a.completed_at!)),
+    upcoming: rest.filter((t) => t.due_date !== null && t.due_date > today).sort(byDate),
+    anytime: rest.filter((t) => t.due_date === null || (t.due_date < today && quiet(t))).sort(compareTasks("mine")),
+    doneToday,
     doneThisWeek: done.filter((t) => doneOn(t) >= weekStart(today)).length,
   };
 }

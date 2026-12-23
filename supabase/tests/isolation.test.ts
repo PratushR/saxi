@@ -6,7 +6,7 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAdminClient, getOwnerId } from "@/lib/supabase/admin";
 import { asUser, currentUser, withUser } from "@/lib/request-user";
-import { localDay, setZoneSource } from "@/lib/time";
+import { addDays, localDay, setZoneSource } from "@/lib/time";
 import { AccessEndedError, AiPausedError, spend } from "@/lib/usage";
 
 try { process.loadEnvFile(".env"); } catch { /* no .env: suite is skipped */ }
@@ -204,6 +204,38 @@ describe.skipIf(!hasDb)("two users", () => {
     const ok = await ny.client.from("profiles").update({ display_name: "Alex" }).eq("user_id", ny.id).select("display_name");
     expect(ok.data?.[0]?.display_name).toBe("Alex");
     expect((await ny.client.from("profiles").update({ user_id: london.id }).eq("user_id", ny.id)).error).not.toBeNull();
+  });
+
+  it("the order (settings.order_on) is off for a new account and theirs to switch on; only then a weekly goal finished late is done for that week", async () => {
+    // Due Friday 29 January 2027, finished on a Mon, Thu, Sun, then Mon, Tue, Fri, Sun.
+    const days = ["2027-01-25", "2027-01-28", "2027-01-31", "2027-02-01", "2027-02-02", "2027-02-05", "2027-02-07"];
+    const next = async (p: Record<string, unknown>, today: string, done = today) => (await ny.client.rpc("next_due", {
+      p_item: { user_id: ny.id, project_id: crypto.randomUUID(), kind: "goal", due_date: "2027-01-29", repeat: { every: 1, unit: "week" }, ...p }, p_today: today, p_done: done,
+    })).data;
+    const all = (p: Record<string, unknown> = {}) => Promise.all(days.map((d) => next(p, d)));
+    const plain = ["2027-02-05", "2027-02-05", "2027-02-05", "2027-02-05", "2027-02-05", "2027-02-05", "2027-02-12"];
+
+    expect((await ny.client.from("settings").select("order_on").single()).data?.order_on).toBe(false);
+    expect(await all()).toEqual(plain);
+    const on = await ny.client.from("settings").update({ order_on: true }).eq("user_id", ny.id).select("order_on").single();
+    expect(on.data?.order_on).toBe(true);
+    expect(await all()).toEqual(["2027-02-05", "2027-02-05", "2027-02-05", "2027-02-05", "2027-02-12", "2027-02-12", "2027-02-12"]);
+    for (const other of [{ kind: "task" }, { project_id: null }, { user_id: london.id }]) expect(await all(other)).toEqual(plain);
+    expect(await next({}, "2027-02-02", "2027-02-01")).toBe("2027-02-05");   // said on Monday, applied on Tuesday
+
+    // Said a week ago and applied only today, it was that week's: this week's is still to come.
+    const today = (await admin.rpc("user_today", { p_user: ny.id })).data as string, before = addDays(today, -7);
+    const { data: list } = await admin.from("projects").insert({ user_id: ny.id, name: "zz order" }).select("id").single();
+    const { data: order } = await admin.from("items").insert({
+      user_id: ny.id, project_id: list!.id, title: "zz order", kind: "goal", due_date: before, repeat: { every: 1, unit: "week" }, source: "manual",
+    }).select("id").single();
+    const { data: entry } = await admin.from("entries").insert({
+      user_id: ny.id, kind: "quick", source: "text", transcript: "test", status: "needs_review", entry_day: before,
+    }).select("id").single();
+    expect((await ny.client.rpc("apply_extraction", { p_entry_id: entry!.id, p_ops: [{ op: "complete_item", item_id: order!.id }] })).error).toBeNull();
+    const { data: copies } = await admin.from("items").select("due_date").eq("project_id", list!.id).eq("status", "open");
+    expect(copies).toEqual([{ due_date: today }]);
+    expect((await createClient(URL, ANON, { auth: { persistSession: false } }).rpc("next_due", { p_item: {}, p_today: days[0], p_done: days[0] })).error).not.toBeNull();
   });
 
   it("can't change the owner's rows", async () => {

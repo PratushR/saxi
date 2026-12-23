@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createAdminClient, getOwnerId } from "@/lib/supabase/admin";
 import { signInAsOwner } from "./sign-in";
-import { dayOfWeek, localDay } from "@/lib/time";
+import { dayOfWeek } from "@/lib/time";
 
 try { process.loadEnvFile(".env"); } catch { /* no .env: suite is skipped */ }
 const hasDb = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -97,7 +97,7 @@ describe.skipIf(!hasDb)("tasks", { timeout: 30_000 }, () => {
     const t = await create({ title: "zz daily", due_date: "2000-01-01", repeat: { every: 1, unit: "day" } });
     await update(t.id, { status: "done" });
     const { data } = await admin.from("items").select("due_date, status").eq("user_id", userId).eq("title", "zz daily").eq("status", "open");
-    expect(data).toEqual([{ due_date: localDay(), status: "open" }]);
+    expect(data).toEqual([{ due_date: (await admin.rpc("user_today", { p_user: userId })).data, status: "open" }]);   // their own day: a new database's owner lives in UTC
   });
 
   const weekly = { due_date: "2000-01-07", repeat: { every: 1, unit: "week" } };
@@ -201,6 +201,18 @@ describe.skipIf(!hasDb)("tasks", { timeout: 30_000 }, () => {
     const back = await update(t.id, { status: "restore" });
     expect(back.status).toBe("open");
     expect(await events(t.id)).toEqual(["created"]);
+  });
+
+  it("the steps that went with a deleted task come back with it; one deleted before stays deleted, one done stays done", async () => {
+    const parent = await create({ title: "zz delete with steps" });
+    const [a, b, c] = [await create({ title: "zz step a", parent_id: parent.id }), await create({ title: "zz step b", parent_id: parent.id }), await create({ title: "zz step c", parent_id: parent.id })];
+    await update(b.id, { status: "dropped" });
+    await update(c.id, { status: "done" });
+    const statuses = async () => (await admin.from("items").select("status").in("id", [a.id, b.id, c.id]).order("title")).data?.map((s) => s.status);
+    await update(parent.id, { status: "dropped" });
+    expect(await statuses()).toEqual(["dropped", "dropped", "done"]);
+    await update(parent.id, { status: "restore" });
+    expect(await statuses()).toEqual(["open", "dropped", "done"]);
   });
 
   it("saves 'my order' in one call", async () => {

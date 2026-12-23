@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
+import { billingMode } from "@/lib/billing/dodo";
 import { listIntegrations } from "@/lib/integrations";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getUserId } from "@/lib/supabase/server";
+import { currentUser } from "@/lib/request-user";
 import { JOBS } from "@/lib/tick/run";
 import { oops } from "@/lib/oops";
 
-const COLUMNS = "timezone, morning_brief_at, debrief_nudge_at, weekly_review_dow, weekly_review_at, auto_apply_high_confidence, audio_retention_days, stale_after_days, tracking_seen_at, tracking_device, disconnect_days, sort_day, brief, brief_at, breaks_on, break_after_min, break_min, about";
+const COLUMNS = "timezone, morning_brief_at, debrief_nudge_at, weekly_review_dow, weekly_review_at, auto_apply_high_confidence, audio_retention_days, stale_after_days, tracking_seen_at, tracking_device, disconnect_days, sort_day, brief, brief_at, breaks_on, break_after_min, break_min, about, order_on";
 
 /**
  * Everything Settings shows: the nudge times and other choices, each feed's health (never its secret), the devices
@@ -34,6 +36,7 @@ export async function GET() {
   });
   return Response.json({
     settings: settings.data,
+    owner: Boolean(currentUser()?.owner) && billingMode() !== "off",   // off: a copy someone else runs, and the order speaks of videos                      // who is offered the switch for the order (order_on)
     // A device is named by a hash of its endpoint: enough to tell "this phone" apart, without sending the endpoint around.
     devices: (devices.data ?? []).map((d) => ({ id: createHash("sha256").update(d.endpoint).digest("hex").slice(0, 16), device: d.device, created_at: d.created_at, last_sent_at: d.last_sent_at })),
     feeds: feeds.map((f) => ({ provider: f.provider, fails: f.fails, error: f.error, last_synced_at: f.last_synced_at, meta: publicMeta(f.provider, f.meta) })),
@@ -69,6 +72,7 @@ const Patch = z.strictObject({
   disconnect_days: z.array(z.number().int().min(0).max(6)).max(7).transform((d) => [...new Set(d)].sort()).optional(),
   sort_day: z.number().int().min(0).max(6).optional(),
   about: z.string().max(1000).optional(),
+  order_on: z.boolean().optional(),                            // their weekly goal comes first (lib/order.ts)
 });
 
 /** Changes some of the choices; a null time switches that nudge off. */

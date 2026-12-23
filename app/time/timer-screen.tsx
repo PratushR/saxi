@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { PlayIcon, PlusIcon } from "lucide-react";
+import { orderOf } from "@/lib/order";
 import { clock, sections, type Task } from "@/lib/tasks";
 import { dayStart, formatClock, formatDuration, localDay, timeOfDay } from "@/lib/time";
 import { dayStrip, projectSlots, secondsPerDay, sessionSeconds, slotColor, type Session } from "@/lib/timer/session";
@@ -29,14 +30,18 @@ type StartOn = { task: Task; pick: boolean; project: string | null };
 // note, 2 Nov). Only ever set in the browser.
 let lastStartOn: StartOn[] = [];
 
-/** Today's picks, then what's due today, 3 at most; null offline. Also run when the app opens (app-boot.tsx). */
+/**
+ * Today's picks, then what's due today, 3 at most; null offline. Also run when the app opens (app-boot.tsx). With an
+ * order, the next piece of its work comes first; its own row is a goal, nothing to start a timer on.
+ */
 export async function fetchStartOn(): Promise<StartOn[] | null> {
   const r = await fetch("/api/tasks", { cache: "no-store" });
   if (!r.ok) return null;
   const d = await r.json();
   const names = new Map<string, string>(d.lists.map((l: { id: string; name: string }) => [l.id, l.name]));
   const picks = new Set<string>(d.picks);
-  return lastStartOn = sections(d.tasks, d.picks, localDay()).today.slice(0, 3)
+  const goal = d.order && orderOf(d.tasks as Task[]);
+  return lastStartOn = sections(d.tasks, d.picks, localDay(), d.order).today.filter((task) => task.id !== goal?.id).slice(0, 3)
     .map((task) => ({ task, pick: picks.has(task.id), project: task.project_id ? names.get(task.project_id) ?? null : null }));
 }
 
@@ -162,10 +167,10 @@ export function TimerScreen() {
         <section className="flex flex-col">
           <div className="flex items-baseline justify-between pb-1">
             <h2 className="font-semibold">Start on</h2>
-            <span className="text-xs text-muted-foreground">{startOn.some((r) => r.pick) ? "today's picks" : "due today"}</span>
+            <span className="text-xs text-muted-foreground">{startOn.some((r) => r.pick) ? "today's picks" : startOn.every((r) => r.task.due_date === today) && "due today"}</span>
           </div>
           {startOn.map(({ task, pick, project }) => {
-            const meta = [pick ? null : "Today", project, task.due_time && clock(task.due_time)].filter(Boolean).join(" · ");
+            const meta = [!pick && task.due_date === today && "Today", project, (pick || task.due_date === today) && task.due_time && clock(task.due_time)].filter(Boolean).join(" · ");
             return (
               <button key={task.id} type="button" disabled={t.pending} onClick={() => void t.start(task.id)}
                 aria-label={`Start the timer on “${task.title}”`}

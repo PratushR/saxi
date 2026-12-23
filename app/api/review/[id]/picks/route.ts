@@ -38,5 +38,10 @@ export async function POST(_request: Request, ctx: RouteContext<"/api/review/[id
   if (error) return oops("review/[id]/picks", error);
   const rest = await supabase.from("focus").delete().eq("day", day).gt("rank", picks.length);
   if (rest.error) return oops("review/[id]/picks", rest.error);
+  const left = made.filter((x) => open.includes(x) && !picks.includes(x));
+  if (left.length) {
+    const dated = await supabase.from("items").update({ due_date: day }).in("id", left).or(`due_date.is.null,due_date.lt.${day}`);
+    if (dated.error) return oops("review/[id]/picks", dated.error);
+  }
   return Response.json({ day, picks });
 }

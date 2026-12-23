@@ -203,8 +203,8 @@ export function TasksScreen() {
 
   // A ticked task stays a moment where it was, struck through, before it joins the done pile.
   const shown = ticking.size ? t.tasks.map((x) => (ticking.has(x.id) ? { ...x, status: "open" as const } : x)) : t.tasks;
-  const all = sections(shown, t.picks, today);
-  const real = sections(t.tasks, t.picks, today);
+  const all = sections(shown, t.picks, today, t.order);
+  const real = sections(t.tasks, t.picks, today, t.order);
   const names = new Map(t.lists.map((l) => [l.id, l.name]));
   const list = view === "all" ? undefined : view === "mine" ? null : view;
   const listName = view === "all" ? "Tasks" : view === "mine" ? "My Tasks" : names.get(view) ?? "List";
@@ -233,7 +233,8 @@ export function TasksScreen() {
       say({ text: `Added ${r.tasks.length} tasks`, action: { label: "Undo", run: () => r.tasks.forEach((x) => void t.update(x, { status: "dropped" })) } });
     } else {
       const x = r.tasks[0];
-      const where = [x.due_date ? dueLabel(x, today)!.text : list === undefined ? "Anytime" : null, list === undefined && x.project_id ? names.get(x.project_id) : null]
+      const step = sections([x, ...t.tasks], t.picks, today, t.order).today.some((y) => y.id === x.id);
+      const where = [x.due_date ? dueLabel(x, today)!.text : list === undefined ? (step ? "Today" : "Anytime") : null, list === undefined && x.project_id ? names.get(x.project_id) : null]
         .filter(Boolean).join(" · ");
       say({ text: r.understood ? `Added${where ? ` · ${where}` : ""}` : "Added as typed", action: { label: "Change", run: () => setOpen(x.id) } });
     }
@@ -305,14 +306,14 @@ export function TasksScreen() {
           ) : (
             <>
               <Section title="Today" count={all.today.length || undefined}>
-                {all.today.length ? all.today.map((x) => row(x, { day: false })) : (
+                {all.today.length ? all.today.map((x) => row(x, { day: t.order !== null && (x.due_date ?? "") > today })) : (
                   <p className="py-2 text-sm text-muted-foreground">Nothing picked for today. Open a task to pick it, or say tomorrow&apos;s 3 in tonight&apos;s debrief.</p>
                 )}
               </Section>
               <TodayMeetings d={day} />
               {all.upcoming.length > 0 && <Section title="Upcoming">{all.upcoming.map((x) => row(x))}</Section>}
               {all.anytime.length > 0 && (
-                <Section title="Anytime" count={all.anytime.length} hint="no date">
+                <Section title="Anytime" count={all.anytime.length} hint={all.anytime.every((x) => !x.due_date) && "no date"}>
                   {anytime.map((x) => row(x))}
                   {all.anytime.length > ANYTIME_SHOWN && (
                     <button type="button" onClick={() => setShowAll(!showAll)} className="py-2 pl-[30px] text-sm font-medium text-brand">

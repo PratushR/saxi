@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { answerRounds, buildUserMessage, noteDigest, type ExtractionContext } from "./context";
-import { Extraction, Op, parseExtraction } from "./schema";
+import { Extraction, ModelOp, Op, parseExtraction } from "./schema";
 
 vi.mock("@/lib/ai/gemini", () => ({ generateJson: vi.fn() }));
 vi.mock("@/lib/ai/claude", () => ({ generateJson: vi.fn() }));
@@ -32,7 +32,7 @@ describe("schema", () => {
   it("matches prompts/extract.v2.schema.json", () => {
     const json = JSON.parse(readFileSync("prompts/extract.v2.schema.json", "utf8"));
     const opJson = json.properties.ops.items;
-    expect(Object.keys(Op.shape).sort()).toEqual([...opJson.required].sort());
+    expect(Object.keys(ModelOp.shape).sort()).toEqual([...opJson.required].sort());
     expect(Object.keys(Extraction.shape).sort()).toEqual([...json.required].sort());
     expect(Op.shape.op.options).toEqual(opJson.properties.op.enum);
     expect(Op.shape.kind.options).toEqual(opJson.properties.kind.enum);
@@ -46,6 +46,12 @@ describe("schema", () => {
 
   it("rejects malformed dates", () => {
     expect(() => parseExtraction(output([op({ due_date: "next Tuesday" })]))).toThrow();
+  });
+
+  it("a card can give its old task a new title, but never the model", () => {
+    const card = op({ op: "reschedule_item", item_id: ITEM, title: "Send the new demo", rename: "Send the new demo" });
+    expect(Extraction.parse(JSON.parse(output([card]))).ops).toEqual([card]);
+    expect(() => parseExtraction(output([card]))).toThrow(/rename/);
   });
 });
 

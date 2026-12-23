@@ -177,6 +177,32 @@ describe("what Tasks saves", () => {
     expect(now().tasks[0].status).toBe("open");
   });
 
+  it("without a connection the change that didn't save is what stays to be read, in plain words", async () => {
+    const { asked, now, list } = await tasks();
+    await asked[0].answer(200, list);
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("Failed to fetch")));
+    void now().update(invoice, { status: "done" });
+    await settle();
+    now();                                                       // the reload it asked for, which gets through no better
+    await settle();
+    expect(now().error).toBe("That change didn't save. No connection right now.");
+  });
+
+  it("an answer that was asked for before a tick doesn't bring the task back while the tick is on its way", async () => {
+    const { asked, now, list } = await tasks();
+    await asked[0].answer(200, list);
+    document.dispatchEvent(new Event("visibilitychange"));
+    now();
+    void now().update(invoice, { status: "done" });
+    await settle();
+    await asked[1].answer(200, list);
+    expect(now().tasks.map((t) => t.status)).toEqual(["done", "open"]);
+    await asked[2].answer(200, { task: { ...invoice, status: "done" } });
+    now();
+    await asked[3].answer(200, { ...list, tasks: [{ ...invoice, title: "Send it" }, bank] });
+    expect(now().tasks[0].title).toBe("Send it");                // the change has landed: the server's word counts again
+  });
+
   it("an Undo waits for its tick to arrive, so the last tap wins; another task doesn't wait", async () => {
     const { asked, now, list } = await tasks();
     await asked[0].answer(200, list);

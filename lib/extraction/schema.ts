@@ -1,4 +1,4 @@
-// Zod mirror of prompts/extract.v2.schema.json (extract.test.ts keeps the two in sync).
+// Zod mirror of prompts/extract.v2.schema.json (extract.test.ts keeps the two in sync), and the one field code adds.
 import { z } from "zod";
 
 export const OP_TYPES = [
@@ -27,7 +27,10 @@ export const Op = z.strictObject({
   reopen_if: z.string(),
   confidence: z.enum(CONFIDENCE),
   evidence: z.string(),
+  rename: z.string().optional(),                               // the title its old task takes; only matchSameWork writes it
 });
+/** A card as the model may write it: without `rename`, which is refused like any field it wasn't asked for. */
+export const ModelOp = Op.omit({ rename: true });
 
 export const Extraction = z.strictObject({
   entry_day: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
@@ -54,5 +57,5 @@ export function parseExtraction(text: string): Extraction {
       if (typeof op?.[key] === "string") op[key] = op[key].trim().toLowerCase();
     }
   }
-  return Extraction.parse(json);
+  return Extraction.extend({ ops: z.array(ModelOp) }).parse(json);
 }

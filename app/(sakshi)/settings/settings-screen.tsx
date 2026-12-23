@@ -25,8 +25,9 @@ type Data = {
     morning_brief_at: string | null; debrief_nudge_at: string | null; weekly_review_dow: number | null; weekly_review_at: string | null;
     auto_apply_high_confidence: boolean; audio_retention_days: number | null; stale_after_days: number;
     tracking_seen_at: string | null; tracking_device: string | null; disconnect_days: number[]; sort_day: number; brief: string | null; brief_at: string | null;
-    breaks_on: boolean; break_after_min: number; break_min: number; about: string;
+    breaks_on: boolean; break_after_min: number; break_min: number; about: string; order_on: boolean;
   };
+  owner: boolean;
   devices: { id: string; device: string | null; created_at: string; last_sent_at: string | null }[];
   feeds: { provider: "calendar" | "trello"; fails: number; error: string | null; last_synced_at: string | null; meta: Record<string, unknown> }[];
   jobs: { job: string; last: Run | null; lastError: Run | null }[];
@@ -46,7 +47,7 @@ async function call(url: string, method = "GET", body?: unknown) {
   if (!res.ok) throw new Error(json.error ?? `The server answered ${res.status}`);
   return json;
 }
-const why = (e: unknown) => (e instanceof Error ? e.message : "That didn't go through.");
+const why = (e: unknown) => (e instanceof TypeError ? "No connection right now." : e instanceof Error ? e.message : "That didn't go through.");
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
   return (
@@ -620,6 +621,13 @@ export function SettingsScreen() {
           <Invite />
           <Reviews />
           <Reminders d={d} save={save} onError={setError} onDevices={(devices) => setD((x) => x && { ...x, devices })} />
+          {(d.owner || d.settings.order_on) && (
+            <Section id="order" title="Weekly goal">
+              <Toggle on={d.settings.order_on} label="One order comes first"
+                hint="Your weekly goal leads Tasks, the evening question and the line at your computer."
+                onChange={(on) => void save({ order_on: on })} />
+            </Section>
+          )}
           <Section id="breaks" title="Breaks">
             <Toggle on={d.settings.breaks_on} label="Mindful breaks"
               hint={d.settings.breaks_on ? "A soft bell during a long session: take a break with box breathing, snooze, or skip it." : "Off: no bell during sessions."}
@@ -774,7 +782,7 @@ function Reminders({ d, save, onError, onDevices }: {
           : support === "blocked" ? blocked()
             : here ? `Two a day at most, plus the Sunday review.${d.devices.length > 1 ? ` Also on ${d.devices.length - 1} other device${d.devices.length > 2 ? "s" : ""}.` : ""}`
               : "Two a day at most, plus the Sunday review."} />
-      <NudgeRow label="Morning brief" hint="Only on days with picks, meetings or promises." at={s.morning_brief_at} fallback="08:30" onChange={(at) => void save({ morning_brief_at: at })} />
+      <NudgeRow label="Morning brief" hint={s.order_on ? "" : "Only on days with picks, meetings or promises."} at={s.morning_brief_at} fallback="08:30" onChange={(at) => void save({ morning_brief_at: at })} />
       <NudgeRow label="Evening debrief" hint="Only on days you haven't talked yet." at={s.debrief_nudge_at} fallback="21:30" onChange={(at) => void save({ debrief_nudge_at: at })} />
       <NudgeRow label="Weekly review" hint="The review is ready then, every week." at={s.weekly_review_at} fallback="18:00" onChange={(at) => void save({ weekly_review_at: at })}>
         <select aria-label="Review day" value={s.weekly_review_dow ?? 0} onChange={(e) => void save({ weekly_review_dow: Number(e.target.value) })} className={cn(field, "flex-1")}>

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { Task } from "@/lib/tasks";
+import type { Order, Task } from "@/lib/tasks";
 import { useLoading } from "@/components/corner-mark";
 import { PROJECTS_CHANGED } from "@/components/project-select";
 
@@ -18,18 +18,18 @@ async function call(url: string, init?: RequestInit) {
 }
 const send = (method: string, body: unknown): RequestInit =>
   ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
-const why = (e: unknown) => (e instanceof Error ? e.message : "");
+const why = (e: unknown) => (e instanceof TypeError ? "No connection right now." : e instanceof Error ? e.message : "");   // the browser's own words are "Failed to fetch"
 // Each task's latest change on its way: the next one waits for it, or an Undo could reach the server before its tick.
 const sending = new Map<string, Promise<void>>();
 
 // The last state of the Tasks screen in this tab: opening it again shows that at once while it refreshes, as Keep
 // does (before, it waited ~1 s on the network every time; 2026-10-20). Only ever set in the browser.
-let last: { tasks: Task[]; lists: List[]; picks: string[]; timer: { running: boolean; item_id: string | null } } | null = null;
+let last: { tasks: Task[]; lists: List[]; picks: string[]; order: Order | null; timer: { running: boolean; item_id: string | null } } | null = null;
 /** Called when the app opens (components/app-boot.tsx), so Tasks has its list before it's first tapped. */
 export async function preloadTasks() {
   if (last) return;
   const d = await call("/api/tasks");
-  last ??= { tasks: d.tasks, lists: d.lists, picks: d.picks ?? [], timer: d.timer };
+  last ??= { tasks: d.tasks, lists: d.lists, picks: d.picks ?? [], order: d.order ?? null, timer: d.timer };
 }
 
 /**
@@ -41,9 +41,10 @@ export function useTasks() {
   const [tasks, setTasks] = useState<Task[]>(() => last?.tasks ?? []);
   const [lists, setLists] = useState<List[]>(() => last?.lists ?? []);
   const [picks, setPicks] = useState<string[]>(() => last?.picks ?? []);
+  const [order, setOrder] = useState<Order | null>(() => last?.order ?? null);
   const [timer, setTimer] = useState<{ running: boolean; item_id: string | null }>(() => last?.timer ?? { running: false, item_id: null });
   const [loading, setLoading] = useState(() => !last);
-  useEffect(() => { if (!loading) last = { tasks, lists, picks, timer }; });
+  useEffect(() => { if (!loading) last = { tasks, lists, picks, order, timer }; });
   useLoading(loading);                                  // the corner mark, if this takes longer than 0.3 s
   const [error, setError] = useState<string | null>(null);
 
@@ -54,13 +55,14 @@ export function useTasks() {
     call("/api/tasks")
       .then((d) => {
         if (!current) return;
-        setTasks(d.tasks);
+        setTasks((prev) => d.tasks.map((t: Task) => (sending.has(t.id) ? prev.find((x) => x.id === t.id) ?? t : t)));   // asked for before a change that is still on its way
         setLists(d.lists);
         setPicks(d.picks ?? []);
+        setOrder(d.order ?? null);
         setTimer(d.timer);
         setError((now) => (now?.startsWith("Couldn't load") ? null : now));   // "That change didn't save" stays to be read
       })
-      .catch((e) => current && setError(`Couldn't load your tasks. ${why(e)}`))
+      .catch((e) => current && setError((now) => (now?.includes("didn't save") ? now : `Couldn't load your tasks. ${why(e)}`)))
       .finally(() => current && setLoading(false));
     return () => { current = false; };
   }, [version]);
@@ -94,6 +96,7 @@ export function useTasks() {
       .then((r) => { if (sending.get(task.id) === sent) upsert(r.task); if (changes.status) load(); })   // else a later change shows already
       .catch(fail("That change"));
     sending.set(task.id, sent);
+    void sent.finally(() => { if (sending.get(task.id) === sent) sending.delete(task.id); });
     return sent;
   };
 
@@ -151,7 +154,7 @@ export function useTasks() {
       .catch((e) => setError(`The timer didn't start. ${why(e)}`));
 
   return {
-    tasks, lists, picks, timer, loading, error, setError,
+    tasks, lists, picks, order, timer, loading, error, setError,
     create, update, addFromWords, setPick, breakdown, reorder, createList, renameList, hideList, startTimer,
   };
 }
