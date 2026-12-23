@@ -243,7 +243,9 @@ export default function EntryPage({ params }: { params: Promise<{ id: string }> 
                     </p>
                     {o.text && o.text !== title && (o.op === "create_note" || o.op === "append_to_note"
                       ? <Markdown text={o.text} className="md-compact text-sm" />
-                      : <p className="whitespace-pre-wrap text-sm">{o.text}</p>)}
+                      : o.op === "plan_today" && o.text.includes("\n")        // points, one per line: a wrapped line would look like the next one
+                        ? <ul className="list-disc pl-4 text-sm">{o.text.split("\n").filter((l) => l.trim()).map((l, j) => <li key={j}>{l}</li>)}</ul>
+                        : <p className="whitespace-pre-wrap text-sm">{o.text}</p>)}
                     <div className="flex flex-wrap gap-1">
                       {projectName(o) && <Badge variant="secondary">{projectName(o)}</Badge>}
                       {o.project_id && o.new_project_name && o.new_project_name.toLowerCase() !== projectName(o).toLowerCase() && (

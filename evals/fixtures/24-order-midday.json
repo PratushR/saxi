@@ -1,0 +1,39 @@
+{
+  "name": "The order, a debrief at midday: its piece is today's pick, and the question waits for the evening",
+  "now": "2027-02-03T12:40:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-03",
+    "evening": false
+  },
+  "transcript": "Quick update at lunch. Sent Sam the weekly report this morning, that's done. I'm recording video 2 after lunch. And tomorrow I want to fix the scoring bug for Northwind.",
+  "expect": [
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000001" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-03", "text": "" },
+    { "op": "create_item", "title_like": "scoring", "project_id": "00000000-0000-4000-8000-000000000001" }
+  ],
+  "forbid": [
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-04" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000022" },
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ],
+  "forbid_questions": [
+    "."
+  ]
+}

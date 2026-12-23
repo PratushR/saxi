@@ -4,6 +4,7 @@
 import { briefBlock } from "@/lib/brief";
 import { isChecklist } from "@/lib/notes/model";
 import { calendarBlock, localDay, nowLine, shortDay, timeOfDay } from "@/lib/time";
+import { orderLine } from "./order";
 
 export type EntryKind = "debrief" | "quick" | "catch_up" | "plan" | "review";
 
@@ -17,6 +18,9 @@ export type DaySoFar = {
   notes: { id: string; title: string; made: boolean }[];   // made or edited; their text is in NOTES
 };
 
+/** A piece of the order's work that is theirs to do. `ready`: its points or a script are there, or it only needs publishing. */
+export type OrderPiece = { id: string; title: string; ready: boolean };
+
 export type ExtractionContext = {
   now: Date;
   kind: EntryKind;
@@ -29,6 +33,21 @@ export type ExtractionContext = {
   day?: DaySoFar;
   brief?: string;                                  // Saxi's brief (settings.brief)
   review?: string;                                 // the review he's talking through (kind "review"), as text
+  order?: {                                        // the weekly goal that comes first (lib/order.ts), only for an account that switched it on
+    id: string;                                    // its own row, ticked when they say all of it is out; not among openItems
+    title: string; project: string; project_id: string;
+    piece: OrderPiece | null;                      // the next one; null in a won week, or with nothing there to do
+    rest?: OrderPiece[];                           // the ones after it, in turn
+    empty?: boolean;                               // nothing left to record, nothing waiting to be published: the next video has no task yet
+    won?: boolean;                                 // this week's is ticked: nothing to pick or to ask
+    asked?: boolean;                               // an earlier recording of this evening asked for points already, or says that all of it is out
+    day: string;                                   // what it's for: today when they talk before 17:00 on a weekday, else the next weekday
+    evening: boolean;                              // 17:00 to 04:00, and all of a Saturday or Sunday
+    picked?: string[];                             // the tasks that day holds already
+    recorded?: string[];                           // recordings they ticked in Tasks since the last debrief, by title, that aren't out yet
+    others?: string[];                             // open publishings older than a recording of the same name: another one's
+    late?: boolean;                                // a Monday with last week's still open: "all of it is out" is about that one
+  };
 };
 
 /** How many times Saxi asked and he answered, in a transcript (the answer route appends each round). */
@@ -74,6 +93,7 @@ export function buildUserMessage(ctx: ExtractionContext, transcript: string): st
     `RECENT SUMMARIES:\n${summaries}`,
     dayBlock(ctx.day, ctx.now),
     ...(ctx.review ? [`REVIEW HE IS TALKING THROUGH:\n${ctx.review}`] : []),
+    ...(ctx.order ? [orderLine(ctx.order, ctx.kind)] : []),
     `TRANSCRIPT:\n"""\n${transcript.trim()}\n"""`,
   ].join("\n");
 }

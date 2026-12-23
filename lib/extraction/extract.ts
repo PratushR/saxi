@@ -6,6 +6,7 @@ import { loadJson, personalPrompt } from "@/lib/prompts";
 import { daysBetween, localDay } from "@/lib/time";
 import { buildUserMessage, type ExtractionContext } from "./context";
 import { linkNewPicks, matchNewProjects, snapToExistingProjects, type Dropped } from "./dedupe";
+import { pickText } from "./order";
 import { NEEDS_ITEM, parseExtraction, type Extraction } from "./schema";
 
 export type { Dropped };
@@ -35,6 +36,8 @@ export function keepKnownIds(ext: Extraction, ctx: ExtractionContext): { extract
   const items = new Set(ctx.openItems.map((i) => i.id));
   const projects = new Set(ctx.projects.map((p) => p.id));
   const notes = new Set(ctx.notes.map((n) => n.id));
+  // The order's own row isn't an open item. One card may carry its id: all of this week's is out.
+  const known = (op: Extraction["ops"][number]) => items.has(op.item_id) || (op.op === "complete_item" && op.item_id === ctx.order?.id && !ctx.order.won);
   const dropped: Dropped[] = [];
   const repaired = ext.ops.map((op) => {
     let o = op;
@@ -44,7 +47,7 @@ export function keepKnownIds(ext: Extraction, ctx: ExtractionContext): { extract
   });
   const ops = repaired.filter((op) => {
     const reason =
-      op.item_id && !items.has(op.item_id) ? "unknown item_id"
+      op.item_id && !known(op) ? "unknown item_id"
       : op.project_id && !projects.has(op.project_id) ? "unknown project_id"
       : op.note_id && !notes.has(op.note_id) ? "unknown note_id"
       : NEEDS_ITEM.has(op.op) && !op.item_id ? "missing item_id"
@@ -86,7 +89,7 @@ export async function extract(
 
   const snapped = snapToExistingProjects(closeFinishedItems(extraction.ops), ctx);
   const matched = await matchNewProjects(snapped.ops, ctx);
-  extraction.ops = linkNewPicks(matched.ops);
+  extraction.ops = pickText(linkNewPicks(matched.ops), ctx);
   dropped.push(...snapped.dropped, ...matched.dropped);
 
   return {

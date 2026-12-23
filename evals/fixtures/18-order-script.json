@@ -1,0 +1,49 @@
+{
+  "name": "The order, a script exists: where it is goes into the pick, nothing sends them to read it, and their own three picks all stay",
+  "now": "2027-02-03T21:05:00+05:30",
+  "kind": "plan",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "notes": [
+    { "id": "00000000-0000-4000-a000-000000000011", "title": "Video 2 script", "checklist": false, "text": "Your calendar is lying to you. It shows every meeting and none of the work." }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000023", "title": "Send the January invoice to Northwind", "project": "Northwind GTM pipeline", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Plan for tomorrow. The script for video 2 is done, it's in my notes under Video 2 script, so I can just record it, first thing in the morning. After that the invoice for Northwind, then the deck for Sam, and I call the bank about the card.",
+  "expect": [
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-04", "text_matches": "^Script: .*video 2 script" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000023", "occurred_on": "2027-02-04", "text": "" },
+    { "op": "plan_today", "title_like": "deck", "occurred_on": "2027-02-04", "text": "" },
+    { "op": "plan_today", "title_like": "bank", "occurred_on": "2027-02-04", "text": "" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" },
+    { "op": "create_item", "title_like": "outline", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "create_item", "title_like": "script", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "create_item", "title_like": "edit", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "create_item", "title_like": "review", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "create_item", "title_like": "prepare", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "create_item", "title_like": "video 2" }
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b",
+    "points of"
+  ]
+}

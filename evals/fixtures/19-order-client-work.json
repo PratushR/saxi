@@ -1,0 +1,45 @@
+{
+  "name": "The order beside client work: the client's part as always (their video too), the points said before anyone asked",
+  "now": "2027-02-03T22:15:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000008", "title": "Build the Northwind scoring step", "project": "Northwind GTM pipeline", "due": "2027-02-03", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Long day. I shipped the scoring step for Northwind, the deploy is still pending, I'll do that on Friday. Fixed the rounding bug in the invoices. I promised Sam a demo video of the pipeline by Monday, so I need to record that as well. And we decided to keep two price tiers, because the third one confused people. Oh, and the points for video 2 while I have them: your calendar only shows meetings, plan with two lists, and a ten minute reset on Sundays. Tomorrow I also want to start the deck for Sam.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000008" },
+    { "op": "create_item", "project_id": "00000000-0000-4000-8000-000000000001", "due_date": "2027-02-05" },
+    { "op": "log_done" },
+    { "op": "create_item", "project_id": "00000000-0000-4000-8000-000000000001", "kind": "commitment", "due_date": "2027-02-08" },
+    { "op": "log_decision" },
+    { "op": "create_item", "title_like": "deck" },
+    { "op": "plan_today", "title_like": "deck", "occurred_on": "2027-02-04", "text": "" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-04", "text_matches": "calendar[^]*\\n[^]*two lists[^]*\\n[^]*Sunday" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000022" }
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b",
+    "points of"
+  ]
+}

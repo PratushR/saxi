@@ -1,0 +1,41 @@
+{
+  "name": "The order, they plan a piece of their own instead and say its points: a new \"Record …\" task, picked with its points",
+  "now": "2027-02-03T20:50:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Decent day. Finished the January report for Northwind and sent it over. Tomorrow I'd rather record a new one, about email, instead of video 2. The points are: your inbox is somebody else's to-do list, I open it twice a day, and I never start a morning with it.",
+  "expect": [
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000001" },
+    { "op": "create_item", "title_like": "record", "project_id": "00000000-0000-4000-8000-000000000009" },
+    { "op": "plan_today", "title_like": "email", "occurred_on": "2027-02-04", "text_matches": "inbox[^]*\\n[^]*twice[^]*\\n[^]*morning" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000022" },
+    { "op": "drop_item" }
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b",
+    "points of"
+  ]
+}

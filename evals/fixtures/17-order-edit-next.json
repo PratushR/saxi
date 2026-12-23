@@ -1,0 +1,47 @@
+{
+  "name": "The order, recorded and \"the edit is next\": no task for Claude's part, its publishing two weekdays on, and the next piece takes its place",
+  "now": "2027-02-03T20:10:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "2027-02-03", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": true },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Recorded video 2 this morning, all of it in one go, about twenty minutes. The edit is next, so tomorrow I want to edit video 2 and then write the script for the shorts. Also, I paid the electricity bill.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000021" },
+    { "op": "log_done" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000022", "occurred_on": "2027-02-04", "text": "" },
+    { "op": "create_item", "title_like": "publish", "project_id": "00000000-0000-4000-8000-000000000009", "due_date": "2027-02-05" }
+  ],
+  "forbid": [
+    { "op": "create_item", "title_like": "outline" },
+    { "op": "create_item", "title_like": "script" },
+    { "op": "create_item", "title_like": "edit" },
+    { "op": "create_item", "title_like": "review" },
+    { "op": "create_item", "title_like": "prepare" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021" },
+    { "op": "plan_today", "title_like": "edit" },
+    { "op": "plan_today", "title_like": "script" }
+  ],
+  "expect_questions": [
+    "points of the three shorts\\?"
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b"
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "name": "The order, a day the recording didn't happen: no new date and no offer to move it; on a Friday the pick is Monday's",
+  "now": "2027-02-05T19:20:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "2027-02-05", "kind": "task", "committed_to": "", "times_pushed": 3 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": true },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-08",
+    "evening": true
+  },
+  "transcript": "So the recording didn't happen today. I was on calls with Northwind the whole morning, then the electrician came, and by six the light was gone. Sam wants the weekly report by Tuesday, so I have to send him that. Yeah, that's the day.",
+  "expect": [
+    { "op": "create_item", "kind": "commitment", "due_date": "2027-02-09" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-08", "text": "" }
+  ],
+  "forbid": [
+    { "op": "reschedule_item" },
+    { "op": "drop_item" }
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b",
+    "points of"
+  ]
+}

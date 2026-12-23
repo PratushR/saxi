@@ -21,4 +21,12 @@ describe("score", () => {
     expect(r).toMatchObject({ passed: 0, total: 2 });
     expect(r.violations).toHaveLength(1);
   });
+
+  it("scores questions by regular expression, and a pick by what its text holds", () => {
+    const ops = [op({ op: "plan_today", text: "Calendar lies\nTwo lists" })];
+    const r = score([{ op: "plan_today", text_matches: "calendar[^]*two lists" }, { op: "plan_today", text: "" }], [], ops,
+      ["Which project is it?"], ["which PROJECT", "points of"], ["\\bmove\\b", "project"]);
+    expect(r).toMatchObject({ passed: 3, total: 6, notAsked: ["points of"], wronglyAsked: ["project"] });
+    expect(r.missing).toEqual([{ op: "plan_today", text: "" }]);
+  });
 });

@@ -69,6 +69,15 @@ describe("keepKnownIds", () => {
     expect(dropped.map((d) => d.reason)).toEqual(["unknown item_id", "unknown project_id", "missing item_id"]);
   });
 
+  it("lets the order's own id through on one card, all of it is out, and not in a week that is won: it would be the next week's", () => {
+    const ORDER = "00000000-0000-4000-9000-000000000020";
+    const order = { id: ORDER, title: "1 long video and 3 shorts", project: "Videos", project_id: PROJECT, piece: null, day: "2026-10-12", evening: true };
+    const ext = parseExtraction(output((["complete_item", "plan_today", "reschedule_item", "drop_item", "log_done", "flag_blocker", "log_progress"] as const).map((o) => op({ op: o, item_id: ORDER, title: "x" }))));
+    expect(keepKnownIds(ext, { ...ctx, order }).extraction.ops.map((o) => o.op)).toEqual(["complete_item"]);
+    expect(keepKnownIds(ext, { ...ctx, order: { ...order, won: true } }).extraction.ops).toEqual([]);
+    expect(keepKnownIds(ext, ctx).extraction.ops).toEqual([]);
+  });
+
   it("repairs a pick whose item_id holds a title, and an op with no title (his words from evidence)", () => {
     const ext = parseExtraction(output([
       op({ op: "create_item", title: "Record three video samples" }),

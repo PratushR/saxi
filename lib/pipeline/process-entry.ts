@@ -7,6 +7,7 @@ import { answer, onlyAsked, type Reply } from "@/lib/answer/answer";
 import { loadAnswerData } from "@/lib/answer/load";
 import { extract } from "@/lib/extraction/extract";
 import { answerRounds, noteDigest, type DaySoFar, type EntryKind, type ExtractionContext } from "@/lib/extraction/context";
+import { loadOrder, orderContext, sayTonight } from "@/lib/extraction/order";
 import { composeNotes } from "@/lib/notes/compose";
 import { embeddedMeta, ownOrLibrarianTitle } from "@/lib/notes/librarian";
 import { kept, Told } from "@/lib/oops";
@@ -23,7 +24,7 @@ type Entry = {
 
 /** Everything the model may refer to, scoped to one user (service role, so filter explicitly). */
 export async function loadContext(db: SupabaseClient, userId: string, kind: EntryKind, now: Date, reviewId: string | null = null) {
-  const [projects, items, notes, recent, settings, review] = await Promise.all([
+  const [projects, items, notes, recent, settings, review, loaded] = await Promise.all([
     db.from("projects").select("id, name, aliases, description").eq("user_id", userId).eq("status", "active").order("name"),
     db.from("items").select("id, title, project_id, due_date, kind, committed_to, times_pushed")
       .eq("user_id", userId).eq("status", "open").order("last_touched_at", { ascending: false }).limit(150),
@@ -34,14 +35,16 @@ export async function loadContext(db: SupabaseClient, userId: string, kind: Entr
     db.from("settings").select("vocabulary, brief").eq("user_id", userId).maybeSingle(),
     reviewId ? db.from("reviews").select("period, period_start, period_end, content").eq("user_id", userId).eq("id", reviewId).maybeSingle()
       : Promise.resolve({ data: null, error: null }),
+    loadOrder(db, userId, now),
   ]);
   for (const r of [projects, items, notes, recent, settings, review]) if (r.error) throw r.error;
 
   const names = new Map((projects.data ?? []).map((p) => [p.id as string, p.name as string]));
+  const order = loaded ? orderContext(loaded, names.get(loaded.goal.project_id!), now) : undefined;
   const ctx: ExtractionContext = {
     now, kind,
     projects: (projects.data ?? []).map((p) => ({ id: p.id, name: p.name, aliases: p.aliases ?? [], description: p.description })),
-    openItems: (items.data ?? []).map((i) => ({
+    openItems: (items.data ?? []).filter((i) => !order || i.id !== loaded?.goal.id).map((i) => ({   // the order's own row isn't a task to act on
       id: i.id, title: i.title, project: names.get(i.project_id) ?? "", due: i.due_date ?? "",
       kind: i.kind, committed_to: i.committed_to ?? "", times_pushed: i.times_pushed,
     })),
@@ -52,6 +55,7 @@ export async function loadContext(db: SupabaseClient, userId: string, kind: Entr
     ...(review.data && {
       review: reviewText(review.data.content as ReviewContent, `The ${review.data.period} ${review.data.period_start} to ${review.data.period_end}`),
     }),
+    ...(order && { order }),
   };
   ctx.day = await loadDay(db, userId, now, names);
   const vocabulary = [...ctx.projects.flatMap((p) => [p.name, ...p.aliases]), ...(settings.data?.vocabulary ?? [])];
@@ -154,7 +158,6 @@ async function processAsOwner(entryId: string): Promise<void> {
     ]);
     if (extracted.status === "rejected") throw extracted.reason;
     const r = extracted.value;
-    if (answerRounds(transcript) >= 2) r.extraction.questions = [];        // two rounds of questions at most (A4)
     models.extract = r.usage;
     prompt_versions.extract = r.promptId;
     if (r.projectMatch) {
@@ -178,6 +181,9 @@ async function processAsOwner(entryId: string): Promise<void> {
       models.compose = composed.runs;
       prompt_versions.compose = composed.promptId;
     }
+    // Last, after whatever changed the cards above.
+    r.extraction = sayTonight(r.extraction, ctx, transcript, "answer" in reply && reply.only_questions);
+    if (answerRounds(transcript) >= 2) r.extraction.questions = [];        // two rounds of questions at most (A4)
     const status = onlyAsked("answer" in reply ? reply : undefined, r.extraction.ops.length) ? "answered" : "needs_review";
     await save({
       status,

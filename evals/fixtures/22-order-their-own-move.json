@@ -1,0 +1,36 @@
+{
+  "name": "The order, they move it themselves: their day counts, and it isn't tomorrow's pick",
+  "now": "2027-02-03T19:50:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "2027-02-03", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Video 2 won't be tomorrow, I'm at the dentist half the day and then at my sister's. I'll record it on Tuesday. Otherwise a quiet day, I answered mails and cleaned up the pipeline docs for Northwind.",
+  "expect": [
+    { "op": "reschedule_item", "item_id": "00000000-0000-4000-9000-000000000021", "due_date": "2027-02-09" },
+    { "op": "log_done", "project_id": "00000000-0000-4000-8000-000000000001" }
+  ],
+  "forbid": [
+    { "op": "plan_today", "occurred_on": "2027-02-04" },
+    { "op": "drop_item" }
+  ],
+  "forbid_questions": [
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b"
+  ]
+}

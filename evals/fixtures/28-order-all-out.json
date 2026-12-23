@@ -1,0 +1,39 @@
+{
+  "name": "The order, all of it is out: their words tick it, no pick for the next video and no question about it",
+  "now": "2027-02-04T21:20:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000024", "title": "Publish the three shorts", "project": "Videos", "due": "2027-02-04", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000025", "title": "Record video 3", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000024", "title": "Publish the three shorts", "ready": true },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000025", "title": "Record video 3", "ready": false }],
+    "day": "2027-02-05",
+    "evening": true
+  },
+  "transcript": "The three shorts went out this afternoon, and the long one is up since Tuesday. So that's everything for this week, all four are out. Otherwise I cleaned up the pipeline docs for Northwind, and tomorrow I finish the deck for Sam.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000020" },
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000024" }
+  ],
+  "forbid": [
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000025" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000024" },
+    { "op": "reschedule_item", "item_id": "00000000-0000-4000-9000-000000000025" },
+    { "op": "drop_item" }
+  ],
+  "forbid_questions": [
+    "points of",
+    "\\b(move|moved|moving|reschedul\\w*|postpone|push|later|drop|skip|smaller|shorter|instead|another day|new day|next week)\\b"
+  ]
+}

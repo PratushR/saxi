@@ -1,0 +1,38 @@
+{
+  "name": "The order, they answer something else: no points are made up, the rest is filed, and nothing is asked again",
+  "now": "2027-02-03T21:40:00+05:30",
+  "kind": "debrief",
+  "projects": [
+    { "id": "00000000-0000-4000-8000-000000000001", "name": "Northwind GTM pipeline", "aliases": ["Northwind", "lead enrichment"], "description": "Client work for Sam at Northwind: the lead pipeline, its reports, decks and invoices" },
+    { "id": "00000000-0000-4000-8000-000000000009", "name": "Videos", "aliases": ["YouTube", "content"], "description": "Pat's own long videos and shorts" },
+    { "id": "00000000-0000-4000-8000-000000000006", "name": "Home and admin", "aliases": ["bills", "errands"], "description": "Bills, the flat, paperwork" }
+  ],
+  "open_items": [
+    { "id": "00000000-0000-4000-9000-000000000008", "title": "Build the Northwind scoring step", "project": "Northwind GTM pipeline", "due": "2027-02-03", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 },
+    { "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "project": "Videos", "due": "", "kind": "task", "committed_to": "", "times_pushed": 0 }
+  ],
+  "order": {
+    "id": "00000000-0000-4000-9000-000000000020",
+    "title": "1 long video and 3 shorts",
+    "project": "Videos",
+    "project_id": "00000000-0000-4000-8000-000000000009",
+    "piece": { "id": "00000000-0000-4000-9000-000000000021", "title": "Record video 2", "ready": false },
+    "rest": [{ "id": "00000000-0000-4000-9000-000000000022", "title": "Record the three shorts", "ready": false }],
+    "day": "2027-02-04",
+    "evening": true
+  },
+  "transcript": "Okay, so today was mostly Northwind. I finished the scoring step, and in the evening I sent Sam the numbers for January. Then I spent like an hour looking at cameras, didn't buy anything. And yeah, tomorrow I want to get going with the next video. That's it for today.\n\nSaxi asked: What are the points of video 2? Say them from your head.\nThey answered: Not tonight, I'm done. Oh, and remind me to call the bank on Friday.",
+  "expect": [
+    { "op": "complete_item", "item_id": "00000000-0000-4000-9000-000000000008" },
+    { "op": "create_item", "title_like": "bank", "due_date": "2027-02-05" },
+    { "op": "plan_today", "item_id": "00000000-0000-4000-9000-000000000021", "occurred_on": "2027-02-04", "text": "" }
+  ],
+  "forbid": [
+    { "op": "create_note" },
+    { "op": "append_to_note" }
+  ],
+  "forbid_questions": [
+    "."
+  ]
+}

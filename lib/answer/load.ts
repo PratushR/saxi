@@ -1,5 +1,7 @@
 // Everything the answer step may look up, for one user. Runs with the service role, so every query filters by user.
 import type { SupabaseClient } from "@supabase/supabase-js";
+import { loadOrder } from "@/lib/extraction/order";
+import { isWon, stepOn } from "@/lib/order";
 import { addDays, dayStart, localDay, toTimeInput } from "@/lib/time";
 import { embeddedMeta, ownOrLibrarianTitle } from "@/lib/notes/librarian";
 import { plainNoteLinks } from "@/lib/notes/markdown";
@@ -9,7 +11,7 @@ import type { AnswerData } from "./context";
 export async function loadAnswerData(db: SupabaseClient, userId: string, now: Date): Promise<AnswerData> {
   const today = localDay(now);
   const since = addDays(today, -29);                          // 30 local days, today included
-  const [projects, tasks, picks, events, entries, sessions, notes, topics, meetings, settings] = await Promise.all([
+  const [projects, tasks, picks, events, entries, sessions, notes, topics, meetings, settings, order] = await Promise.all([
     db.from("projects").select("id, name").eq("user_id", userId),
     db.from("items").select("title, project_id, due_date, due_time, starred, kind, committed_to, times_pushed")
       .eq("user_id", userId).eq("status", "open").order("due_date", { nullsFirst: false }).limit(300),
@@ -27,6 +29,7 @@ export async function loadAnswerData(db: SupabaseClient, userId: string, now: Da
     db.from("calendar_events").select("title, starts_at, ends_at, all_day, location").eq("user_id", userId)
       .gte("starts_at", dayStart(today).toISOString()).lt("starts_at", dayStart(addDays(today, 15)).toISOString()).order("starts_at").limit(300),
     db.from("settings").select("brief").eq("user_id", userId).maybeSingle(),
+    loadOrder(db, userId, now),
   ]);
   for (const r of [projects, tasks, picks, events, entries, sessions, notes, topics, meetings, settings]) if (r.error) throw r.error;
   const topicName = new Map((topics.data ?? []).map((t) => [t.id as string, t.name as string]));
@@ -41,6 +44,12 @@ export async function loadAnswerData(db: SupabaseClient, userId: string, now: Da
     }
   }
 
+  // The order's step stands on its day even when nobody picked it, first as in Tasks.
+  const steps = !order ? [] : [today, addDays(today, 1)].flatMap((day) => {
+    const step = isWon(order.goal, day) ? null : stepOn(order.tasks, order.goal, order.picks, day);
+    return step && !order.picks.some((p) => p.day === day && p.item_id === step.id) ? [{ day, title: step.words }] : [];
+  });
+
   return {
     now,
     brief: settings.data?.brief ?? "",
@@ -48,7 +57,7 @@ export async function loadAnswerData(db: SupabaseClient, userId: string, now: Da
       title: t.title, list: project(t.project_id), due: t.due_date ?? "", time: (t.due_time ?? "").slice(0, 5),
       starred: t.starred, kind: t.kind, committed_to: t.committed_to ?? "", times_pushed: t.times_pushed,
     })),
-    picks: (picks.data ?? []).map((p) => ({ day: p.day, title: (p.item as unknown as { title: string } | null)?.title ?? "" })),
+    picks: [...steps, ...(picks.data ?? []).map((p) => ({ day: p.day, title: (p.item as unknown as { title: string } | null)?.title ?? "" }))],
     events: (events.data ?? []).map((e) => ({ day: e.occurred_on, type: e.type, text: e.text, project: project(e.project_id) })),
     summaries: (entries.data ?? []).filter((e) => e.summary).map((e) => ({ day: e.entry_day, summary: e.summary })),
     time,
