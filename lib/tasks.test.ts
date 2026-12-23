@@ -170,6 +170,19 @@ describe("sections with an order", () => {
     expect(view([goal("2026-10-16"), rest[2], ...steps, rest[3]], ["invoice", "Record the hook"], { picks: [row(today, "invoice"), row(today, "Record the hook", 2)] })).toEqual(
       { decide: [], today: ["order", "Record the shorts", "invoice", "Record the hook"], upcoming: [], anytime: ["old step"] });
   });
+  it("a plain task steps back to Anytime 8 days past its day, not 7; a promise, in the order's project too, and a goal keep asking", () => {
+    const old = [
+      t("day 7", { due_date: "2026-10-07" }), t("day 8", { due_date: "2026-10-06", times_pushed: 5 }),
+      t("promise", { kind: "commitment", committed_to: "Sam", due_date: "2026-09-01" }), t("goal", { kind: "goal", due_date: "2026-09-02" }),
+      video("Send Sam the video", { kind: "commitment", due_date: "2026-09-03" }), t("moved a lot", { due_date: "2026-10-30", times_pushed: 3 }),
+    ];
+    const asks = ["promise", "goal", "Send Sam the video", "day 7", "moved a lot"];
+    expect(view([goal("2026-10-16"), ...old], [], { picks: [] })).toEqual({ decide: asks, today: ["order"], upcoming: ["moved a lot"], anytime: ["day 8"] });
+    expect(view([goal("2026-10-23"), ...old], [], { picks: [] })).toMatchObject({ decide: asks, anytime: ["day 8"] });             // the week is won: the same
+    expect(view([goal("2026-10-16"), ...old], ["day 8"], { picks: [row(today, "day 8")] })).toMatchObject({ today: ["order", "day 8"], anytime: [] });
+    for (const off of [view([goal("2026-10-16"), ...old], []), view(old, [], { picks: [] })])
+      expect(off).toMatchObject({ decide: ["promise", "goal", "Send Sam the video", "day 8", "day 7", "moved a lot"], anytime: [] });                     // no order: it keeps asking
+  });
 });
 
 describe("labels", () => {

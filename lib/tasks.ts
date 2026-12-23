@@ -38,6 +38,9 @@ export const PUSHES_TO_DECIDE = 3;
 export const needsDecision = (t: Pick<Task, "status" | "due_date" | "times_pushed" | "decided_pushes">, today: string) =>
   t.status === "open" && ((t.due_date !== null && t.due_date < today) || t.times_pushed - (t.decided_pushes ?? 0) >= PUSHES_TO_DECIDE);
 
+/** With an order, a plain task more than this many days past its day steps back to Anytime. A promise keeps asking. */
+const DAYS_TO_STEP_BACK = 7;
+
 export type Sort = "mine" | "date";
 
 /** "My order": position, newest first on ties. "Date": due date and time, undated last. */
@@ -78,7 +81,8 @@ export type Order = { picks: PickRow[] };
  * isn't open or the subtask itself is a pick.
  * With an order: until this week's is ticked, Today begins with its row, then the piece of its work that is next (a
  * recording or a publishing; without one its row leads alone). Work in its project never needs a decision: past its day
- * it waits in Anytime. A promise there keeps asking, also as that piece, unless it is a pick.
+ * it waits in Anytime, and so does any plain task more than a week past its own (only the view changes: it keeps its
+ * day). A promise keeps asking, in that project too, also as that piece, unless it is a pick.
  */
 export function sections(tasks: Task[], picks: string[], today: string, order: Order | null = null): Sections {
   const open = tasks.filter((t) => t.status === "open");
@@ -98,7 +102,8 @@ export function sections(tasks: Task[], picks: string[], today: string, order: O
   const first = [lead, lead && nextPiece(tasks, lead, recent, today)].flatMap((t) => (t ? [t.id] : []));
   const front = [...first, ...picks.filter((id) => !first.includes(id))];
   const rest = tops.filter((t) => !first.includes(t.id));
-  const quiet = (t: Task) => goal !== null && t.kind !== "commitment" && t.project_id === goal.project_id;
+  const quiet = (t: Task) => goal !== null && t.kind !== "commitment" && (t.project_id === goal.project_id
+    || (t.kind === "task" && t.due_date !== null && daysBetween(t.due_date, today) > DAYS_TO_STEP_BACK));
   return {
     decide: rest.filter((t) => needsDecision(t, today) && !quiet(t)).sort(byDate),
     today: [
