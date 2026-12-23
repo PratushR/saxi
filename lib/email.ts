@@ -385,7 +385,7 @@ https://app.saxi.me/capture`,
 - an evening nudge, only on days you haven't talked yet
 - your week in review, once a week
 
-Two a day at most. Turn them on from your phone: More → Settings → Reminders → On this phone.
+Two a day at most. Turn them on from your phone: More → Settings → Reminders → On this device.
 https://app.saxi.me/settings#reminders
 
 On an iPhone, add Saxi to your home screen first (Share → Add to Home Screen). Reminders work from there.`,

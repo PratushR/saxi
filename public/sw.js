@@ -51,6 +51,7 @@ self.addEventListener("push", (event) => {
   event.waitUntil(self.registration.showNotification(data.title || "Saxi", {
     body: data.body || "",
     tag: data.tag || "saxi",
+    renotify: true,                                           // heard again when it replaces an unread one; needs a tag
     icon: "/icons/icon-192.png",
     badge: "/icons/badge-96.png",
     data: { url: data.url || "/today" },

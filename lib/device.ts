@@ -5,7 +5,7 @@ import { listPending } from "@/lib/capture/store";
 import { flushPending } from "@/lib/capture/upload";
 import { flushOutbox, waitingIds } from "@/lib/notes/store";
 import { DEVICE_USER_KEY as USER_KEY } from "@/lib/device-user";
-import { appPushOff, inApp } from "@/lib/native";
+import { appPushOff, browserPush, inApp, pushAddress } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 
 const DATABASES = ["sakshi-notes", "sakshi"];                 // lib/notes/store.ts, lib/capture/store.ts
@@ -22,9 +22,9 @@ export async function unsent(): Promise<number> {
 
 /** Deletes everything Saxi keeps on this device: storage, both databases, the page cache and the zone cookie. */
 export async function wipeDevice() {
-  // Reminders go with the person: left on, the next person here would get the last one's morning brief. The push
-  // service then answers 410 for the old subscription and lib/push.ts deletes its row.
-  try { await (await (await navigator.serviceWorker?.getRegistration())?.pushManager.getSubscription())?.unsubscribe(); } catch { /* no push here */ }
+  // Reminders go with the person: left on, the next person here would get the last one's morning brief. The row goes in
+  // signOut below; when someone else just signs in here, the push service answers 410 for it and lib/push.ts deletes it.
+  try { await (await browserPush())?.unsubscribe(); } catch { /* no push here */ }
   // The iPhone app has no subscription to end: iOS is told to stop showing Saxi's reminders here. The row itself goes
   // in signOut below, or when the next person on this phone turns reminders on (/api/push).
   if (inApp()) await appPushOff();
@@ -45,7 +45,13 @@ export async function wipeDevice() {
 }
 
 export async function signOut(to = "/login") {
-  if (inApp()) await appPushOff();                            // before the session ends: after it, the row can't be deleted
+  // Before the session ends: after it, the row can't be deleted. /api/push hears that it's a sign-out, so Witness offers
+  // reminders again after the next sign-in. Not waited on for long: the request goes on without this page (keepalive).
+  const endpoint = await pushAddress();
+  if (endpoint) await Promise.race([
+    fetch("/api/push", { method: "DELETE", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint, signedOut: true }) }).catch(() => {}),
+    new Promise((r) => setTimeout(r, 1500)),
+  ]);
   await createClient().auth.signOut({ scope: "local" }).catch(() => {});
   await wipeDevice();
   location.replace(to);

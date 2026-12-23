@@ -15,7 +15,7 @@ import { ago, localDay, longDay, timeOfDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
 import { appleCode } from "@/app/login/in-app";
 import { Markdown } from "@/app/notes/markdown-view";
-import { isOn, pushSupport, turnOff, turnOn, type Support } from "./push";
+import { blocked, isOn, pushSupport, putAway, testSays, turnOff, turnOn, UNSUPPORTED, type Support } from "./push";
 
 type Run = { job: string; ok: boolean; stats: Record<string, unknown> | null; error: string | null; started_at: string };
 type Board = { id: string; name: string; done_lists: string[]; project_id: string | null };
@@ -619,7 +619,7 @@ export function SettingsScreen() {
           <PlanSection />
           <Invite />
           <Reviews />
-          <Reminders d={d} save={save} onError={setError} />
+          <Reminders d={d} save={save} onError={setError} onDevices={(devices) => setD((x) => x && { ...x, devices })} />
           <Section id="breaks" title="Breaks">
             <Toggle on={d.settings.breaks_on} label="Mindful breaks"
               hint={d.settings.breaks_on ? "A soft bell during a long session: take a break with box breathing, snooze, or skip it." : "Off: no bell during sessions."}
@@ -716,7 +716,9 @@ export function SettingsScreen() {
   );
 }
 
-function Reminders({ d, save, onError }: { d: Data; save: (p: Partial<Data["settings"]>) => Promise<void>; onError: (e: string | null) => void }) {
+function Reminders({ d, save, onError, onDevices }: {
+  d: Data; save: (p: Partial<Data["settings"]>) => Promise<void>; onError: (e: string | null) => void; onDevices: (devices: Data["devices"]) => void;
+}) {
   const [support, setSupport] = useState<Support | null>(null);
   const [here, setHere] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -725,21 +727,35 @@ function Reminders({ d, save, onError }: { d: Data; save: (p: Partial<Data["sett
     void Promise.resolve().then(async () => {
       const s = pushSupport();
       setSupport(s);
-      setHere(s === "ok" ? await isOn() : false);
+      setHere(s === "ok" ? await isOn(d.devices) : false);
     });
-  }, []);
+  }, [d.devices]);
+
+  /** Who has reminders on, asked again: this switch, the count and System go by the server's list. */
+  const check = async () => {
+    const { devices }: Data = await call("/api/settings").catch(() => d);
+    onDevices(devices);
+    return isOn(devices);
+  };
 
   const flip = async (on: boolean) => {
     setBusy(true);
     onError(null);
+    setTested(null);
     try {
       if (on) {
-        const problem = await turnOn();
+        const problem = await turnOn(() => {
+          onError(null);
+          putAway(d.nudges[0]);                               // Witness's stored copy may be a minute old and still ask
+          setHere(true);
+          void check();
+        });
         if (problem) onError(problem);
-        setHere(!problem);
       } else {
         await turnOff();
+        putAway(d.nudges[0]);                                 // their choice: Witness doesn't ask about it
         setHere(false);
+        void check();
       }
     } catch (e) {
       onError(why(e));
@@ -753,9 +769,9 @@ function Reminders({ d, save, onError }: { d: Data; save: (p: Partial<Data["sett
   return (
     <Section id="reminders" title="Reminders">
       <Toggle on={Boolean(here)} disabled={busy || support !== "ok" || here === null} onChange={(on) => void flip(on)}
-        label={<span className="flex items-center gap-2">On this phone{busy && <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" />}</span>}
-        hint={support === "unsupported" ? "This browser can't show reminders. On an iPhone, add Saxi to the home screen first."
-          : support === "blocked" ? "Notifications are blocked for Saxi. Allow them in the browser's site settings."
+        label={<span className="flex items-center gap-2">On this device{busy && <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" />}</span>}
+        hint={support === "unsupported" ? UNSUPPORTED
+          : support === "blocked" ? blocked()
             : here ? `Two a day at most, plus the Sunday review.${d.devices.length > 1 ? ` Also on ${d.devices.length - 1} other device${d.devices.length > 2 ? "s" : ""}.` : ""}`
               : "Two a day at most, plus the Sunday review."} />
       <NudgeRow label="Morning brief" hint="Only on days with picks, meetings or promises." at={s.morning_brief_at} fallback="08:30" onChange={(at) => void save({ morning_brief_at: at })} />
@@ -765,11 +781,12 @@ function Reminders({ d, save, onError }: { d: Data; save: (p: Partial<Data["sett
           {DAYS.map((day, i) => <option key={day} value={i}>{day}</option>)}
         </select>
       </NudgeRow>
-      {here && (
+      {(here || tested) && (
         <div className="flex items-center gap-3">
           <button type="button" className={cn(button, "bg-muted")} onClick={async () => {
             setTested(null);
-            try { await call("/api/push/test", "POST"); setTested("Sent. It should show on this phone in a moment."); } catch (e) { setTested(why(e)); }
+            const problem = await call("/api/push/test", "POST").then(() => null, why);
+            setTested(testSays(await check(), problem));
           }}>Send a test</button>
           {tested && <span role="status" className="text-sm text-muted-foreground">{tested}</span>}
         </div>

@@ -35,13 +35,23 @@ export async function POST(request: Request) {
   return Response.json({ ok: true, endpoint });               // the app keeps it: it is what turning reminders off names
 }
 
-/** Reminders off on this phone. */
+/** Reminders off on this phone: switched off by hand, or its person signed out (`signedOut`). */
 export async function DELETE(request: Request) {
   const supabase = await createClient();
-  if (!(await getUserId(supabase))) return Response.json({ error: "Sign in first" }, { status: 401 });
-  const body = z.object({ endpoint: z.string().max(2000) }).safeParse(await request.json().catch(() => null));
+  const userId = await getUserId(supabase);
+  if (!userId) return Response.json({ error: "Sign in first" }, { status: 401 });
+  const body = z.object({ endpoint: z.string().max(2000), signedOut: z.boolean().optional() }).safeParse(await request.json().catch(() => null));
   if (!body.success) return Response.json({ error: "Bad request" }, { status: 400 });
-  const { error } = await supabase.from("push_subscriptions").delete().eq("endpoint", body.data.endpoint);
+  const { data: gone, error } = await supabase.from("push_subscriptions").delete().eq("endpoint", body.data.endpoint).select("endpoint");
   if (error) return oops("push", error);
+  // Signing out isn't choosing to have no reminders. When it takes the last device, the newest reminder counts as one
+  // that reached nobody: that is what Witness goes by (lostReminder), on whichever device they sign in next.
+  if (body.data.signedOut && gone.length) {
+    const [{ count }, { data: newest }] = await Promise.all([
+      supabase.from("push_subscriptions").select("endpoint", { count: "exact", head: true }),
+      supabase.from("nudges_log").select("id").order("sent_at", { ascending: false }).limit(1).maybeSingle(),
+    ]);
+    if (count === 0 && newest) await createAdminClient().from("nudges_log").update({ sent: 0 }).eq("id", newest.id).eq("user_id", userId);
+  }
   return Response.json({ ok: true });
 }

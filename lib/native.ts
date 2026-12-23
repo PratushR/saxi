@@ -49,15 +49,17 @@ export function buzz(ms: number) {
 /** Where the app keeps this iPhone's reminders address (its row in push_subscriptions) while reminders are on. */
 export const APP_PUSH_KEY = "saxi.push";
 
-/**
- * Reminders off on this iPhone: its row goes (only while its own person is still signed in), and iOS stops showing
- * Saxi's reminders here until they are turned on again. Never throws, and doesn't wait for the server: the request
- * leaves with the session it was made under (keepalive), so signing out right after is fine.
- */
+/** What the browser holds for web push, if anything. */
+export const browserPush = async () => (await navigator.serviceWorker?.getRegistration())?.pushManager?.getSubscription();
+
+/** The address reminders reach this device at (its row in push_subscriptions), or null when it holds none. */
+export async function pushAddress(): Promise<string | null> {
+  try { return inApp() ? localStorage.getItem(APP_PUSH_KEY) : (await browserPush())?.endpoint ?? null; } catch { return null; }
+}
+
+/** Reminders off on this iPhone: iOS shows none of Saxi's until they are turned on again. Its row is the caller's to delete. Never throws. */
 export async function appPushOff() {
-  let endpoint: string | null = null;
-  try { endpoint = localStorage.getItem(APP_PUSH_KEY); localStorage.removeItem(APP_PUSH_KEY); } catch { /* storage blocked */ }
-  if (endpoint) void fetch("/api/push", { method: "DELETE", keepalive: true, headers: { "content-type": "application/json" }, body: JSON.stringify({ endpoint }) }).catch(() => {});
+  try { localStorage.removeItem(APP_PUSH_KEY); } catch { /* storage blocked */ }
   // Not waited on for long: build 2 has no SaxiPush, and a call to a missing native piece is never answered.
   await Promise.race([native("SaxiPush", "unregister").catch(() => {}), new Promise((r) => setTimeout(r, 1500))]);
 }
