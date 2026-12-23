@@ -147,7 +147,7 @@ const USER_MS = 150_000;
 /** People per call of the tick route. Today a person takes ~0.6 s (95%: 1.8 s), so 50 fit many times over. TICK_PART tunes it (load tests). */
 export const PART = Number(process.env.TICK_PART) || 50;
 const PAGE = 1000;                                            // the API returns at most this many rows per request
-const COLUMNS = "user_id, timezone, morning_brief_at, debrief_nudge_at, weekly_review_dow, weekly_review_at, stale_after_days, audio_retention_days, disconnect_days";
+const COLUMNS = "user_id, timezone, morning_brief_at, debrief_nudge_at, weekly_review_dow, weekly_review_at, stale_after_days, audio_retention_days, disconnect_days, order_on, tracking_seen_at, tracking_paused_until";
 type Person = Settings & { timezone: string };
 
 /** Everyone the tick works for, in a fixed order, cut into parts of `size`. */

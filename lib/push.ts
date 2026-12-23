@@ -6,7 +6,8 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import webpush, { type WebPushError } from "web-push";
 import { isApnsEndpoint, sendApns } from "@/lib/apns";
 
-export type PushMessage = { title: string; body?: string; url: string; tag: string };
+/** `stay`: on a computer it stays on the screen until it's closed (public/sw.js). */
+export type PushMessage = { title: string; body?: string; url: string; tag: string; stay?: boolean };
 
 /**
  * The push services browsers hand out endpoints for (Chrome and Android, Firefox, Edge and Windows, Safari and iOS).
@@ -32,13 +33,18 @@ function configure() {
   configured = true;
 }
 
-/** Sends to every subscription of a user. `ttl`: seconds a phone that's offline may still get it. */
-export async function pushTo(db: SupabaseClient, userId: string, message: PushMessage, ttl = 2 * 3600) {
+/**
+ * Sends to every subscription of a user. `ttl`: seconds a phone that's offline may still get it. `to`: the devices it is
+ * for, by name; the others get it only when none of those did (none turned reminders on, or their rows are dead).
+ */
+export async function pushTo(db: SupabaseClient, userId: string, message: PushMessage, ttl = 2 * 3600, to?: RegExp) {
   configure();
-  const { data, error } = await db.from("push_subscriptions").select("endpoint, keys").eq("user_id", userId).order("created_at", { ascending: false }).limit(MAX_DEVICES);
+  const { data, error } = await db.from("push_subscriptions").select("endpoint, keys, device").eq("user_id", userId).order("created_at", { ascending: false }).limit(MAX_DEVICES);
   if (error) throw error;
   const result = { sent: 0, gone: 0, failed: 0, errors: [] as string[] };
-  for (const sub of data ?? []) {
+  const all = data ?? [], meant = to ? all.filter((d) => to.test(d.device ?? "")) : all;
+  for (const [i, sub] of [...meant, ...all.filter((d) => !meant.includes(d))].entries()) {
+    if (i === meant.length && result.sent) break;
     if (!isPushEndpoint(sub.endpoint)) { result.failed += 1; continue; }   // a row written straight into the table
     try {
       if (isApnsEndpoint(sub.endpoint)) {

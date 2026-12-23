@@ -49,6 +49,7 @@ self.addEventListener("push", (event) => {
   let data = {};
   try { data = event.data ? event.data.json() : {}; } catch { data = { title: event.data?.text() }; }
   event.waitUntil(self.registration.showNotification(data.title || "Saxi", {
+    requireInteraction: Boolean(data.stay),                   // the order's morning line: on a computer until it's closed
     body: data.body || "",
     tag: data.tag || "saxi",
     renotify: true,                                           // heard again when it replaces an unread one; needs a tag
