@@ -5,6 +5,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { transcribe } from "@/lib/ai/gemini";
 import { answer, onlyAsked, type Reply } from "@/lib/answer/answer";
 import { loadAnswerData } from "@/lib/answer/load";
+import { matchSameWork } from "@/lib/extraction/dedupe";
 import { extract } from "@/lib/extraction/extract";
 import { answerRounds, noteDigest, type DaySoFar, type EntryKind, type ExtractionContext } from "@/lib/extraction/context";
 import { loadOrder, orderContext, sayTonight } from "@/lib/extraction/order";
@@ -173,6 +174,8 @@ async function processAsOwner(entryId: string): Promise<void> {
       reply = { error: String(asked.reason instanceof Error ? asked.reason.message : asked.reason).slice(0, 500) };
       models.answer = reply;
     }
+    // Work named again in the order's project is its old task, not a copy. Asked beside the notes, so nobody waits for both.
+    const asking = matchSameWork(db, entry.user_id, ctx, r.extraction.ops, transcript);
     // Notes the extractor made or added to are written again from the transcript, so a long ramble keeps its substance.
     if (r.extraction.ops.some((o) => o.op === "create_note" || o.op === "append_to_note")) {
       const bodyOf = async (id: string) => (await db.from("notes").select("body").eq("id", id).eq("user_id", entry.user_id).maybeSingle()).data?.body ?? null;
@@ -180,6 +183,13 @@ async function processAsOwner(entryId: string): Promise<void> {
       r.extraction.ops = composed.ops;
       models.compose = composed.runs;
       prompt_versions.compose = composed.promptId;
+    }
+    const same = await asking;
+    r.extraction.ops = r.extraction.ops.flatMap((o) => same.becomes.get(o) ?? [o]);
+    r.dropped.push(...same.dropped);
+    if (same.usage || same.error) {
+      models.same_work = same.usage ?? { error: same.error };
+      prompt_versions.same_work = "same-work.v1";
     }
     // Last, after whatever changed the cards above.
     r.extraction = sayTonight(r.extraction, ctx, transcript, "answer" in reply && reply.only_questions);

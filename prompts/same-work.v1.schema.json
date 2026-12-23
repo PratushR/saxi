@@ -1,0 +1,20 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["cards"],
+  "properties": {
+    "cards": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["card", "task_ids", "reason"],
+        "properties": {
+          "card": { "type": "integer" },
+          "task_ids": { "type": "array", "items": { "type": "string" }, "description": "ids from TASKS, or empty" },
+          "reason": { "type": "string" }
+        }
+      }
+    }
+  }
+}

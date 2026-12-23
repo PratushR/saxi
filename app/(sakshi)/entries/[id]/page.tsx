@@ -40,6 +40,9 @@ const GROUPS: { label: string; ops: Op["op"][] }[] = [
   { label: "Wins", ops: ["log_win"] },
 ];
 
+/** Where a card goes. One that only gives an old task its new words moves nothing. */
+const groupOf = (o: Op) => (o.op === "reschedule_item" && o.rename && !o.due_date ? "New" : GROUPS.find((g) => g.ops.includes(o.op))?.label);
+
 // While it works, the screen shows a breath and reflections (components/mindful.tsx), not the step's name.
 const STEPS = ["uploaded", "transcribing", "extracting"];
 const isWorking = (status: string | undefined) => STEPS.includes(status ?? "");
@@ -219,7 +222,7 @@ export default function EntryPage({ params }: { params: Promise<{ id: string }> 
       {entry.trial_ends && <TrialLine endsAt={entry.trial_ends} autoPlay={Boolean(fresh)} />}
 
       {GROUPS.map((g) => {
-        const rows = ops.map((o, i) => ({ o, i })).filter(({ o }) => g.ops.includes(o.op));
+        const rows = ops.map((o, i) => ({ o, i })).filter(({ o }) => groupOf(o) === g.label);
         if (!rows.length) return null;
         return (
           <section key={g.label} className="flex flex-col gap-2">
@@ -229,7 +232,7 @@ export default function EntryPage({ params }: { params: Promise<{ id: string }> 
               const title =
                 o.op === "append_to_note" ? `Add to “${entry.notes[o.note_id] || o.title || "a note"}”`
                 : o.op === "create_note" ? `New note: ${o.title || "untitled"}`
-                : item?.title || o.title || o.new_project_name || o.text;
+                : o.rename || item?.title || o.title || o.new_project_name || o.text;
               return (
                 <label key={i} className="flex gap-3 rounded-lg border p-3">
                   {entry.status === "needs_review" && (
@@ -251,8 +254,11 @@ export default function EntryPage({ params }: { params: Promise<{ id: string }> 
                       {o.project_id && o.new_project_name && o.new_project_name.toLowerCase() !== projectName(o).toLowerCase() && (
                         <Badge variant="outline">heard as “{o.new_project_name}”</Badge>
                       )}
+                      {o.rename && item && entry.status !== "applied" && (      // applied, its task has the new title
+                        <Badge variant="outline" className="h-auto max-w-full rounded-xl py-px wrap-anywhere whitespace-normal">was “{item.title}”</Badge>
+                      )}
                       {o.op === "reschedule_item" && o.due_date && (
-                        <Badge variant="outline">→ {day(o.due_date)}{item?.due ? ` (was ${day(item.due)})` : ""}</Badge>
+                        <Badge variant="outline">→ {day(o.due_date)}{item?.due && entry.status !== "applied" ? ` (was ${day(item.due)})` : ""}</Badge>
                       )}
                       {o.op !== "reschedule_item" && o.due_date && <Badge variant="outline">by {day(o.due_date)}</Badge>}
                       {o.occurred_on && o.occurred_on !== entry.entry_day && <Badge variant="outline">{day(o.occurred_on)}</Badge>}
