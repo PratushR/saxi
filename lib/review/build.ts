@@ -3,7 +3,7 @@
 // celebrate output, nothing is scored, no streaks.
 import { opNameOnly } from "@/lib/dashboard";
 import { needsDecision } from "@/lib/tasks";
-import { addDays, daysBetween, formatDuration, localDay, timeOfDay } from "@/lib/time";
+import { addDays, daysBetween, formatDuration, localDay, shortDay, skipDaysOff, timeOfDay } from "@/lib/time";
 
 export type WeekInput = {
   start: string;                                   // the review's first and last local day (Monday to Sunday)
@@ -19,6 +19,7 @@ export type WeekInput = {
   meetings: { starts_at: string; title: string; all_day: boolean }[];   // the two weeks after the review
   debriefDays: number;
   staleAfter: number;
+  off: number[];                                   // disconnect days (0 = Sunday … 6)
 };
 
 export type Agenda = { day: string; items: { kind: "meeting" | "due" | "promise"; title: string; time?: string; who?: string }[] }[];
@@ -35,7 +36,7 @@ export type ReviewContent = {
   ideas: string[];
   time: { project: string; seconds: number }[];
   next: Agenda;                                    // meetings, dues and promises in the two weeks after
-  picks: { id: string; title: string; why: string }[];   // suggested for Monday's 3
+  picks: { id: string; title: string; why: string }[];   // suggested for the day of picksDay
   narrative?: { text: string; at: string; by: string };
   built_at?: string;                               // when storeWeek last built it (the tick rebuilds one built before the review time)
 };
@@ -69,23 +70,36 @@ export function agenda(w: Pick<WeekInput, "end" | "open" | "meetings">, days = 1
   return out;
 }
 
+/** The day a review's picks are for: the first after it that isn't a day off; once that has passed, the first from `today` on. */
+export function picksDay(end: string, off: number[], today = ""): string {
+  const next = addDays(end, 1);
+  return skipDaysOff(next < today ? today : next, off);
+}
+
 /**
- * Three picks for Monday: promises due that week (soonest first), then what's due on Monday, then the rest of that
- * week by date. Tasks that need a decision are left out: they get the decision card first.
+ * Three picks for picksDay: promises due in the week it starts (soonest first), then the rest of that week by date.
+ * Goals are left out (a result, not a day's work), and so are tasks that need a decision: they get the decision card first.
+ * Each due day comes with its date: a weekday alone could be last week's or tomorrow by the time the review is read.
  */
-export function suggestPicks(w: Pick<WeekInput, "end" | "open">): ReviewContent["picks"] {
-  const monday = addDays(w.end, 1);
-  const sunday = addDays(monday, 6);
-  const ready = w.open.filter((t) => !t.parent_id && t.due_date && t.due_date >= monday && t.due_date <= sunday && !needsDecision({ ...t, status: "open" }, monday))
+export function suggestPicks(w: Pick<WeekInput, "end" | "open" | "off">): ReviewContent["picks"] {
+  const first = picksDay(w.end, w.off);
+  const last = addDays(first, 6);
+  const ready = w.open.filter((t) => t.kind !== "goal" && !t.parent_id && t.due_date && t.due_date >= first && t.due_date <= last && !needsDecision({ ...t, status: "open" }, first))
     .sort((a, b) => a.due_date!.localeCompare(b.due_date!));
-  const day = (d: string) => (d === monday ? "Monday" : new Intl.DateTimeFormat("en-GB", { weekday: "long", timeZone: "UTC" }).format(new Date(`${d}T00:00:00Z`)));
   const promises = ready.filter((t) => t.kind === "commitment");
   const rest = ready.filter((t) => t.kind !== "commitment");
   return [...promises, ...rest].slice(0, 3).map((t) => ({
     id: t.id, title: t.title,
-    why: t.kind === "commitment" ? `promise${t.committed_to ? ` to ${t.committed_to}` : ""} due ${day(t.due_date!)}` : `due ${day(t.due_date!)}`,
+    why: t.kind === "commitment" ? `promise${t.committed_to ? ` to ${t.committed_to}` : ""} due ${shortDay(t.due_date!)}` : `due ${shortDay(t.due_date!)}`,
   }));
 }
+
+/**
+ * A day's picks after "Make these Monday's 3": the review's, as the button says, then the ones already made for that
+ * day (by talking or by a tap) in the places left. Only open tasks (`open`), three at most.
+ */
+export const mergePicks = (review: string[], made: string[], open: string[]) =>
+  [...new Set([...review, ...made])].filter((id) => open.includes(id)).slice(0, 3);
 
 export function buildReview(w: WeekInput): ReviewContent {
   const name = new Map(w.projects.map((p) => [p.id, p.name]));

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { after } from "next/server";
 import type { ReactNode } from "react";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
-import { debriefLine, type ReviewContent } from "@/lib/review/build";
+import { debriefLine, picksDay, type ReviewContent } from "@/lib/review/build";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { addDays, daysBetween, formatDuration, localDay, longMonth, shortDay, weekday } from "@/lib/time";
@@ -24,15 +24,16 @@ const Line = ({ children, muted }: { children: ReactNode; muted?: ReactNode }) =
 /**
  * The weekly review (BUILD_PLAN: "Your week in 60 seconds"), built by the tick on Sunday evening: what got done by
  * project, wins, what moved, what went quiet, decisions, ideas, time, the next two weeks, and three suggested picks
- * that one tap makes Monday's. A written take from /review in Claude Code sits under the headline when there is one.
- * The monthly review (Upgrades A9, built on the 1st) is the same without the picks. Both end with "Talk it through".
+ * that one tap puts on their day (picksDay). A written take from /review in Claude Code sits under the headline when
+ * there is one. The monthly review (Upgrades A9, built on the 1st) is the same without the picks. Both end with
+ * "Talk it through".
  */
 export async function ReviewView({ period, start }: { period: "week" | "month"; start: unknown }) {
   const supabase = await createClient();
   const userId = await getUserId(supabase);                  // dates below are in the user's zone
   let query = supabase.from("reviews").select("id, period_start, period_end, content, opened_at").eq("period", period);
   query = typeof start === "string" && /^\d{4}-\d{2}-\d{2}$/.test(start) ? query.eq("period_start", start) : query.order("period_start", { ascending: false }).limit(1);
-  const [{ data: review }, settings] = await Promise.all([query.maybeSingle(), supabase.from("settings").select("weekly_review_dow, weekly_review_at").maybeSingle()]);
+  const [{ data: review }, settings] = await Promise.all([query.maybeSingle(), supabase.from("settings").select("weekly_review_dow, weekly_review_at, disconnect_days").maybeSingle()]);
 
   if (!review) {
     const dow = settings.data?.weekly_review_dow ?? 0;
@@ -56,7 +57,8 @@ export async function ReviewView({ period, start }: { period: "week" | "month"; 
     supabase.from("reviews").select("period_start").eq("period", period).gt("period_start", review.period_start).order("period_start").limit(1).maybeSingle(),
   ]);
   const today = localDay();
-  const monday = addDays(review.period_end, 1);
+  const off = settings.data?.disconnect_days ?? [];
+  const picksFor = picksDay(review.period_end, off, today);  // the day the button fills
   const nav = "grid size-10 place-items-center rounded-full text-muted-foreground hover:bg-muted";
 
   return (
@@ -133,8 +135,8 @@ export async function ReviewView({ period, start }: { period: "week" | "month"; 
         </Part>
       )}
       {/* The picks matter until midweek; an older review keeps its list without the button's moment. */}
-      {c.picks.length > 0 && monday >= addDays(today, -3) && (
-        <Part title={`${weekday(monday)}'s ${c.picks.length === 3 ? "3" : "picks"}`}>
+      {c.picks.length > 0 && picksDay(review.period_end, off) >= addDays(today, -3) && (
+        <Part title={`${weekday(picksFor)}'s ${c.picks.length === 3 ? "3" : "picks"}`}>
           <ol className="flex flex-col gap-1.5">
             {c.picks.map((p, i) => (
               <li key={p.id} className="flex gap-3 leading-snug">
@@ -143,7 +145,7 @@ export async function ReviewView({ period, start }: { period: "week" | "month"; 
               </li>
             ))}
           </ol>
-          <MakePicks reviewId={review.id} count={c.picks.length} monday={monday} />
+          <MakePicks reviewId={review.id} count={c.picks.length} day={picksFor} today={today} />
         </Part>
       )}
       <div className="pt-8"><TalkThrough reviewId={review.id} period={period} /></div>

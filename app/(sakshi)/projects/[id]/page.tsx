@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeftIcon } from "lucide-react";
-import { lastTouched, since } from "@/lib/dashboard";
+import { BACK_DAYS, lastTouched, since } from "@/lib/dashboard";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { dueLabel } from "@/lib/tasks";
 import { addDays, dayLabel, dayStart, formatDuration, localDay, weekStart } from "@/lib/time";
@@ -9,7 +9,7 @@ import { secondsByProject, secondsPerDay, type Session } from "@/lib/timer/sessi
 import { byDay, DayList, type LedgerEvent } from "../../timeline/day-list";
 import { AgingBar, touchedLabel } from "../aging";
 
-const DAYS = 90;
+const DAYS = 90;                                               // of its timeline; "last touched" looks as far back as the list of projects
 const str = (v: unknown) => (typeof v === "string" ? v : "");
 
 /** One project: when it was last touched, its time, its open tasks, its decisions with their why, and 90 days of its timeline. */
@@ -20,21 +20,23 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
   await getUserId(supabase);                                 // dates below are in the user's zone
   const today = localDay();
   const back = addDays(today, -(DAYS - 1));
+  const from = addDays(today, -BACK_DAYS);
   const [project, open, events, decisions, sessions, total, settings] = await Promise.all([
     supabase.from("projects").select("id, name, aliases, status").eq("id", id).maybeSingle(),
     supabase.from("items").select("id, title, kind, committed_to, due_date, due_time, times_pushed").eq("project_id", id).eq("status", "open")
       .is("parent_id", null).order("due_date", { nullsFirst: false }).order("position"),
-    supabase.from("events").select("id, occurred_on, type, text, source, meta, project_id").eq("project_id", id).gte("occurred_on", back)
+    supabase.from("events").select("id, occurred_on, type, text, source, meta, project_id").eq("project_id", id).gte("occurred_on", from)
       .order("occurred_on", { ascending: false }).order("created_at").limit(1000),
     supabase.from("events").select("id, occurred_on, text, meta").eq("project_id", id).eq("type", "decision").order("occurred_on", { ascending: false }).limit(50),
     supabase.from("time_sessions").select("started_at, ended_at, project_id").eq("project_id", id).not("ended_at", "is", null)
-      .gte("started_at", dayStart(addDays(back, -1)).toISOString()),
+      .gte("started_at", dayStart(from).toISOString()).order("started_at", { ascending: false }),
     supabase.from("project_time_totals").select("seconds").eq("project_id", id).maybeSingle(),
     supabase.from("settings").select("stale_after_days").maybeSingle(),
   ]);
   if (!project.data) notFound();
 
   const s = (sessions.data ?? []) as Session[];
+  const lines = ((events.data ?? []) as LedgerEvent[]).filter((e) => e.occurred_on >= back);
   const days = since(lastTouched(events.data ?? [], s).get(id), today);
   const week = Array.from({ length: 7 }, (_, i) => addDays(weekStart(today), i)).filter((d) => d <= today);
   const thisWeek = secondsPerDay(s, week).reduce((a, b) => a + b, 0);
@@ -92,9 +94,9 @@ export default async function ProjectPage({ params }: PageProps<"/projects/[id]"
 
       <section className="pt-4">
         <h2 className="pt-2 text-[15px] font-semibold">Last {DAYS} days</h2>
-        {(events.data ?? []).length === 0 && [...tracked.values()].every((t) => !t.length)
-          ? <p className="py-2 text-sm text-muted-foreground">Nothing on this project&apos;s timeline yet.</p>
-          : <DayList days={byDay((events.data ?? []) as LedgerEvent[], [], tracked)} today={today} projectName={new Map()} showProject={false} />}
+        {lines.length === 0 && [...tracked.values()].every((t) => !t.length)
+          ? <p className="py-2 text-sm text-muted-foreground">Nothing on this project&apos;s timeline.</p>
+          : <DayList days={byDay(lines, [], tracked)} today={today} projectName={new Map()} showProject={false} />}
       </section>
     </main>
   );

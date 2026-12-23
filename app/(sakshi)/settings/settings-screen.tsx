@@ -636,7 +636,7 @@ export function SettingsScreen() {
             )}
           </Section>
           <Section id="disconnect" title="Disconnect days">
-            <p className="text-sm text-muted-foreground">Days off the grid, like a Sunday detox: no evening reminder, and they don&apos;t count against sync.</p>
+            <p className="text-sm text-muted-foreground">Days off the grid, like a Sunday detox: no morning or evening reminder, and they don&apos;t count against sync.</p>
             <div className="flex gap-1.5" role="group" aria-label="Disconnect days">
               {[1, 2, 3, 4, 5, 6, 0].map((i) => {
                 const on = d.settings.disconnect_days.includes(i);

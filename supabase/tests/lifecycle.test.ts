@@ -100,7 +100,7 @@ describe.skipIf(!hasDb)("tips by email", () => {
     const p = await person(20);
     const end = addDays(today, -1);
     const dow = dayOfWeek(end);                                 // their review day was yesterday
-    const content = { version: 1, headline: "3 done · 2h tracked", counts: { done: 3, projects: 1, wins: 2, moved: 1, decisions: 0, ideas: 0, seconds: 7200, debrief_days: 2 } };
+    const content = { version: 1, headline: "3 done · 2h tracked", counts: { done: 3, projects: 1, wins: 2, moved: 1, decisions: 0, ideas: 0, seconds: 7200, debrief_days: 2 }, picks: [{ id: "x", title: "zz life test", why: "due Mon 5 Jan" }] };
     expect((await admin.from("reviews").insert({ user_id: p.id, period: "week", period_start: addDays(end, -6), period_end: end, content })).error).toBeNull();
     expect((await admin.from("notes").insert({ id: crypto.randomUUID(), user_id: p.id, title: "zz life test", body: "" })).error).toBeNull();   // active today
 
@@ -111,6 +111,7 @@ describe.skipIf(!hasDb)("tips by email", () => {
     expect(await run(p.id, at1030(today), dow)).toEqual({ sent: `life:week:${end}` });
     expect(mail[0].subject).toBe("Your week: 3 done · 2h tracked");
     expect(mail[0].text).toContain("2 wins · 1 moved");
+    expect(mail[0].text).toContain("ready, with 1 suggested pick for the week ahead:");
     expect(mail[0].text).toContain("https://app.saxi.me/review/week");
 
     expect(await run(p.id, at1030(addDays(today, 6)), dow)).toBeNull();                  // 6 quiet days: not yet

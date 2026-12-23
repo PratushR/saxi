@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { weekEmail } from "./email";
 import { asTip, dueEmail, unsubscribeOk, unsubscribeUrl, type Feature, type LifeState } from "./lifecycle";
 
 const state = (s: Partial<LifeState>): LifeState => ({ day: 3, sent: [], used: [], review: null, quietDays: 0, ...s });
@@ -30,6 +31,15 @@ describe("which tip is due", () => {
     expect(dueEmail(state({ day: 30, quietDays: 40, sent: ["life:quiet"] }))).toBeNull();
     expect(dueEmail(state({ day: 7, quietDays: 7, used: SIX, sent: ["life:feature:timeline"] }))).toBeNull();
   });
+});
+
+it("the week's email promises picks only when the review has some", () => {
+  const mail = (picks: number) => weekEmail("Pat", "the week", "4 done", { wins: 0, moved: 0, decisions: 0, ideas: 0 }, picks).text;
+  expect([3, 1, 0].map((n) => /The full review.*/.exec(mail(n))?.[0])).toEqual([
+    "The full review is ready, with 3 suggested picks for the week ahead:",
+    "The full review is ready, with 1 suggested pick for the week ahead:",
+    "The full review is ready:",
+  ]);
 });
 
 describe("the link that stops them", () => {

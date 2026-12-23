@@ -14,7 +14,7 @@ export async function loadAnswerData(db: SupabaseClient, userId: string, now: Da
     db.from("items").select("title, project_id, due_date, due_time, starred, kind, committed_to, times_pushed")
       .eq("user_id", userId).eq("status", "open").order("due_date", { nullsFirst: false }).limit(300),
     db.from("focus").select("day, rank, item:items(title)").eq("user_id", userId)
-      .in("day", [today, addDays(today, 1)]).order("day").order("rank"),
+      .gte("day", today).lte("day", addDays(today, 14)).order("day").order("rank"),       // the days the CALENDAR shows
     db.from("events").select("occurred_on, type, text, project_id").eq("user_id", userId).gte("occurred_on", since)
       .order("occurred_on", { ascending: false }).order("created_at", { ascending: false }).limit(500),
     db.from("entries").select("entry_day, summary").eq("user_id", userId).eq("status", "applied")

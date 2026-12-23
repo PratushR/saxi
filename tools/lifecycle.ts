@@ -22,7 +22,7 @@ async function main() {
   }
   const all = [
     ...FEATURES.map((f, i) => ({ when: `Day ${i + 1} at the earliest (skipped if they already use it)`, mail: featureEmail(f, name) })),
-    { when: "The morning after a weekly review they didn't open", mail: weekEmail(name, "Monday 16 November to Sunday 22 November", "14 done across 4 projects · 11h 20m tracked", { wins: 3, moved: 2, decisions: 1, ideas: 0 }) },
+    { when: "The morning after a weekly review they didn't open", mail: weekEmail(name, "Monday 16 November to Sunday 22 November", "14 done across 4 projects · 11h 20m tracked", { wins: 3, moved: 2, decisions: 1, ideas: 0 }, 3) },
     { when: "Once, after 7 days without a recording, note, session or task", mail: quietEmail(name) },
   ].map((x) => ({ when: x.when, mail: asTip(id, x.mail) }));
   for (const { when, mail } of all) {

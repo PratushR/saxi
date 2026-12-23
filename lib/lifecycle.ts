@@ -134,7 +134,7 @@ export async function lifecycleEmails(db: SupabaseClient, s: { user_id: string; 
   if ((out.count ?? 0) >= dailyCap()) return { held: due.key };                          // tried again at the next tick, inside the window
   const build = (name: string) => asTip(u,
     due.kind === "feature" ? featureEmail(due.feature, name)
-      : due.kind === "week" ? weekEmail(name, `${longDay(week!.start)} to ${longDay(week!.end)}`, week!.content.headline, week!.content.counts)
+      : due.kind === "week" ? weekEmail(name, `${longDay(week!.start)} to ${longDay(week!.end)}`, week!.content.headline, week!.content.counts, (week!.content.picks ?? []).length)
         : quietEmail(name));
   return (await sendOnce(db, u, due.key, build, now)) ? { sent: due.key } : null;
 }

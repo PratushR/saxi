@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   addDays, ago, calendarBlock, clock12, dayLabel, dayStart, dayWindow, daysBetween, formatClock, formatDuration, localDay, nowLine,
-  inDays, longDay, quickDates, resolveEndTime, resolveStartTime, secondsInDay, timeOfDay, toTimeInput,
+  inDays, longDay, quickDates, resolveEndTime, resolveStartTime, secondsInDay, skipDaysOff, timeOfDay, toTimeInput,
   weekStart, weekdayThe, zonedTime,
 } from "./time";
 
@@ -46,6 +46,17 @@ describe("day math", () => {
     expect(dayLabel("2026-10-09", "2026-10-10")).toBe("Yesterday");
     expect(dayLabel("2026-10-06", "2026-10-10")).toBe("Tue 6 Oct");
   });
+});
+
+describe("skipDaysOff (disconnect days)", () => {
+  it("gives the first day from a day on that isn't off", () => {
+    expect(skipDaysOff("2026-10-11", [0])).toBe("2026-10-12");             // Sunday off: Monday
+    expect(skipDaysOff("2026-10-30", [5, 6, 0])).toBe("2026-11-02");       // Friday to Sunday off, over a month's end
+    expect(skipDaysOff("2026-10-14", [0])).toBe("2026-10-14");             // a Wednesday: the day itself
+    expect(skipDaysOff("2026-10-11", [])).toBe("2026-10-11");
+  });
+  it("gives the day itself when all seven are off", () =>
+    expect(skipDaysOff("2026-10-11", [0, 1, 2, 3, 4, 5, 6])).toBe("2026-10-11"));
 });
 
 describe("sessions across the 04:00 day boundary", () => {

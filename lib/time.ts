@@ -112,6 +112,12 @@ export function dayOfWeek(day: string): number {
   return utc(day).getUTCDay();
 }
 
+/** The first day from `day` on that isn't a disconnect day (`off`: 0 = Sunday … 6); with all seven off, `day` itself. */
+export function skipDaysOff(day: string, off: number[]): string {
+  for (let i = 0; i < 7; i++) if (!off.includes(dayOfWeek(addDays(day, i)))) return addDays(day, i);
+  return day;
+}
+
 /**
  * When a clock time ("21:30" or "21:30:00") happens on a local day. A local day runs from 04:00 to 04:00, so
  * "00:30" is the night after it, not the morning before.

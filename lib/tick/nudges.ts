@@ -18,9 +18,9 @@ export type Settings = {
 };
 
 export async function loadNudgeState(db: SupabaseClient, s: Settings, now: Date): Promise<NudgeState> {
-  const today = localDay(now);
-  const [sent, entries, picks, open, meetings, review, month] = await Promise.all([
-    db.from("nudges_log").select("kind").eq("user_id", s.user_id).eq("day", today),
+  const today = localDay(now), yesterday = addDays(today, -1);
+  const [log, entries, picks, open, meetings, review, month] = await Promise.all([
+    db.from("nudges_log").select("kind, day, body, sent").eq("user_id", s.user_id).in("day", [yesterday, today]),
     db.from("entries").select("created_at").eq("user_id", s.user_id).neq("status", "archived")
       .order("created_at", { ascending: false }).limit(1),
     db.from("focus").select("item_id").eq("user_id", s.user_id).eq("day", today),
@@ -29,9 +29,9 @@ export async function loadNudgeState(db: SupabaseClient, s: Settings, now: Date)
     db.from("calendar_events").select("id").eq("user_id", s.user_id).eq("all_day", false)
       .gte("starts_at", dayStart(today).toISOString()).lt("starts_at", dayStart(addDays(today, 1)).toISOString()),
     db.from("reviews").select("id").eq("user_id", s.user_id).eq("period", "week").eq("period_start", reviewWeek(today).start).maybeSingle(),
-    db.from("reviews").select("id").eq("user_id", s.user_id).eq("period", "month").eq("period_start", `${addDays(today, -1).slice(0, 7)}-01`).maybeSingle(),
+    db.from("reviews").select("id").eq("user_id", s.user_id).eq("period", "month").eq("period_start", `${yesterday.slice(0, 7)}-01`).maybeSingle(),
   ]);
-  for (const r of [sent, entries, picks, open, meetings, review, month]) if (r.error) throw r.error;
+  for (const r of [log, entries, picks, open, meetings, review, month]) if (r.error) throw r.error;
 
   const lastDay = entries.data?.[0] ? localDay(new Date(entries.data[0].created_at)) : null;
   const picked = new Set((picks.data ?? []).map((p) => p.item_id));
@@ -42,7 +42,8 @@ export async function loadNudgeState(db: SupabaseClient, s: Settings, now: Date)
       morning: s.morning_brief_at, evening: s.debrief_nudge_at,
       review: s.weekly_review_at ? { dow: s.weekly_review_dow ?? 0, at: s.weekly_review_at } : null,
     },
-    sent: (sent.data ?? []).map((r) => r.kind as NudgeKind),
+    sent: (log.data ?? []).filter((r) => r.day === today).map((r) => r.kind as NudgeKind),
+    saidYesterday: log.data?.find((r) => r.day === yesterday && r.kind === "morning" && r.sent)?.body,   // sent = devices it reached
     enteredToday: lastDay === today,
     lastEntryDay: lastDay === today ? null : lastDay,
     picks: picked.size,

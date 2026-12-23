@@ -441,8 +441,8 @@ One more thing: friends get 21 days free with your link, and you get 7 days when
   return { subject: m.subject, text: `${hi}\n\n${m.text}\n\n${sign}` };
 }
 
-/** The morning after a weekly review nobody opened: the week in numbers and the way in. `range`: "Monday 16 November to Sunday 22 November". */
-export function weekEmail(name: string, range: string, headline: string, counts: { wins: number; moved: number; decisions: number; ideas: number }) {
+/** The morning after a weekly review nobody opened: the week in numbers and the way in. `range`: "Monday 16 November to Sunday 22 November". `picks`: how many it suggests. */
+export function weekEmail(name: string, range: string, headline: string, counts: { wins: number; moved: number; decisions: number; ideas: number }, picks: number) {
   const hi = name ? `Hi ${name},` : "Hi,";
   const n = (k: number, one: string, many = `${one}s`) => (k ? `${k} ${k === 1 ? one : many}` : null);
   const more = [n(counts.wins, "win"), counts.moved ? `${counts.moved} moved` : null, n(counts.decisions, "decision"), n(counts.ideas, "idea")].filter(Boolean).join(" · ");
@@ -453,7 +453,7 @@ export function weekEmail(name: string, range: string, headline: string, counts:
 Your week, ${range}:
 ${headline}${more ? `\n${more}` : ""}
 
-The full review is ready, with three suggested picks for the week ahead:
+The full review is ready${picks ? `, with ${n(picks, "suggested pick")} for the week ahead` : ""}:
 https://app.saxi.me/review/week
 
 ${sign}`,

@@ -19,6 +19,8 @@ async function call(url: string, init?: RequestInit) {
 const send = (method: string, body: unknown): RequestInit =>
   ({ method, headers: { "content-type": "application/json" }, body: JSON.stringify(body) });
 const why = (e: unknown) => (e instanceof Error ? e.message : "");
+// Each task's latest change on its way: the next one waits for it, or an Undo could reach the server before its tick.
+const sending = new Map<string, Promise<void>>();
 
 // The last state of the Tasks screen in this tab: opening it again shows that at once while it refreshes, as Keep
 // does (before, it waited ~1 s on the network every time; 2026-10-20). Only ever set in the browser.
@@ -56,7 +58,7 @@ export function useTasks() {
         setLists(d.lists);
         setPicks(d.picks ?? []);
         setTimer(d.timer);
-        setError(null);
+        setError((now) => (now?.startsWith("Couldn't load") ? null : now));   // "That change didn't save" stays to be read
       })
       .catch((e) => current && setError(`Couldn't load your tasks. ${why(e)}`))
       .finally(() => current && setLoading(false));
@@ -87,9 +89,12 @@ export function useTasks() {
     if (decided) guess.decided_pushes = guess.times_pushed + (fields.due_date && task.due_date && fields.due_date > task.due_date ? 1 : 0);
     if (changes.status === "done") guess.completed_at = new Date().toISOString();
     upsert(guess);
-    return call(`/api/tasks/${task.id}`, send("PATCH", changes))
-      .then((r) => { upsert(r.task); if (changes.status) load(); })
+    const sent: Promise<void> = Promise.resolve(sending.get(task.id))
+      .then(() => call(`/api/tasks/${task.id}`, send("PATCH", changes)))
+      .then((r) => { if (sending.get(task.id) === sent) upsert(r.task); if (changes.status) load(); })   // else a later change shows already
       .catch(fail("That change"));
+    sending.set(task.id, sent);
+    return sent;
   };
 
   /**

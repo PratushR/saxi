@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { CalendarIcon, CheckIcon, ListTreeIcon, LoaderCircleIcon, SunIcon, Trash2Icon } from "lucide-react";
 import { Sheet } from "@/components/sheet";
 import type { Task } from "@/lib/tasks";
@@ -11,9 +11,13 @@ import type { Changes } from "./use-tasks";
 const big = "flex h-14 items-center gap-3 rounded-2xl bg-muted px-4 text-left font-medium [&_svg]:size-5 [&_svg]:text-brand";
 const chip = "inline-flex h-10 items-center gap-1.5 rounded-full border px-3.5 text-sm";
 
+/** The card just ticked or dropped, for its Undo. */
+type Gone = { text: string; undo: () => void };
+
 /**
- * Needs a decision: tasks whose day has passed, one at a time, with four ways out: do it today, move it, break it
- * into first steps (Gemini suggests them), or drop it (with Undo). "Not now" leaves the rest for later. Never red.
+ * Needs a decision: tasks whose day has passed, one at a time, with five ways out: it's done (first and widest: many
+ * of these are), do it today, move it, break it into first steps (Gemini suggests them), or drop it. Done and Drop
+ * leave an Undo; the last card hands it to the screen. "Not now" leaves the rest for later. Never red.
  * "Move all to Anytime" (Upgrades B4) takes the dates off the whole pile at once, with one Undo.
  */
 export function DecideSheet({ queue, names, today, onChange, onAddSteps, onBreakdown, onClose }: {
@@ -23,40 +27,48 @@ export function DecideSheet({ queue, names, today, onChange, onAddSteps, onBreak
   onChange: (task: Task, changes: Changes) => void;
   onAddSteps: (task: Task, steps: string[]) => void;      // adds them as subtasks and moves the task to today
   onBreakdown: (task: Task) => Promise<string[]>;
-  onClose: (allDecided: boolean) => void;
+  onClose: (allDecided: boolean, gone?: Gone | null) => void;
 }) {
   const [i, setI] = useState(0);
   const [mode, setMode] = useState<"card" | "move" | "steps">("card");
   const [steps, setSteps] = useState<{ text: string; on: boolean }[] | null>(null);
   const [stepsError, setStepsError] = useState<string | null>(null);
   const [own, setOwn] = useState("");
-  const [dropped, setDropped] = useState<Task | null>(null);
+  const [gone, setGone] = useState<Gone | null>(null);
   const [cleared, setCleared] = useState<Task[] | null>(null);   // the pile just moved to Anytime, for Undo
   const dateInput = useRef<HTMLInputElement>(null);
+  const card = useRef({ i: 0, since: -Infinity });        // the card on show, and when it took the last one's place
+  useEffect(() => { if (i) card.current = { i, since: performance.now() }; }, [i]);
   const task = queue[i];
 
-  const next = () => {
+  const next = (last: Gone | null = null) => {
+    setGone(last);
     setMode("card");
     setSteps(null);
     setStepsError(null);
     setOwn("");
-    if (i + 1 >= queue.length) onClose(true);
+    if (i + 1 >= queue.length) onClose(true, last);
     else setI(i + 1);
   };
-  // Every way out but Drop marks the task as decided on, so a task moved from here doesn't come straight back.
-  const move = (day: string) => { onChange(task, { due_date: day, decided: true }); setDropped(null); next(); };
+  const finish = (how: "Done" | "Dropped") => {
+    onChange(task, { status: how === "Done" ? "done" : "dropped" });
+    next({ text: `${how} “${task.title}”`, undo: () => onChange(task, { status: how === "Done" ? "open" : "restore" }) });
+  };
+  // A way out that keeps the task open marks it as decided on, so a task moved from here doesn't come straight back.
+  const move = (day: string) => { onChange(task, { due_date: day, decided: true }); next(); };
   const breakDown = () => {
     setMode("steps");
+    const here = () => card.current.i === i;              // steps that come back late aren't for the next card
     onBreakdown(task)
-      .then((s) => setSteps(s.map((text) => ({ text, on: true }))))
-      .catch(() => { setSteps([]); setStepsError("No steps came back. Type your own below."); });
+      .then((s) => { if (here()) setSteps(s.map((text) => ({ text, on: true }))); })
+      .catch(() => { if (here()) { setSteps([]); setStepsError("No steps came back. Type your own below."); } });
   };
   const keep = [...(steps ?? []).filter((s) => s.on).map((s) => s.text), ...(own.trim() ? [own.trim()] : [])];
 
   const clearAll = () => {
     const rest = queue.slice(i);
     for (const t of rest) onChange(t, { due_date: null, decided: true });
-    setDropped(null);
+    setGone(null);
     setCleared(rest);
   };
 
@@ -87,24 +99,27 @@ export function DecideSheet({ queue, names, today, onChange, onAddSteps, onBreak
           <h2 className="text-lg font-semibold tracking-tight">Needs a decision</h2>
           <span className="text-sm text-muted-foreground tabular-nums">{i + 1} of {queue.length}</span>
         </div>
-        {dropped && (
+        {gone && (
           <p role="status" className="-mt-1 text-sm text-muted-foreground">
-            Dropped “{dropped.title}” · <button type="button" className="font-medium text-foreground underline" onClick={() => { onChange(dropped, { status: "restore" }); setDropped(null); }}>Undo</button>
+            {gone.text} · <button type="button" className="font-medium text-foreground underline" onClick={() => { gone.undo(); setGone(null); }}>Undo</button>
           </p>
         )}
         <div className="rounded-2xl border p-4">
-          <p className="text-lg leading-snug font-semibold break-words">{task.title}</p>
+          <p aria-live="polite" className="text-lg leading-snug font-semibold break-words">{task.title}</p>
           {meta && <p className="mt-1 text-sm text-muted-foreground">{meta}</p>}
         </div>
 
         {mode === "card" && (
-          <div className="grid grid-cols-2 gap-2">
+          // Nobody has read a card within 0.4 s: such a tap is the second half of a double tap on the one before.
+          <div className="grid grid-cols-2 gap-2" onClickCapture={(e) => { if (performance.now() - card.current.since < 400) e.stopPropagation(); }}>
+            <button type="button" className={cn(big, "col-span-2")} onClick={() => finish("Done")}><CheckIcon />Done</button>
             <button type="button" className={big} onClick={() => move(today)}><SunIcon />Do today</button>
             <button type="button" className={big} onClick={() => setMode("move")}><CalendarIcon />Move…</button>
             <button type="button" className={big} onClick={breakDown}><ListTreeIcon />Break down</button>
-            <button type="button" className={big} onClick={() => { onChange(task, { status: "dropped" }); setDropped(task); next(); }}><Trash2Icon />Drop</button>
-            {queue.length - i >= 2 && (
-              <button type="button" onClick={clearAll} className="col-span-2 py-1.5 text-sm font-medium text-brand">
+            <button type="button" className={big} onClick={() => finish("Dropped")}><Trash2Icon />Drop</button>
+            {/* The last card keeps the empty row, or Done would slide to where Do today was. */}
+            {queue.length >= 2 && (
+              <button type="button" onClick={clearAll} className={cn("col-span-2 py-1.5 text-sm font-medium text-brand", queue.length - i < 2 && "invisible")}>
                 Move all {queue.length - i} to Anytime
               </button>
             )}
@@ -143,7 +158,7 @@ export function DecideSheet({ queue, names, today, onChange, onAddSteps, onBreak
                 {stepsError && <p className="text-sm text-muted-foreground">{stepsError}</p>}
                 <input aria-label="Your own step" placeholder="Or your own step" value={own} onChange={(e) => setOwn(e.target.value)}
                   className="h-11 rounded-xl bg-muted px-3 text-base outline-none placeholder:text-muted-foreground" />
-                <button type="button" disabled={keep.length === 0} onClick={() => { onAddSteps(task, keep); setDropped(null); next(); }}
+                <button type="button" disabled={keep.length === 0} onClick={() => { onAddSteps(task, keep); next(); }}
                   className="h-12 rounded-2xl bg-primary font-medium text-primary-foreground disabled:opacity-50">
                   Add {keep.length === 1 ? "1 step" : `${keep.length} steps`} · do it today
                 </button>

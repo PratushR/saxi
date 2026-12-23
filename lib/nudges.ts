@@ -16,9 +16,10 @@ export type NudgeState = {
   meetings: number;                                 // timed calendar events today
   promises: { title: string; due: string }[];       // open commitments due in the next 7 days, soonest first
   slipping: { title: string; times: number }[];     // moved 3+ times since last decided on, most first
+  saidYesterday?: string;                           // the body of yesterday's morning message, if it reached a device
   reviewReady: boolean;                             // this week's review is built
   monthReady?: boolean;                             // on the 1st: last month's review is built
-  off?: number[];                                   // disconnect days (0 = Sunday … 6): no debrief expected
+  off?: number[];                                   // disconnect days (0 = Sunday … 6): no debrief expected, no morning message
 };
 
 /** A nudge that couldn't go out within 2 hours of its time (the tick was down) is skipped, not sent late. */
@@ -38,16 +39,18 @@ function when(day: string, today: string): string {
   return n === 0 ? "today" : n === 1 ? "tomorrow" : weekday(day);
 }
 
-/** The morning brief: only when the day holds something. Its copy follows BUILD_PLAN's ("Today: 3 picks, 1 promise due Thursday."). */
+/** The morning brief: only when the day holds something, never on a disconnect day. Its copy follows BUILD_PLAN's ("Today: 3 picks, 1 promise due Thursday."). */
 export function morningBrief(s: NudgeState): Nudge | null {
   const today = localDay(s.now);
+  if (s.off?.includes(dayOfWeek(today))) return null;
   const parts = [
     s.picks ? plural(s.picks, "pick") : null,
     s.meetings ? plural(s.meetings, "meeting") : null,
     s.dueToday ? `${s.dueToday} due` : null,
     s.promises.length === 1 ? `1 promise due ${when(s.promises[0].due, today)}` : s.promises.length > 1 ? `${s.promises.length} promises this week` : null,
   ].filter(Boolean);
-  const slip = s.slipping[0];
+  // The task yesterday's message named isn't named again today: the next one in line, or none.
+  const slip = s.slipping.find((t) => !s.saidYesterday?.startsWith(`“${t.title}” moved `));
   if (!parts.length && !slip) return null;
   return {
     kind: "morning",

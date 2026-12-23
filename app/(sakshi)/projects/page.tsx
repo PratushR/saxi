@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { lastTouched, since } from "@/lib/dashboard";
+import { BACK_DAYS, lastTouched, since } from "@/lib/dashboard";
 import { createClient, getUserId } from "@/lib/supabase/server";
 import { addDays, dayLabel, dayStart, formatDuration, localDay, weekStart } from "@/lib/time";
 import { secondsByProject, type Session } from "@/lib/timer/session";
 import { AgingBar, touchedLabel } from "./aging";
 
-const BACK_DAYS = 120;                                         // "last touched" looks this far back
-
 /**
- * Projects (BUILD_PLAN: "What's going stale?"): each active project with when it was last touched (anything on its
+ * Projects (BUILD_PLAN: "What's going stale?"): each active project with when it was last touched (work on its
  * timeline, or time tracked on it) and an aging bar, its open tasks, the next due date, how often they've moved,
  * and this week's time; most recently touched first. Parked ideas at the bottom.
  */
@@ -19,8 +17,11 @@ export default async function ProjectsPage() {
   const back = addDays(today, -BACK_DAYS);
   const [projects, events, sessions, open, ideas, settings] = await Promise.all([
     supabase.from("projects").select("id, name").eq("status", "active"),
-    supabase.from("events").select("occurred_on, project_id").not("project_id", "is", null).gte("occurred_on", back).limit(10000),
-    supabase.from("time_sessions").select("started_at, ended_at, project_id").gte("started_at", dayStart(back).toISOString()).limit(10000),
+    // These two newest first: the API hands out 1,000 rows at most, whatever the limit, and the newest are the ones that count.
+    supabase.from("events").select("occurred_on, type, project_id").not("project_id", "is", null).gte("occurred_on", back)
+      .order("occurred_on", { ascending: false }).limit(10000),
+    supabase.from("time_sessions").select("started_at, ended_at, project_id").gte("started_at", dayStart(back).toISOString())
+      .order("started_at", { ascending: false }).limit(10000),
     supabase.from("items").select("project_id, due_date, times_pushed, parent_id").eq("status", "open").not("project_id", "is", null),
     supabase.from("events").select("id, occurred_on, text, project_id").eq("type", "idea").order("occurred_on", { ascending: false }).limit(50),
     supabase.from("settings").select("stale_after_days").maybeSingle(),

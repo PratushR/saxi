@@ -1,6 +1,23 @@
 import { describe, expect, it } from "vitest";
-import { essence, monthGrid, sync } from "./dashboard";
+import { essence, lastTouched, monthGrid, sync } from "./dashboard";
 import { isoWeek } from "./time";
+
+describe("lastTouched", () => {
+  const ev = (occurred_on: string, type: string, project_id = "site") => ({ occurred_on, type, project_id });
+  it("counts work on a project, not a task of it moved or dropped", () => {
+    const worked = [ev("2026-10-05", "done"), ev("2026-10-08", "pushed"), ev("2026-10-09", "dropped")];
+    expect(lastTouched(worked, []).get("site")).toBe("2026-10-05");
+    expect(lastTouched([...worked, ev("2026-10-06", "progress")], []).get("site")).toBe("2026-10-06");
+    expect(lastTouched([ev("2026-10-08", "pushed")], []).has("site")).toBe(false);
+  });
+  it("counts a new task, so a new project isn't untouched", () => {
+    expect(lastTouched([ev("2026-10-07", "created", "new")], []).get("new")).toBe("2026-10-07");
+  });
+  it("counts tracked time, by the local day it began on", () => {
+    const night = { started_at: "2026-10-07T20:00:00Z", project_id: "site" };   // 01:30 in Kolkata: still the 7th
+    expect(lastTouched([ev("2026-10-05", "done")], [night]).get("site")).toBe("2026-10-07");
+  });
+});
 
 describe("essence", () => {
   it("keeps the first sentence and drops the person's own name in front", () => {

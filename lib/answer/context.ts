@@ -6,7 +6,7 @@ import { addDays, calendarBlock, clock12, daysBetween, formatDuration, localDay,
 export type AnswerData = {
   now: Date;
   tasks: { title: string; list: string; due: string; time: string; starred: boolean; kind: string; committed_to: string; times_pushed: number }[];
-  picks: { day: string; title: string }[];                        // today's and tomorrow's, in rank order
+  picks: { day: string; title: string }[];                        // today's and the next 14 days', in rank order
   events: { day: string; type: string; text: string; project: string }[];
   summaries: { day: string; summary: string }[];
   time: { day: string; project: string; seconds: number }[];      // tracked per local day and project
@@ -49,7 +49,7 @@ const clockSpan = (m: AnswerData["meetings"][number]) => (m.all_day ? "all day" 
 
 /**
  * The CALENDAR, with what each day from today on holds written on that day's own line: the tasks picked to work on
- * that day (only today and tomorrow can have picks), the open tasks due that day, and its meetings. The model
+ * that day (the weekly review picks days ahead), the open tasks due that day, and its meetings. The model
  * resolves "tomorrow" or "Friday" in this list anyway, so the answer to a question about a day sits where it lands.
  * With the picks, the tasks and the meetings in lists of their own, a small model read today's "none set" as
  * tomorrow's, took Monday's meetings for a Sunday's, and missed tasks due on the day asked about; which of these it

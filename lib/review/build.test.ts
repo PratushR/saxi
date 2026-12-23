@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildReview, headline, reviewText, type WeekInput } from "./build";
+import { buildReview, headline, mergePicks, picksDay, reviewText, suggestPicks, type WeekInput } from "./build";
 
 const ev = (occurred_on: string, type: string, text: string, project_id: string | null = null, extra: Partial<WeekInput["events"][number]> = {}) =>
   ({ occurred_on, type, text, project_id, item_id: null, meta: null, ...extra });
@@ -42,6 +42,7 @@ const week: WeekInput = {
   ],
   debriefDays: 5,
   staleAfter: 7,
+  off: [],
 };
 const r = buildReview(week);
 
@@ -80,9 +81,41 @@ describe("buildReview", () => {
   });
   it("suggests Monday's 3 from the coming week: promises first, then by date; a task moved 3 times waits for a decision", () => {
     expect(r.picks).toEqual([
-      { id: "demo", title: "Send demo video", why: "promise to the client due Thursday" },
-      { id: "deploy", title: "Deploy scoring step", why: "due Monday" },
+      { id: "demo", title: "Send demo video", why: "promise to the client due Thu 15 Oct" },
+      { id: "deploy", title: "Deploy scoring step", why: "due Mon 12 Oct" },
     ]);
+  });
+});
+
+// A review on Saturday 10 October by someone whose Sundays are off.
+describe("the day the picks are for", () => {
+  it("is the first after the review that isn't a day off; once it has passed, today, but never a day off", () => {
+    expect(picksDay("2026-10-11", [])).toBe("2026-10-12");
+    expect(picksDay("2026-10-10", [0])).toBe("2026-10-12");
+    expect(picksDay("2026-10-10", [0], "2026-10-11")).toBe("2026-10-12");      // Sunday: Monday is still to come
+    expect(picksDay("2026-10-10", [0], "2026-10-14")).toBe("2026-10-14");      // Wednesday: today
+    expect(picksDay("2026-10-10", [0, 3], "2026-10-14")).toBe("2026-10-15");   // Wednesday off too: Thursday
+  });
+  it("starts the week they are suggested from, each due day with its date (Sunday the 18th isn't tomorrow), goals left out", () => {
+    const tasks = [
+      open({ id: "sun", title: "Water the plants", due_date: "2026-10-11" }),
+      open({ id: "goal", title: "Site live", kind: "goal", due_date: "2026-10-12" }),
+      open({ id: "mon", title: "Deploy scoring step", due_date: "2026-10-12" }),
+      open({ id: "next", title: "Send the invoice", due_date: "2026-10-18" }),
+    ];
+    const picks = (off: number[]) => suggestPicks({ end: "2026-10-10", off, open: tasks }).map((p) => `${p.id} ${p.why}`);
+    expect(picks([0])).toEqual(["mon due Mon 12 Oct", "next due Sun 18 Oct"]);
+    expect(picks([])).toEqual(["sun due Sun 11 Oct", "mon due Mon 12 Oct"]);
+  });
+});
+
+describe("mergePicks (what the button makes of a day's picks)", () => {
+  const stillOpen = ["a", "b", "c", "said", "said too"];
+  it("three from the review are that day's 3", () =>
+    expect(mergePicks(["a", "b", "c"], ["said"], stillOpen)).toEqual(["a", "b", "c"]));
+  it("fewer leave what was already picked in the places left, each task once, done ones out", () => {
+    expect(mergePicks(["a"], ["said", "said too"], stillOpen)).toEqual(["a", "said", "said too"]);
+    expect(mergePicks(["a", "said"], ["ticked", "said", "said too"], stillOpen)).toEqual(["a", "said", "said too"]);
   });
 });
 

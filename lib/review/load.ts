@@ -1,29 +1,32 @@
 // Loads one week (or a month) for the review, and builds and stores it. Service role, so every query filters by user.
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { lastTouched } from "@/lib/dashboard";
+import { BACK_DAYS, lastTouched } from "@/lib/dashboard";
 import { addDays, dayStart, daysBetween } from "@/lib/time";
 import { secondsByProject, type Session } from "@/lib/timer/session";
 import { buildReview, type ReviewContent, type WeekInput } from "./build";
 
 export async function loadWeek(db: SupabaseClient, userId: string, start: string, end: string, staleAfter = 7): Promise<WeekInput> {
   const [from, to] = [dayStart(start).toISOString(), dayStart(addDays(end, 1)).toISOString()];
-  const back = addDays(end, -120);                             // "last touched" looks this far back
-  const [events, projects, touchedEvents, sessions, open, meetings, entries] = await Promise.all([
+  const back = addDays(end, -BACK_DAYS);
+  const [events, projects, touchedEvents, sessions, open, meetings, entries, settings] = await Promise.all([
     db.from("events").select("occurred_on, type, text, project_id, item_id, meta").eq("user_id", userId)
       .gte("occurred_on", start).lte("occurred_on", end).order("occurred_on").order("created_at").limit(2000),
     db.from("projects").select("id, name, status").eq("user_id", userId),
-    db.from("events").select("occurred_on, project_id").eq("user_id", userId).not("project_id", "is", null)
-      .gte("occurred_on", back).lte("occurred_on", end).limit(5000),
+    // These two newest first: the API hands out 1,000 rows at most, whatever the limit, and the newest are the ones that count.
+    db.from("events").select("occurred_on, type, project_id").eq("user_id", userId).not("project_id", "is", null)
+      .gte("occurred_on", back).lte("occurred_on", end).order("occurred_on", { ascending: false }).limit(5000),
     db.from("time_sessions").select("started_at, ended_at, project_id").eq("user_id", userId)
-      .gte("started_at", dayStart(back).toISOString()).lt("started_at", to).not("ended_at", "is", null).limit(5000),
+      .gte("started_at", dayStart(back).toISOString()).lt("started_at", to).not("ended_at", "is", null)
+      .order("started_at", { ascending: false }).limit(5000),
     db.from("items").select("id, title, kind, due_date, committed_to, times_pushed, decided_pushes, parent_id")
       .eq("user_id", userId).eq("status", "open").limit(2000),
     db.from("calendar_events").select("starts_at, title, all_day").eq("user_id", userId)
       .gte("starts_at", to).lt("starts_at", dayStart(addDays(end, 15)).toISOString()).order("starts_at"),
     db.from("entries").select("entry_day").eq("user_id", userId).in("status", ["applied", "answered"])
       .gte("entry_day", start).lte("entry_day", end),
+    db.from("settings").select("disconnect_days").eq("user_id", userId).maybeSingle(),
   ]);
-  for (const r of [events, projects, touchedEvents, sessions, open, meetings, entries]) if (r.error) throw r.error;
+  for (const r of [events, projects, touchedEvents, sessions, open, meetings, entries, settings]) if (r.error) throw r.error;
 
   const week = Array.from({ length: daysBetween(start, end) + 1 }, (_, i) => addDays(start, i));
   const inWeek = ((sessions.data ?? []) as Session[]).filter((s) => s.started_at >= from || (s.ended_at ?? "") > from);
@@ -37,6 +40,7 @@ export async function loadWeek(db: SupabaseClient, userId: string, start: string
     meetings: meetings.data ?? [],
     debriefDays: new Set((entries.data ?? []).map((e) => e.entry_day)).size,
     staleAfter,
+    off: settings.data?.disconnect_days ?? [],
   };
 }
 

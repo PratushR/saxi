@@ -2,16 +2,27 @@
 
 import { useState } from "react";
 import { CheckIcon, LoaderCircleIcon } from "lucide-react";
-import { dayLabel, localDay } from "@/lib/time";
+import { localDay, shortDay, weekday } from "@/lib/time";
 
-/** One tap fills the Monday after the review with its suggested picks (the same picks Tasks and Today show). */
-export function MakePicks({ reviewId, count, monday }: { reviewId: string; count: number; monday: string }) {
-  const [state, setState] = useState<"idle" | "busy" | { day: string } | { error: string }>("idle");
-  const label = monday <= localDay() ? "Make these today's picks" : count === 3 ? "Make these Monday's 3" : "Make these Monday's picks";
-  if (typeof state === "object" && "day" in state) {
+/** The tap: says which day is filled now, or why it didn't go through (no connection counts too). */
+export async function fill(reviewId: string): Promise<{ done: string } | { error: string }> {
+  const res = await fetch(`/api/review/${reviewId}/picks`, { method: "POST" }).catch(() => null);
+  const body = await res?.json().catch(() => null);
+  if (!res?.ok || !body) return { error: body?.error ?? "That didn't go through. Try again in a moment." };
+  return { done: body.day === localDay() ? "Picked for today. They're on Today and in Tasks." : `Picked for ${shortDay(body.day)}.` };
+}
+
+/**
+ * One tap fills `day`, the one its heading names, with the review's suggested picks (the same picks Tasks and Today show).
+ * `today` comes from the page too: this is drawn on the server first, which doesn't know their time zone here.
+ */
+export function MakePicks({ reviewId, count, day, today }: { reviewId: string; count: number; day: string; today: string }) {
+  const [state, setState] = useState<"idle" | "busy" | { done: string } | { error: string }>("idle");
+  const label = day <= today ? "Make these today's picks" : `Make these ${weekday(day)}'s ${count === 3 ? "3" : "picks"}`;
+  if (typeof state === "object" && "done" in state) {
     return (
       <p role="status" className="mt-3 flex items-center gap-2 rounded-2xl bg-muted px-4 py-3 text-sm">
-        <CheckIcon className="size-4 text-brand" />Picked for {dayLabel(state.day, localDay()) === "Today" ? "today" : dayLabel(state.day, localDay())}. They&apos;re on Today and in Tasks.
+        <CheckIcon className="size-4 text-brand" />{state.done}
       </p>
     );
   }
@@ -20,9 +31,7 @@ export function MakePicks({ reviewId, count, monday }: { reviewId: string; count
       <button type="button" disabled={state === "busy"}
         onClick={async () => {
           setState("busy");
-          const res = await fetch(`/api/review/${reviewId}/picks`, { method: "POST" });
-          const body = await res.json().catch(() => ({}));
-          setState(res.ok ? { day: body.day } : { error: body.error ?? "That didn't go through. Try again in a moment." });
+          setState(await fill(reviewId));
         }}
         className="mt-3 flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary font-medium text-primary-foreground disabled:opacity-70">
         {state === "busy" && <LoaderCircleIcon className="size-4 animate-spin" />}{label}

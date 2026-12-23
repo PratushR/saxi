@@ -439,7 +439,10 @@ export function TasksScreen() {
             for (const title of [...titles].reverse()) await t.create({ title, parent_id: task.id });   // each goes on top: last first
             await t.update(task, { due_date: today, decided: true });
           })()}
-          onClose={(allDecided) => { setDeciding(null); if (allDecided) say({ text: "All decided" }); }}
+          onClose={(allDecided, gone) => {
+            setDeciding(null);
+            if (allDecided) say(gone ? { text: gone.text, action: { label: "Undo", run: gone.undo } } : { text: "All decided" });
+          }}
         />
       )}
       {openTask && (

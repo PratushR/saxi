@@ -2,16 +2,25 @@
 // BUILD_PLAN "Metric definitions"; all days are local days from lib/time.ts.
 import { addDays, dayOfWeek, daysBetween, localDay, weekStart } from "@/lib/time";
 
-/** The latest local day each project was touched: anything on its timeline, or time tracked on it. */
+/**
+ * How far back "last touched" looks: one number for every screen that says it, or two of them name different days.
+ * ponytail: a project left alone for longer reads as never touched; ask for each project's newest row once someone has one.
+ */
+export const BACK_DAYS = 120;
+
+/**
+ * The latest local day each project was touched: anything on its timeline, or time tracked on it. A task moved or
+ * dropped is no work on its project, so it doesn't count; a new task does, or a new project would look untouched.
+ */
 export function lastTouched(
-  events: { occurred_on: string; project_id: string | null }[],
+  events: { occurred_on: string; type: string; project_id: string | null }[],
   sessions: { started_at: string; project_id: string | null }[],
 ): Map<string, string> {
   const last = new Map<string, string>();
   const see = (id: string | null, day: string) => {
     if (id && (last.get(id) ?? "") < day) last.set(id, day);
   };
-  for (const e of events) see(e.project_id, e.occurred_on);
+  for (const e of events) if (e.type !== "pushed" && e.type !== "dropped") see(e.project_id, e.occurred_on);
   for (const s of sessions) see(s.project_id, localDay(new Date(s.started_at)));
   return last;
 }
