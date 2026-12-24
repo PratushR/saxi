@@ -2,13 +2,14 @@
 
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
+import { nextCookie, signedInPath } from "@/lib/after-sign-in";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { GuideVideo } from "@/components/guides";
 import { InviteCode } from "@/components/invite-code";
+import { isInstalled, storeHere, StoreButtons } from "@/components/store-buttons";
 import { guide, installGuideFor, type GuideId } from "@/lib/guides";
 import { LEGAL, TERMS_VERSION } from "@/lib/legal";
-import { inApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
 
 type InstallPrompt = Event & { prompt: () => Promise<void> };
@@ -64,9 +65,8 @@ export default function WelcomePage() {
   const [invited, setInvited] = useState(false);              // joined through a friend's link: no code to ask for
   // Read once in the browser; the last step that uses them is never server-rendered.
   const [device] = useState<GuideId | null>(() => (typeof navigator === "undefined" ? null : installGuideFor(navigator.userAgent, navigator.maxTouchPoints)));
-  // Inside the iPhone app there is nothing to add to a home screen: it counts as installed.
-  const [installed] = useState(() => typeof window !== "undefined"
-    && (inApp() || matchMedia("(display-mode: standalone)").matches || (navigator as { standalone?: boolean }).standalone === true));
+  const [installed] = useState(isInstalled);
+  const [store] = useState(storeHere);
 
   const zone = tz || (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return "UTC"; } })();
   const zones = useMemo(() => { try { return Intl.supportedValuesOf("timeZone"); } catch { return []; } }, []);
@@ -89,8 +89,11 @@ export default function WelcomePage() {
     await createClient().auth.refreshSession().catch(() => {});   // the token now says they agreed
     setBusy(false);
     setInvited(Boolean(json.invited));
-    if (json.first) setStep("you");
-    else location.replace("/capture");
+    if (json.first) return setStep("you");
+    // New Terms on the way to Plan: on to Plan. Someone still signed in came straight here, with its # in this address.
+    const part = nextCookie(location.hash);
+    if (part) document.cookie = part;
+    location.replace(signedInPath(document.cookie));
   };
 
   const saveYou = async () => {
@@ -155,7 +158,11 @@ export default function WelcomePage() {
       {step === "ready" && (
         <>
           <h1 className="text-2xl font-semibold">You&apos;re in</h1>
-          {!installed && (
+          {store ? (
+            <StoreButtons store={store}>
+              {install && <Button variant="outline" onClick={() => void install.prompt().then(() => setInstall(null))} className="mt-1">Install Saxi</Button>}
+            </StoreButtons>
+          ) : !installed && (
             <>
               <p>Saxi works best on your phone, opened from the home screen like an app.</p>
               {device && <GuideVideo id={device} />}
@@ -165,7 +172,7 @@ export default function WelcomePage() {
             </>
           )}
           <p>{installed ? "Try" : "Then try"} your first debrief: tap the mic and talk for a minute about your day. What you did, what slipped, what&apos;s next.</p>
-          <Button onClick={() => location.replace("/capture")} className="h-12 text-base">Record my first debrief</Button>
+          <Button variant={store ? "outline" : "default"} onClick={() => location.replace("/capture")} className="h-12 text-base">Record my first debrief</Button>
         </>
       )}
 

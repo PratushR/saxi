@@ -1,3 +1,5 @@
+import { storeFor } from "@/lib/stores";
+
 /**
  * The guide clips: short silent loops that show a feature being used (his note "Saxi deploy 2026-10-31" → Onboarding:
  * "cheatcodes" with motion-graphic demos, one feature at a time, install first). Made in video/guides with HyperFrames,
@@ -10,7 +12,7 @@ export type Guide = { id: GuideId; title: string; line: string; wide?: boolean }
 
 export const GUIDE_GROUPS: { label: string; guides: Guide[] }[] = [
   {
-    label: "Get set up",
+    label: "Get set up",                                      // the phones' three: only on a copy without store apps (lib/stores.ts)
     guides: [
       { id: "install-android", title: "Install on Android", line: "In Chrome: the ⋮ menu → Add to home screen → Install." },
       { id: "install-iphone", title: "Install on iPhone (Safari)", line: "In Safari: ⋯ → Share → Add to Home Screen → Add." },
@@ -56,13 +58,11 @@ export function shouldShowGuide(seen: boolean, lastShownDay: string | null, toda
 }
 
 /**
- * The install clip for this device and browser. iPads say "Macintosh" but have touch. Chrome on iOS says "CriOS":
- * about 1 in 5 iPhone users browse with it (4 in 10 in India, StatCounter 2026), and its steps differ from Safari's.
+ * The install clip for this device and browser. Chrome on iOS says "CriOS": about 1 in 5 iPhone users browse with it
+ * (4 in 10 in India, StatCounter 2026), and its steps differ from Safari's.
  */
 export function installGuideFor(userAgent: string, touchPoints = 0): GuideId {
-  if (/iPhone|iPad|iPod/.test(userAgent) || (/Macintosh/.test(userAgent) && touchPoints > 1)) {
-    return /CriOS/.test(userAgent) ? "install-iphone-chrome" : "install-iphone";
-  }
-  if (/Android/.test(userAgent)) return "install-android";
-  return "install-laptop";
+  const device = storeFor(userAgent, touchPoints);
+  if (device === "ios") return /CriOS/.test(userAgent) ? "install-iphone-chrome" : "install-iphone";
+  return device === "android" ? "install-android" : "install-laptop";
 }

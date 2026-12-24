@@ -5,11 +5,12 @@
 import { z } from "zod";
 import { sha256Hex } from "@/app/login/in-app";
 import { APP_PUSH_KEY, appPushOff, browserPush, inApp, native, pushAddress } from "@/lib/native";
+import { STORE_APPS } from "@/lib/stores";
 
 const PUBLIC_KEY = process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? "";
 
 export type Support = "ok" | "unsupported" | "blocked";
-export const UNSUPPORTED = "This browser can't show reminders. On an iPhone, add Saxi to the home screen first.";
+export const UNSUPPORTED = `This browser can't show reminders. On an iPhone, ${STORE_APPS ? "the Saxi app can" : "add Saxi to the home screen first"}.`;
 export const AGAIN = "That didn't go through. Try again in a moment.";
 /** Where notifications are allowed again. An iPhone keeps it in its own Settings, for Saxi on the home screen too. */
 export const blocked = () => (/iPhone|iPad/.test(navigator.userAgent)

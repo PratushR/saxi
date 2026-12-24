@@ -5,11 +5,13 @@ import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react
 import { ChevronLeftIcon, DownloadIcon, ExternalLinkIcon, LoaderCircleIcon } from "lucide-react";
 import { useLoading } from "@/components/corner-mark";
 import { InviteCode } from "@/components/invite-code";
+import { storeHere } from "@/components/store-buttons";
 import { buy, manage, restore, storePrices, type Outcome } from "@/lib/billing/app-store";
 import { priceLabel, trialDaysLeft, type Access, type Plan as PlanName } from "@/lib/billing/plans";
 import { signOut, unsent } from "@/lib/device";
 import { LEGAL, SOURCE, SUPPORT_EMAIL } from "@/lib/legal";
 import { cancelled, hasAppStore, inApp, inPlayApp, native } from "@/lib/native";
+import { APP_STORE_URL } from "@/lib/stores";
 import { createClient } from "@/lib/supabase/client";
 import { ago, localDay, longDay, timeOfDay } from "@/lib/time";
 import { cn } from "@/lib/utils";
@@ -776,12 +778,16 @@ function Reminders({ d, save, onError, onDevices }: {
   const s = d.settings;
   return (
     <Section id="reminders" title="Reminders">
+      {support === "unsupported" && storeHere() === "ios" ? (   // no switch: an iPhone's browser has no reminders, the app has
+        <p className="text-sm text-muted-foreground">This browser can&apos;t show reminders. <a href={APP_STORE_URL} className="font-medium text-brand underline">The iPhone app</a> can.</p>
+      ) : (
       <Toggle on={Boolean(here)} disabled={busy || support !== "ok" || here === null} onChange={(on) => void flip(on)}
         label={<span className="flex items-center gap-2">On this device{busy && <LoaderCircleIcon className="size-4 animate-spin text-muted-foreground" />}</span>}
         hint={support === "unsupported" ? UNSUPPORTED
           : support === "blocked" ? blocked()
             : here ? `Two a day at most, plus the Sunday review.${d.devices.length > 1 ? ` Also on ${d.devices.length - 1} other device${d.devices.length > 2 ? "s" : ""}.` : ""}`
               : "Two a day at most, plus the Sunday review."} />
+      )}
       <NudgeRow label="Morning brief" hint={s.order_on ? "" : "Only on days with picks, meetings or promises."} at={s.morning_brief_at} fallback="08:30" onChange={(at) => void save({ morning_brief_at: at })} />
       <NudgeRow label="Evening debrief" hint="Only on days you haven't talked yet." at={s.debrief_nudge_at} fallback="21:30" onChange={(at) => void save({ debrief_nudge_at: at })} />
       <NudgeRow label="Weekly review" hint="The review is ready then, every week." at={s.weekly_review_at} fallback="18:00" onChange={(at) => void save({ weekly_review_at: at })}>

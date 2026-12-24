@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ChevronRightIcon, DownloadIcon, EyeIcon, EyeOffIcon, LaptopIcon, PauseIcon, PlayIcon, ScanTextIcon } from "lucide-react";
 import { MenuRow, Sheet, SheetTitle } from "@/components/sheet";
 import { breakdown, type Activity, type TrackAction, type Tracking } from "@/lib/autotrack/activity";
+import { STORE_APPS } from "@/lib/stores";
 import { ago, formatDuration, timeOfDay } from "@/lib/time";
 
 type State = "on" | "paused" | "off" | "unset";
@@ -55,6 +56,26 @@ export function TrackingLine({ tracking, now, onOpen }: { tracking: Tracking; no
   );
 }
 
+/** The tap: the address the link went to, or why it didn't go out (no connection counts too). */
+export async function mailLink(): Promise<{ to: string } | { error: string }> {
+  const res = await fetch("/api/pc/email-link", { method: "POST" }).catch(() => null);
+  const body = await res?.json().catch(() => null);
+  return res?.ok && body ? { to: body.to } : { error: body?.error ?? "That didn't go through. Try again in a moment." };
+}
+
+/** On a phone, where the Watcher can't be installed: its link in their inbox, to open on the computer. */
+function EmailLink() {
+  const [state, setState] = useState<"idle" | "busy" | { to: string } | { error: string }>("idle");
+  if (typeof state === "object" && "to" in state) return <p role="status" className="mt-3 break-words">Sent to {state.to}</p>;
+  return (
+    <>
+      <button type="button" disabled={state === "busy"} onClick={async () => { setState("busy"); setState(await mailLink()); }}
+        className="mt-3 h-11 w-full rounded-xl bg-background font-medium disabled:opacity-60">Email me the link</button>
+      {typeof state === "object" && <p role="alert" className="mt-2 text-muted-foreground">{state.error}</p>}
+    </>
+  );
+}
+
 /** What automatic tracking does, its state, Pause / Turn off / Turn on, whether the computer reads the screen, and the
  *  computers linked to this account (a second tap removes one; its watcher then stops on its own). */
 export function TrackingSheet({ tracking, now, onAction, onClose }: {
@@ -64,6 +85,9 @@ export function TrackingSheet({ tracking, now, onAction, onClose }: {
   const act = (a: TrackAction) => { onAction(a); onClose(); };
   const [computers, setComputers] = useState<Computer[]>([]);
   const [removing, setRemoving] = useState("");
+  // The sheet is only ever drawn in the browser, so matchMedia is there. The installers talk to app.saxi.me alone: a
+  // copy run by someone else has no link to send (STORE_APPS).
+  const [onPhone] = useState(() => STORE_APPS && matchMedia("(pointer: coarse)").matches);
   useEffect(() => {
     let current = true;
     fetch("/api/pc/link", { cache: "no-store" }).then((r) => (r.ok ? r.json() : null))
@@ -88,10 +112,11 @@ export function TrackingSheet({ tracking, now, onAction, onClose }: {
         sessions always win.
       </p>
       {state === "unset" && (
-        <p className="mx-3 mb-3 rounded-xl bg-muted p-3 text-sm">
+        <div className="mx-3 mb-3 rounded-xl bg-muted p-3 text-sm">
           To start: on your computer (Windows, Mac or Linux), open <a href={WATCHER} target="_blank" rel="noreferrer" className="underline">saxi.me/watcher</a> and
           install Saxi Watcher. It starts with the computer from then on.
-        </p>
+          {onPhone && <EmailLink />}
+        </div>
       )}
       {(state === "on" || state === "unset") && <MenuRow icon={PauseIcon} label="Pause for an hour" onClick={() => act("pause")} />}
       {state !== "off" && <MenuRow icon={EyeOffIcon} label="Turn off" onClick={() => act("off")} />}

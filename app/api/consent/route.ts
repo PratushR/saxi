@@ -62,6 +62,7 @@ export async function POST(request: Request) {
   const email = first ? (await admin.auth.admin.getUserById(userId)).data.user?.email : undefined;
   const returning = first && (await startTrial(admin, userId, email));
   const jar = await cookies();
+  if (first) jar.delete("next");                               // someone new goes on to their first debrief, not to Settings (lib/after-sign-in.ts)
   const ref = jar.get("ref")?.value;
   let invited = false;
   if (ref) {

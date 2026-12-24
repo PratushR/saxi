@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { GET_APP_URL, STORE_APPS } from "@/lib/stores";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 const FROM = process.env.MAIL_FROM || "Saxi <hello@mail.saxi.me>";   // MAIL_FROM: a copy run by someone else sends from its own domain
@@ -56,8 +57,10 @@ You're in. Your ${days}-day trial has started${days > 14 ? ", with 7 extra days 
 
 One thing to try today: open Saxi tonight, tap the mic and talk for a minute about your day. What you did, what slipped, what's next. Saxi turns it into tasks, notes and a record of your day.
 
-Open Saxi: https://app.saxi.me
-On your phone, add it to your home screen from the browser menu so it opens like an app.
+${STORE_APPS ? `Saxi in your browser: https://app.saxi.me
+Saxi for iPhone and Android: ${GET_APP_URL}
+Sign in the same way in both. Another way can start a second, empty account.` : `Open Saxi: https://app.saxi.me
+On your phone, add it to your home screen from the browser menu so it opens like an app.`}
 
 If something is confusing or broken, reply to this email. I read every one.
 
@@ -100,7 +103,8 @@ https://app.saxi.me/login
 
 Your 14 days start when you first sign in. No card needed.
 
-On your phone, open the link in Chrome or Safari and add it to your home screen, so it opens like an app.
+${STORE_APPS ? `On your phone, get the app and sign in there with the same address:
+${GET_APP_URL}` : "On your phone, open the link in Chrome or Safari and add it to your home screen, so it opens like an app."}
 
 If something is confusing or broken, reply to this email. I read every one.
 
@@ -111,10 +115,9 @@ Saxi`,
 
 /**
  * Saxi Watcher is downloadable (CP-93). A tip, not an account message: it goes only to people whose "Tips and offers
- * by email" is on (tools/announce.ts), and it says how to turn that off (Privacy Policy: every such email does).
- * `tips: false` is a one-off note Pratush chose to send to one person with tips off: it says so instead.
+ * by email" is on (tools/announce.ts, which adds the last line: why they get it and how to stop).
  */
-export function watcherEmail(name: string, tips = true) {
+export function watcherEmail(name: string) {
   const hi = name ? `Hi ${name},` : "Hi,";
   return {
     subject: "Saxi can now track your time by itself",
@@ -146,11 +149,50 @@ You can pause it or turn it off any time in Saxi: Timer → Automatic tracking.
 If you get stuck anywhere, reply to this email and tell me where. I read every one.
 
 Pratush
-Saxi
+Saxi`,
+  };
+}
 
-${tips
-    ? `You're getting this because "Tips and offers by email" is on in your Saxi account. Turn it off any time: https://app.saxi.me/settings#privacy`
-    : "This is a one-off note from me. If you'd rather not get emails like this, reply and say so."}`,
+/** Saxi is in the App Store and on Google Play (docs/STORE_LINKS_PLAN.md). A tip, sent as watcherEmail is. */
+export function storesEmail(name: string) {
+  const hi = name ? `Hi ${name},` : "Hi,";
+  return {
+    subject: "Saxi is now in the App Store and on Google Play",
+    text: `${hi}
+
+Saxi now has an app for iPhone and for Android. To get it, open this on your phone:
+${GET_APP_URL}
+
+On a computer, that page shows a code to scan with your phone.
+
+Once it's installed:
+1. If it asks you to sign in, do it the same way as now: Google, Apple or a code by email. Another way can start a second, empty account.
+2. Check that your notes and tasks are there. Then, if Saxi was already on your home screen, delete that old icon. With both, reminders can come twice.
+3. If you want reminders, turn them on in the app: More → Settings → Reminders.
+
+If you'd rather stay in your browser, nothing changes there.
+
+If you get stuck anywhere, reply to this email. I read every one.
+
+Pratush
+Saxi`,
+  };
+}
+
+/** The Watcher's link, asked for on the phone (app/api/pc/email-link) and opened on the computer. Asked for, so it isn't a tip. */
+export function watcherLinkEmail(name: string) {
+  const hi = name ? `Hi ${name},` : "Hi,";
+  return {
+    subject: "Your link to Saxi Watcher",
+    text: `${hi}
+
+Here's the link you asked for. Open it on your computer (Windows, Mac or Linux):
+https://www.saxi.me/watcher
+
+Install Saxi Watcher and open it. Your browser then opens Saxi. Sign in if it asks, the same way as on your phone, and press "Link this computer".
+
+Pratush
+Saxi`,
   };
 }
 
@@ -388,7 +430,8 @@ https://app.saxi.me/capture`,
 Two a day at most. Turn them on from your phone: More → Settings → Reminders → On this device.
 https://app.saxi.me/settings#reminders
 
-On an iPhone, add Saxi to your home screen first (Share → Add to Home Screen). Reminders work from there.`,
+${STORE_APPS ? `On an iPhone, turn them on in the app, not in the browser: ${GET_APP_URL}`
+    : "On an iPhone, add Saxi to your home screen first (Share → Add to Home Screen). Reminders work from there."}`,
     },
     tasks: {
       subject: "Say your tasks the way you'd say them",

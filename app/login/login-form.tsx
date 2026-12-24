@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { nextCookie, signedInPath } from "@/lib/after-sign-in";
 import { LEGAL } from "@/lib/legal";
 import { cancelled, inApp } from "@/lib/native";
 import { createClient } from "@/lib/supabase/client";
@@ -16,6 +17,9 @@ import { Turnstile } from "./turnstile";
 const REVIEWER = process.env.NEXT_PUBLIC_REVIEW_EMAIL?.toLowerCase();
 
 const zone = () => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch { return undefined; } };
+
+/** Sent here from /settings#plan: the word waits in a cookie while they sign in (lib/after-sign-in.ts). */
+const keepPart = () => { const c = nextCookie(location.hash); if (c) document.cookie = c; };
 
 function GoogleMark() {
   return (
@@ -48,10 +52,11 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
   const captchaRef = useRef("");
   const onToken = (t: string) => { captchaRef.current = t; };
 
+  useEffect(keepPart, []);                                      // and again as they start: this page may have been open for hours
   useEffect(() => { if (refused) history.replaceState(null, "", "/login"); }, [refused]);   // a refusal from /auth/callback
 
   const oauth = async (provider: "google" | "apple") => {
-    setBusy(true); setError("");
+    setBusy(true); setError(""); keepPart();
     if (inApp()) {                                              // the iPhone app: Apple's own sheets, not this page's redirect
       try { location.replace(await appSignIn(provider)); }
       catch (e) { setBusy(false); if (!cancelled(e)) setError(plain(e instanceof Error ? e.message : "")); }
@@ -68,7 +73,7 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
     const address = email.trim().toLowerCase();
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(address)) return setError("That email doesn't look right.");
     if (address === REVIEWER) { setError(""); setCode(""); setStep("code"); return; }
-    setBusy(true); setError("");
+    setBusy(true); setError(""); keepPart();
     // A tap right after the page opens can beat Cloudflare's token: wait for it up to 5 s.
     for (let i = 0; i < 25 && !captchaRef.current && process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY; i++) await new Promise((r) => setTimeout(r, 200));
     const { error } = await createClient().auth.signInWithOtp({
@@ -92,7 +97,7 @@ export function LoginForm({ refused, invited, deleted }: { refused: string; invi
       const { error } = await createClient().auth.verifyOtp({ email: address, token, type: "email" });
       if (error) { setBusy(false); setError(plain(error.message)); return; }
     }
-    location.replace("/capture");                               // the proxy shows Before we start to new people
+    location.replace(signedInPath(document.cookie));            // the proxy shows Before we start to new people
   };
 
   return (

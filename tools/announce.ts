@@ -5,10 +5,14 @@
 //      npx tsx --env-file=.env tools/announce.ts watcher --to a@b.com one person, whatever their tips choice: his call, one
 //                                                                      at a time; the email says it's a one-off note from him
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
-import { sendEmail, watcherEmail } from "@/lib/email";
+import { sendEmail, storesEmail, watcherEmail } from "@/lib/email";
+import { asTip } from "@/lib/lifecycle";
+import { STORE_APPS } from "@/lib/stores";
 import { createAdminClient, everyUser } from "@/lib/supabase/admin";
 
-const EMAILS: Record<string, (name: string, tips?: boolean) => { subject: string; text: string }> = { watcher: watcherEmail };
+// `stores` only with NEXT_PUBLIC_STORE_APPS=1: a self-hosted copy has no app in the stores to announce.
+const EMAILS: Record<string, (name: string) => { subject: string; text: string }> = { watcher: watcherEmail, ...(STORE_APPS && { stores: storesEmail }) };
+const ONE_OFF = "This is a one-off note from me. If you'd rather not get emails like this, reply and say so.";
 
 const args = process.argv.slice(2);
 const which = args[0] ?? "";
@@ -54,8 +58,8 @@ async function main() {
   const first = (name: string) => name.trim().split(/\s+/)[0];   // "Hi Sam," not the full name Google gave
   if (to) {
     if (done.has(to)) return console.log(`${to} already got it.`);
-    const m = make(first(people.find((p) => p.email === to)?.name ?? ""), false);
-    const id = await sendEmail(to, m.subject, m.text);
+    const m = make(first(people.find((p) => p.email === to)?.name ?? ""));
+    const id = await sendEmail(to, m.subject, `${m.text}\n\n${ONE_OFF}`);
     appendFileSync(log, `${to}
 `);
     return console.log(`Sent to ${to}: ${id}`);
@@ -72,9 +76,9 @@ async function main() {
   let sent = 0;
   for (const p of yes) {
     if (done.has(p.email)) continue;
-    const m = make(first(p.name));
+    const m = asTip(p.id, make(first(p.name)));                // why they get it, and a link that stops it without signing in
     try {
-      const id = await sendEmail(p.email, m.subject, m.text);
+      const id = await sendEmail(p.email, m.subject, m.text, m.headers);
       appendFileSync(log, `${p.email}\n`);
       sent++;
       console.log(`  sent ${p.email} ${id}`);
