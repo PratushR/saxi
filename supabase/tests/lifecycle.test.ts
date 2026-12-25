@@ -6,7 +6,7 @@ import { GET, POST } from "@/app/api/email/unsubscribe/route";
 import { lifecycleEmails, unsubscribeUrl } from "@/lib/lifecycle";
 import { withUser } from "@/lib/request-user";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { addDays, dayOfWeek, zonedTime } from "@/lib/time";
+import { addDays, DAY_STARTS_AT_HOUR, dayOfWeek, zonedTime } from "@/lib/time";
 
 try { process.loadEnvFile(".env"); } catch { /* no .env: suite is skipped */ }
 const hasDb = Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
@@ -18,7 +18,8 @@ describe.skipIf(!hasDb)("tips by email", () => {
   const env = { RESEND_API_KEY: process.env.RESEND_API_KEY, LIFECYCLE_EMAILS: process.env.LIFECYCLE_EMAILS, LIFECYCLE_DAILY_CAP: process.env.LIFECYCLE_DAILY_CAP };
   const realFetch = globalThis.fetch;
   const mail: { to: string; subject: string; text: string; headers?: Record<string, string> }[] = [];
-  const today = new Date().toISOString().slice(0, 10);
+  // Their day as Saxi counts it (from 04:00): with the calendar date, a run between 00:00 and 04:00 UTC was a day off.
+  const today = new Date(Date.now() - DAY_STARTS_AT_HOUR * 3_600_000).toISOString().slice(0, 10);
   const at1030 = (day: string) => zonedTime(day, 10, 30, "UTC");
 
   /** A person who agreed `days` before today, with tips on or off. */
